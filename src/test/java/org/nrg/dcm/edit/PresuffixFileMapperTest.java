@@ -1,0 +1,26 @@
+/**
+ * Copyright (c) 2009 Washington University
+ */
+package org.nrg.dcm.edit;
+
+import java.io.File;
+
+import junit.framework.TestCase;
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public class PresuffixFileMapperTest extends TestCase {
+
+    /**
+     * Test method for {@link org.nrg.dcm.edit.PresuffixFileMapper#map(java.io.File)}.
+     */
+    public void testMap() {
+	final FileMapper m = new PresuffixFileMapper("-mod");
+	final File f1 = m.map(new File("foo"));
+	assertEquals("foo-mod", f1.getName());
+	final File f2 = m.map(new File("bar/baz.dat"));
+	assertEquals("bar/baz-mod.dat", f2.getPath());
+    }
+}

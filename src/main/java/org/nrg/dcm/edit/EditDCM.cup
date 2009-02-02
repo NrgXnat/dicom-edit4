@@ -4,11 +4,11 @@ package org.nrg.dcm.edit;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.prefs.Preferences;
 import java.io.InputStream;
 import java.io.FileOutputStream;
 import java.io.BufferedOutputStream;
@@ -18,6 +18,13 @@ import java_cup.runtime.*;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomInputStream;
 import org.dcm4che2.io.DicomOutputStream;
+
+import org.nrg.dcm.io.DicomFileMapper;
+import org.nrg.dcm.io.DicomFileObjectToMappedFileReducer;
+
+import org.nrg.util.Mapper;
+import org.nrg.util.MapperIterator;
+import org.nrg.util.Reducer;
 
 
 parser code
@@ -48,11 +55,13 @@ parser code
 		for (int i = 1; i < args.length; i++) {
 			files.add(new File(args[i]));
 		}
-		apply(in, files, null, "-mod");
+		apply(in, files, DicomFileMapper.getInstance(),
+			new DicomFileObjectToMappedFileReducer(new PresuffixFileMapper("-mod")));
 	}
 	
 	
-	public static void apply(final InputStream commands, final Collection dcmFiles, File outDir, String presuffix)
+	public static void apply(final InputStream commands, final Collection objects,
+		final Mapper toDicom, final Reducer operate)
 	throws IOException,AttributeException,UIDGenerator.InvalidUIDRootException {
 		final EditDCMLex scanner = new EditDCMLex(commands);
 		final EditDCMCup parser = new EditDCMCup(scanner);
@@ -60,66 +69,47 @@ parser code
 		final Symbol root;
 		try {
 			root = parser.parse();
+		} catch (IOException e) {
+			throw e;
+		} catch (RuntimeException e) {
+			throw e;
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
 		final Statement s = (Statement)root.value;
 		
-		for (final Iterator fi = dcmFiles.iterator(); fi.hasNext(); ) {
-			final File file = (File)fi.next();
+		try {
+			for (final MapperIterator oi = new MapperIterator(objects, toDicom); oi.hasNext(); ) {
+				final DicomObject o = (DicomObject)oi.next(); 
+				final Object original = oi.getOriginal();
+				final File f = original instanceof File ? (File)original : null;
 			
-			// Read the original object
-			final DicomInputStream in = new DicomInputStream(file);
-			final DicomObject o;
-			try {
-				o = in.readDicomObject();
-			} finally {
-				in.close();
-			}
-			
-			final Collection actions = s.getActions(file, o);
-			if (!actions.isEmpty()) {
-				System.out.println(file.getPath());
-				for (final Iterator ai = actions.iterator(); ai.hasNext(); ) {
-					((Action)ai.next()).apply();
-				}
-				
-				// Construct the output file path				
-				if (null == outDir) {
-					outDir = file.getParentFile();
-				} else {
-					outDir.mkdir();
-				}
-				String outName = file.getName();
-				if (null != presuffix) {
-					final int lastDotPos = outName.lastIndexOf('.');
-					if (lastDotPos < 0) {
-						outName += presuffix;
-					} else {
-						outName = outName.substring(0, lastDotPos) + presuffix + outName.substring(lastDotPos);
+				final Collection actions = s.getActions(f, o);
+				if (!actions.isEmpty()) {
+					for (final Iterator ai = actions.iterator(); ai.hasNext(); ) {
+						((Action)ai.next()).apply();
 					}
-				}
-
-				// Write the modified object			
-				final FileOutputStream fos = new FileOutputStream(new File(outDir, outName));
-				try {
-					final BufferedOutputStream bos = new BufferedOutputStream(fos);
-					try {
-						final DicomOutputStream out = new DicomOutputStream(bos);
-						try {
-							out.writeDicomFile(o);
-						} finally {
-							out.close();
-						}
-					} finally {
-						bos.close();
-					}
-				} finally {
-					fos.close();
-				}
+					operate.reduce(Arrays.asList(new Object[]{original, o}));
+				}	
 			}
+		} catch (IOException e) {
+			throw e;
+		} catch (AttributeException e) {
+			throw e;
+		} catch (RuntimeException e) {
+			final Throwable cause = e.getCause();
+			if (cause instanceof IOException) {
+				throw (IOException)cause;
+			} else if (cause instanceof AttributeException) {
+				throw (AttributeException)cause;
+			} else {
+				throw e;
+			}
+		} catch (Exception e) {
+			throw new RuntimeException(e);
 		}
 	}
+	
 :}
 action code
 {:
