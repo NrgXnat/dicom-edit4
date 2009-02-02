@@ -11,7 +11,7 @@ import java.util.Iterator;
  */
 public final class MapperIterator implements Iterator {
     private static final Object UNINITIALIZED = new Object();
-    private static final Mapper unity = new Mapper.Unity();
+    private static final Mapper unity = Mapper.Unity.getInstance();
     
     private final Iterator i;
     private final Mapper m;

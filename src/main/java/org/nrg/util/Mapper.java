@@ -10,7 +10,15 @@ package org.nrg.util;
 public interface Mapper {
     public Object map(final Object o) throws Exception;
     
-    public final class Unity implements Mapper {
+    public final static class Unity implements Mapper {
+	private static Unity instance = null;
+	
+	public static Unity getInstance() {
+	    return null == instance ? instance = new Unity() : instance;
+	}
+	
+	private Unity() {}
+	
 	public Object map(final Object o) { return o; }
     }
 }
