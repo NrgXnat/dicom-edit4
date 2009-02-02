@@ -22,7 +22,7 @@ public final class UIDGenerator implements Generator {
     private final Preferences uidFragPrefs;
     private final String root;
     private int lastFrag;
-    private final StringBuilder messages = new StringBuilder();
+    private final StringBuffer messages = new StringBuffer();
 
     
     public UIDGenerator() throws InvalidUIDRootException {

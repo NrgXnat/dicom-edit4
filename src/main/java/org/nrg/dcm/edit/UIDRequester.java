@@ -45,7 +45,7 @@ class UIDRequester {
 	    }
 
 	    final BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-	    final StringBuilder text = new StringBuilder();
+	    final StringBuffer text = new StringBuffer();
 	    for (String line = reader.readLine(); null != line; line = reader.readLine()) {
 		text.append(line);
 	    }
