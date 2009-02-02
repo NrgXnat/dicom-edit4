@@ -3,11 +3,11 @@ package org.nrg.dcm.edit;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.LinkedList;
 import java.util.prefs.Preferences;
 import java.io.InputStream;
 import java.io.FileOutputStream;
@@ -44,15 +44,15 @@ parser code
 	public static void main(final String args[]) throws Exception {
 		final InputStream in = (args.length == 0 || args[0].equals("-"))
 			? System.in : new java.io.FileInputStream(args[0]);
-		final File[] files = new File[(args.length < 1) ? 0 : (args.length - 1)];
+		final Collection files = new ArrayList(args.length);
 		for (int i = 1; i < args.length; i++) {
-			files[i-1] = new File(args[i]);
+			files.add(new File(args[i]));
 		}
 		apply(in, files, null, "-mod");
 	}
 	
 	
-	public static void apply(final InputStream commands, final File[] dcmFiles, File outDir, String presuffix)
+	public static void apply(final InputStream commands, final Collection dcmFiles, File outDir, String presuffix)
 	throws IOException,AttributeException,UIDGenerator.InvalidUIDRootException {
 		final EditDCMLex scanner = new EditDCMLex(commands);
 		final EditDCMCup parser = new EditDCMCup(scanner);
@@ -65,8 +65,8 @@ parser code
 		}
 		final Statement s = (Statement)root.value;
 		
-		for (int fi = 0; fi < dcmFiles.length; fi++) {
-			final File file = dcmFiles[fi];
+		for (final Iterator fi = dcmFiles.iterator(); fi.hasNext(); ) {
+			final File file = (File)fi.next();
 			
 			// Read the original object
 			final DicomInputStream in = new DicomInputStream(file);
@@ -199,7 +199,7 @@ taglist		::= TAG:t
 				:}	
 			|	taglist:tl ARGSEP TAG:t
 				{:
-					final List tln = new LinkedList(tl);
+					final List tln = new ArrayList(tl);
 					tln.add(t);
 					RESULT = tln;
 				:}
