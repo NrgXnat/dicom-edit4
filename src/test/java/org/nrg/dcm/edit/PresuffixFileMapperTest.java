@@ -21,6 +21,6 @@ public class PresuffixFileMapperTest extends TestCase {
 	final File f1 = m.map(new File("foo"));
 	assertEquals("foo-mod", f1.getName());
 	final File f2 = m.map(new File("bar/baz.dat"));
-	assertEquals("bar/baz-mod.dat", f2.getPath());
+	assertEquals("bar" + File.separator + "baz-mod.dat", f2.getPath());
     }
 }
