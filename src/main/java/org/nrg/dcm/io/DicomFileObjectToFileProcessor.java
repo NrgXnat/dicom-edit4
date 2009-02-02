@@ -5,18 +5,19 @@ package org.nrg.dcm.io;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.util.Iterator;
+import java.io.IOException;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
+import org.nrg.dcm.edit.DicomFileObjectProcessor;
 import org.nrg.dcm.edit.FileMapper;
-import org.nrg.util.Reducer;
+
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
-public final class DicomFileObjectToMappedFileReducer implements Reducer {
+public final class DicomFileObjectToFileProcessor implements DicomFileObjectProcessor {
     private final FileMapper fileMapper;
     
     /**
@@ -25,18 +26,11 @@ public final class DicomFileObjectToMappedFileReducer implements Reducer {
      * The Iterable argument to reduce() should have as its first element
      * the original File f, and has its second element the DicomObject o.
      */
-    public DicomFileObjectToMappedFileReducer(final FileMapper fileMapper) {
+    public DicomFileObjectToFileProcessor(final FileMapper fileMapper) {
 	this.fileMapper = fileMapper;
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.util.Reducer#reduce(java.lang.Iterable)
-     */
-    public Object reduce(final Iterable source) throws Exception {
-	final Iterator i = source.iterator();
-	final File f = (File)i.next();
-	final DicomObject o = (DicomObject)i.next();
-	
+    public Object process(final File f, final DicomObject o) throws IOException {
 	final File out = fileMapper.map(f);
 	final FileOutputStream fos = new FileOutputStream(out);
 	try {
