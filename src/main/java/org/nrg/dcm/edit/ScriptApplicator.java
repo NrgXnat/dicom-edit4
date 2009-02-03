@@ -13,9 +13,8 @@ import java.util.Collection;
 import java.util.Iterator;
 
 import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.io.DicomInputStream;
 import org.dcm4che2.io.DicomOutputStream;
-import org.nrg.dcm.edit.UIDGenerator.InvalidUIDRootException;
+import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
@@ -65,13 +64,8 @@ public final class ScriptApplicator {
 
 
     public DicomObject apply(final File f)
-    throws IOException,AttributeException {
-	final DicomInputStream in = new DicomInputStream(f);
-	try {
-	    return apply(f, in.readDicomObject());
-	} finally {
-	    in.close();
-	}
+    throws IOException,AttributeException,DicomObjectException {
+	return apply(f, DicomUtils.read(f));
     }
 
 

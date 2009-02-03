@@ -3,20 +3,32 @@
  */
 package org.nrg.dcm.edit;
 
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
 
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.Tag;
+import org.dcm4che2.data.UID;
 import org.dcm4che2.data.VR;
+import org.dcm4che2.io.DicomInputStream;
+import org.dcm4che2.io.StopTagInputHandler;
+
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
-final class DicomUtils {
+public final class DicomUtils {
     private DicomUtils() {}	// prevent instantiation
 
     public static StringBuffer join(final StringBuffer sb, final Iterable iterable, final String separator) {
@@ -127,6 +139,99 @@ final class DicomUtils {
 	final int len = uid.length();
 	if (len < UID_MIN_LEN || UID_MAX_LEN < len) return false;
 	return VALID_UID_PATTERN.matcher(uid).matches();
+    }
+
+    public static class DicomObjectException extends Exception {
+	private final static long serialVersionUID = 1L;
+
+	private DicomObjectException(final File f, final String message) {
+	    super(f.getPath() + " not a valid DICOM file: " + message);
+	}
+
+	private DicomObjectException(final File f, final Throwable t) {
+	    super(f.getPath() + " not a valid DICOM file", t);
+	}
+    }
+
+
+
+    /**
+     * Returns the Transfer Syntax UID of the given DICOM object.
+     * @param o DICOM object
+     * @return Transfer Syntax UID
+     */
+    public static final String getTransferSyntaxUID(final DicomObject o) {
+	final String ts = o.getString(Tag.TransferSyntaxUID);
+	// Default TS is Implicit VR LE (PS 3.5, Section 10)
+	return null == ts ? UID.ImplicitVRLittleEndian : ts;
+    }
+
+
+    public static DicomObject read(final File file) throws DicomObjectException, IOException {
+	return read(file, -1);
+    }
+
+
+    /**
+     * Reads the named file into a new DicomObject
+     * @param file File to be read
+     * @param maxTag last tag to be included in the object
+     * @return new DicomObject 
+     * @throws DicomObjectException
+     * @throws IOException
+     */
+    public static DicomObject read(final File file, final int maxTag)
+    throws DicomObjectException, IOException {
+	InputStream fin = new FileInputStream(file);
+	try {
+	    if (file.getName().endsWith(".gz")) {
+		fin = new GZIPInputStream(fin);
+	    }
+	    final BufferedInputStream bin = new BufferedInputStream(fin);
+	    try {
+		final DicomInputStream in = new DicomInputStream(bin);
+		try {
+		    if (maxTag > 0) {
+			in.setHandler(new StopTagInputHandler(maxTag));
+		    }
+		    final DicomObject o = in.readDicomObject();
+		    if (!o.contains(Tag.SOPClassUID)) {
+			throw new DicomObjectException(file, "no SOP class UID");
+		    }
+		    return o;
+		} catch (DicomObjectException e) {
+		    throw e;
+		} catch (IOException e) {
+		    throw e;
+		} catch (Exception e) {	// strange things happen sometimes
+		    throw new DicomObjectException(file, e);
+		} finally {
+		    try { in.close(); } catch (IOException ignore) {}
+		}
+	    } finally {
+		try { bin.close(); } catch (IOException ignore) {}
+	    }
+	} finally {
+	    try { fin.close(); } catch (IOException ignore) {}
+	}
+    }
+
+
+    /**
+     * Returns a new Date object that represents a date/time combination from the named
+     * DA and TM attributes of the given DicomObject.  Assumes, but does not verify,
+     * that attributes are of VR DA and TM, respectively.
+     * @param o DicomObject from which dae/time should be extracted
+     * @param dateTag DA attribute
+     * @param timeTag TM attribute
+     * @return combined Date object
+     */
+    public static Date getDateTime(final DicomObject o, final int dateTag, final int timeTag) {
+	final Date date = o.getDate(dateTag);
+	final Date time = o.getDate(timeTag);
+	if (null == date) return time;
+	if (null == time) return date;
+	return new Date(date.getTime() + time.getTime());
     }
 
 }
