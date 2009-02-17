@@ -3,6 +3,7 @@
  */
 package org.nrg.util;
 
+import java.util.Collection;
 import java.util.Iterator;
 
 /**
@@ -24,11 +25,11 @@ public final class MapperIterator implements Iterator {
     
     public MapperIterator(final Iterator i) { this(i, null); }
     
-    public MapperIterator(final Iterable iterable, final Mapper m) {
+    public MapperIterator(final Collection iterable, final Mapper m) {
 	this(iterable.iterator(), m);
     }
     
-    public MapperIterator(final Iterable i) { this(i, null); }
+    public MapperIterator(final Collection i) { this(i, null); }
     
     
     /* (non-Javadoc)

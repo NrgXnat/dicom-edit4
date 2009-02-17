@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -31,7 +32,7 @@ import org.dcm4che2.io.StopTagInputHandler;
 public final class DicomUtils {
     private DicomUtils() {}	// prevent instantiation
 
-    public static StringBuffer join(final StringBuffer sb, final Iterable iterable, final String separator) {
+    public static StringBuffer join(final StringBuffer sb, final Collection iterable, final String separator) {
 	final Iterator i = iterable.iterator();
 	if (i.hasNext()) {
 	    sb.append(i.next());
@@ -43,7 +44,7 @@ public final class DicomUtils {
 	return sb;
     }
     
-    public static String join(final Iterable iterable, final String separator) {
+    public static String join(final Collection iterable, final String separator) {
 	return join(new StringBuffer(), iterable, separator).toString();
     }
     

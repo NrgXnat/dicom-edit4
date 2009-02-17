@@ -76,7 +76,7 @@ public final class Echo implements Operation {
 		args[i] = MessageFormat.format("[ {0} cannot be displayed: {1} ]",
 			new String[]{TagUtils.toString(tags[i].intValue()), e.getMessage()});
 	    }
-	    message = String.format(format, args);
+	    message = MessageFormat.format(format, args);
 	}
 
 	return new AbstractAction((tags != null && tags.length > 0) ? tags[0].intValue() : -1) {

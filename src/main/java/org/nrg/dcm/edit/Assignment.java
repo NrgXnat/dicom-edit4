@@ -4,7 +4,6 @@
 package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -52,8 +51,8 @@ public class Assignment extends AbstractOperation {
      */
     public int hashCode() {
 	int accum = 17;
-	if (format != null) accum += 37*format.hashCode();
-	if (tags != null) accum += 37*Arrays.hashCode(tags);
+	if (null != format) accum = accum * 37 + format.hashCode();
+	if (null != tags) accum = accum * 37 + integerArrayHashCode(tags);
 	return accum;
     }
 
@@ -66,7 +65,7 @@ public class Assignment extends AbstractOperation {
 	    for (int i = 0; i < tags.length; i++) {
 		args[i] = DicomUtils.getString(o, tags[i].intValue());
 	    }
-	    value = String.format(format, args);
+	    value = MessageFormat.format(format, args);
 	}
 
 	return new AbstractAction(getTag()) {
@@ -108,4 +107,12 @@ public class Assignment extends AbstractOperation {
     }
 
     public String getName() { return "Assign"; }
+    
+    private int integerArrayHashCode(Integer[] a) {
+	int result = 17;
+	for (int i = 0; i < a.length; i++) {
+	    result = result * 37 + a[i].intValue();
+	}
+	return result;
+    }
 }
