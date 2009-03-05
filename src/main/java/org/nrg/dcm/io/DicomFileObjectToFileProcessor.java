@@ -10,7 +10,7 @@ import java.io.IOException;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomFileObjectProcessor;
-import org.nrg.dcm.edit.FileMapper;
+import org.nrg.io.FileMapper;
 
 
 /**

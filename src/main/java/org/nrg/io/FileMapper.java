@@ -1,7 +1,7 @@
 /**
  * Copyright (c) 2009 Washington University
  */
-package org.nrg.dcm.edit;
+package org.nrg.io;
 
 import java.io.File;
 

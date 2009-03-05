@@ -8,6 +8,8 @@
 	<classpathentry kind="var" path="M2_REPO/org/dcm4che/dcm4che-core/2.0.11/dcm4che-core-2.0.11.jar" sourcepath="M2_REPO/org/dcm4che/dcm4che-core/2.0.11/dcm4che-core-2.0.11-sources.jar"/>
 	<classpathentry kind="var" path="M2_REPO/org/dcm4che/dcm4che-net/2.0.11/dcm4che-net-2.0.11.jar" sourcepath="M2_REPO/org/dcm4che/dcm4che-net/2.0.11/dcm4che-net-2.0.11-sources.jar"/>
 	<classpathentry kind="var" path="M2_REPO/log4j/log4j/1.2.15/log4j-1.2.15.jar" sourcepath="M2_REPO/log4j/log4j/1.2.15/log4j-1.2.15-sources.jar"/>
+	<classpathentry kind="var" path="M2_REPO/org/slf4j/slf4j-log4j12/1.5.0/slf4j-log4j12-1.5.0.jar"/>
+	<classpathentry kind="var" path="M2_REPO/org/slf4j/slf4j-api/1.5.0/slf4j-api-1.5.0.jar"/>
 	<classpathentry kind="var" path="M2_REPO/org/json/json/20080701/json-20080701.jar" sourcepath="M2_REPO/org/json/json/20080701/json-20080701-sources.jar"/>
 	<classpathentry kind="var" path="CUP_RUNTIME_JAR"/>
 	<classpathentry kind="output" path="target/classes"/>

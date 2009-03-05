@@ -15,6 +15,8 @@ import java.util.Iterator;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
+import org.nrg.io.FileMapper;
+import org.nrg.io.PresuffixFileMapper;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>

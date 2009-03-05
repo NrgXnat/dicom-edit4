@@ -1,9 +1,12 @@
 /**
  * Copyright (c) 2009 Washington University
  */
-package org.nrg.dcm.edit;
+package org.nrg.io;
 
 import java.io.File;
+
+import org.nrg.io.FileMapper;
+import org.nrg.io.PresuffixFileMapper;
 
 import junit.framework.TestCase;
 
@@ -14,7 +17,7 @@ import junit.framework.TestCase;
 public class PresuffixFileMapperTest extends TestCase {
 
     /**
-     * Test method for {@link org.nrg.dcm.edit.PresuffixFileMapper#map(java.io.File)}.
+     * Test method for {@link org.nrg.io.PresuffixFileMapper#map(java.io.File)}.
      */
     public void testMap() {
 	final FileMapper m = new PresuffixFileMapper("-mod");

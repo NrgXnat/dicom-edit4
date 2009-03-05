@@ -1,7 +1,7 @@
 /**
  * Copyright (c) 2009 Washington University
  */
-package org.nrg.dcm.edit;
+package org.nrg.io;
 
 import java.io.File;
 
@@ -12,7 +12,7 @@ import java.io.File;
 public final class PresuffixFileMapper implements FileMapper {
     private final String presuffix;
     
-    PresuffixFileMapper(final String presuffix) {
+    public PresuffixFileMapper(final String presuffix) {
 	this.presuffix = presuffix;
     }
     

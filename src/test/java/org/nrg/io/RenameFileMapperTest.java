@@ -1,9 +1,11 @@
 /**
  * Copyright (c) 2009 Washington University
  */
-package org.nrg.dcm.edit;
+package org.nrg.io;
 
 import java.io.File;
+
+import org.nrg.io.RenameFileMapper;
 
 import junit.framework.TestCase;
 
@@ -14,7 +16,7 @@ import junit.framework.TestCase;
 public class RenameFileMapperTest extends TestCase {
 
     /**
-     * Test method for {@link org.nrg.dcm.edit.RenameFileMapper#map(java.io.File)}.
+     * Test method for {@link org.nrg.io.RenameFileMapper#map(java.io.File)}.
      */
     public void testMap() {
 	final File f1 = new RenameFileMapper("{0}").map(new File("foo/bar"));
