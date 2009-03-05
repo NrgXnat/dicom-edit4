@@ -23,7 +23,15 @@ public class Assignment extends AbstractOperation {
     public Assignment(final int tag, final String format, final List tags) {
 	super(tag);
 	this.format = format;
-	this.tags = (tags == null) ? null : (Integer[])tags.toArray();
+	if (null == tags) {
+	    this.tags = null;
+	} else {
+	    final Object[] otags = (Object[])tags.toArray();
+	    this.tags = new Integer[otags.length];
+	    for (int i = 0; i < otags.length; i++) {
+		this.tags[i] = (Integer)otags[i];
+	    }
+	}
     }
 
     public Assignment(final int ltag, final int rtag) {
@@ -107,7 +115,7 @@ public class Assignment extends AbstractOperation {
     }
 
     public String getName() { return "Assign"; }
-    
+
     private int integerArrayHashCode(Integer[] a) {
 	int result = 17;
 	for (int i = 0; i < a.length; i++) {
