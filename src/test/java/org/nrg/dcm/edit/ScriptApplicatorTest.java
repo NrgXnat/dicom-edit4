@@ -1,0 +1,117 @@
+/**
+ * Copyright (c) 2009 Washington University
+ */
+package org.nrg.dcm.edit;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+
+import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.Tag;
+import org.nrg.dcm.io.DicomFileMapper;
+
+import junit.framework.TestCase;
+
+/**
+ * The test scripts here are based on the script language documentation at:
+ * http://nrg.wustl.edu/projects/DICOM/AnonScript.jsp
+ * since that's the closest thing to a spec that exists.
+ * Note that this package uses MessageFormat instead of Formatter, so the
+ * formatting string syntax has changed from the original DicomBrowser code.
+ * 
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ */
+public class ScriptApplicatorTest extends TestCase {
+    private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
+    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm");
+    private static final File f5 = new File(sampleDir, "1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm");
+    private static final File f6 = new File(sampleDir, "1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm");
+
+    private static final String ORIG_INSITUTION = "Hospital";
+    private static final String NEW_INSTITUTION = "My Test Institution";
+    
+    private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
+    private static final String S_DELETE = "- (0010,0020)\n";
+    
+    private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
+	+ "(0020,0011) = \"6\" : (0008,103E) := \"Series Six\"\n"
+	+ "(0020,0011) = \"4\" : - (0008,103E)\n";
+    
+    private static final String S_COND_RE = "(0020,0011) ~ \"[45]\" : (0008,103e) := \"Four or five: {0}\" (0020,0011)\n"
+	+ "(0020,0011) ~ \"[6-9]\" : (0008,103e) := \"Six through nine: {0}\" (0020,0011)\n";
+    
+    private static final String S_PRECEDENCE = "(0020,0011) = \"4\" : (0008,103e) := \"Series Four\"\n"
+	+ "(0008,103e) := \"Some other series\"\n";
+    
+    private static final String S_MULTILINE = "(0008,103e) :=\\\n\"foo\"\n";
+    
+    private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n";
+    
+    /**
+     * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
+     * @throws InvalidUIDRootException 
+     * @throws IOException 
+     */
+    public void testScriptApplicator() throws Exception {
+	final ByteArrayInputStream bais1 = new ByteArrayInputStream(S_ASSIGN.getBytes());
+	new ScriptApplicator(bais1);
+    }
+
+    /**
+     * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(java.io.File)}.
+     */
+    public void testApplyFile() throws Exception {
+	final DicomFileMapper mapper = DicomFileMapper.getInstance();
+	final DicomObject do4 = (DicomObject)mapper.map(f4);
+//	final DicomObject do5 = (DicomObject)mapper.map(f5);
+	final DicomObject do6 = (DicomObject)mapper.map(f6);
+	
+	final ScriptApplicator s_assign = new ScriptApplicator(new ByteArrayInputStream(S_ASSIGN.getBytes()));
+	final DicomObject do6_assign = s_assign.apply(f6);
+	
+	assertEquals(ORIG_INSITUTION, do6.getString(Tag.InstitutionName));
+	assertEquals(NEW_INSTITUTION, do6_assign.getString(Tag.InstitutionName));
+	
+	final ScriptApplicator s_delete = new ScriptApplicator(new ByteArrayInputStream(S_DELETE.getBytes()));
+	final DicomObject do1_delete = s_delete.apply(f6);
+	
+	assertTrue(do6.contains(0x00100020));
+	assertTrue(do6_assign.contains(0x00100020));
+	assertFalse(do1_delete.contains(0x00100020));
+	
+	final ScriptApplicator s_cond_eq = new ScriptApplicator(new ByteArrayInputStream(S_COND_EQ.getBytes()));
+	final DicomObject do4_cond_eq = s_cond_eq.apply(f4);
+	final DicomObject do5_cond_eq = s_cond_eq.apply(f5);
+	final DicomObject do6_cond_eq = s_cond_eq.apply(f6);
+	
+	assertTrue(do4.contains(Tag.SeriesDescription));
+	assertFalse(do4_cond_eq.contains(Tag.SeriesDescription));
+	assertEquals("Series Five", do5_cond_eq.getString(Tag.SeriesDescription));
+	assertEquals("Series Six", do6_cond_eq.getString(Tag.SeriesDescription));
+	
+	final ScriptApplicator s_cond_re = new ScriptApplicator(new ByteArrayInputStream(S_COND_RE.getBytes()));
+	final DicomObject do4_cond_re = s_cond_re.apply(f4);
+	final DicomObject do5_cond_re = s_cond_re.apply(f5);
+	final DicomObject do6_cond_re = s_cond_re.apply(f6);
+	
+	assertEquals("Four or five: 4", do4_cond_re.getString(Tag.SeriesDescription));
+	assertEquals("Four or five: 5", do5_cond_re.getString(Tag.SeriesDescription));
+	assertEquals("Six through nine: 6", do6_cond_re.getString(Tag.SeriesDescription));
+	
+	final ScriptApplicator s_precedence = new ScriptApplicator(new ByteArrayInputStream(S_PRECEDENCE.getBytes()));
+	final DicomObject do4_prec = s_precedence.apply(f4);
+	final DicomObject do6_prec = s_precedence.apply(f6);
+	
+	assertEquals("Series Four", do4_prec.getString(Tag.SeriesDescription));
+	assertEquals("Some other series", do6_prec.getString(Tag.SeriesDescription));
+	
+	final ScriptApplicator s_multiline = new ScriptApplicator(new ByteArrayInputStream(S_MULTILINE.getBytes()));
+	final DicomObject do4_multiline = s_multiline.apply(f4);
+	assertEquals("foo", do4_multiline.getString(Tag.SeriesDescription));
+	
+	final ScriptApplicator s_comment = new ScriptApplicator(new ByteArrayInputStream(S_COMMENT.getBytes()));
+	final DicomObject do4_comment = s_comment.apply(f4);
+	assertEquals(do4.getString(Tag.SeriesDescription), do4_comment.getString(Tag.SeriesDescription));
+    }
+}
