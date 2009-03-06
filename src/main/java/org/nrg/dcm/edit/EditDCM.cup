@@ -25,14 +25,14 @@ import org.nrg.util.Reducer;
 
 parser code
 {:
-	private final NewAssignment.Scope scope = new NewAssignment.Scope();
+	private final GeneratedAssignment.Scope scope = new GeneratedAssignment.Scope();
 	
-	public void setGenerator(final Label label, final NewAssignment.Generator g) {
+	public void setGenerator(final Label label, final GeneratedAssignment.Generator g) {
 		scope.setGenerator(label, g);
 	}
 	
-	NewAssignment makeNewAssignment(final int tag, final Label label) {
-		return new NewAssignment(scope, tag, label);
+	GeneratedAssignment makeGeneratedAssignment(final int tag, final Label label) {
+		return new GeneratedAssignment(scope, tag, label);
 	}
 	
 	public void syntax_error(final Symbol cur_tok) {
@@ -100,7 +100,7 @@ operation  ::= TAG:t ASSIGN STRING:s
 			|	TAG:t ASSIGN TAG:tr
 				{: RESULT = new Assignment(t.intValue(), tr.intValue()); :}
 			| TAG:t ASSIGN NEW LABEL:l
-				{: RESULT = parser.makeNewAssignment(t.intValue(), l); :}
+				{: RESULT = parser.makeGeneratedAssignment(t.intValue(), l); :}
 			|	DELETE TAG:t
 				{: RESULT = new Deletion(t.intValue()); :}
 			| 	ECHO

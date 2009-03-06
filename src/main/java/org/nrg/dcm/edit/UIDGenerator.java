@@ -9,7 +9,7 @@ import java.net.URL;
 import java.util.prefs.Preferences;
 
 import org.json.JSONException;
-import org.nrg.dcm.edit.NewAssignment.Generator;
+import org.nrg.dcm.edit.GeneratedAssignment.Generator;
 
 /**
  * Generates fresh UIDs based on a specified root.
@@ -92,7 +92,7 @@ public final class UIDGenerator implements Generator {
     }
 
     /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.NewAssignment.Generator#valueFor(java.lang.String)
+     * @see org.nrg.dcm.edit.GeneratedAssignment.Generator#valueFor(java.lang.String)
      */
     public String valueFor(final String old) {
 	final String uid = root + getNextFrag();

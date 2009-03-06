@@ -11,7 +11,7 @@ import org.dcm4che2.data.DicomObject;
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  */
-public final class NewAssignment extends AbstractOperation {
+public final class GeneratedAssignment extends AbstractOperation {
     public interface Generator {
 	public String valueFor(final String old);
     }
@@ -61,7 +61,7 @@ public final class NewAssignment extends AbstractOperation {
     private final Scope scope;
     private final Label label;
 
-    public NewAssignment(final Scope scope, final int tag, final Label label) {
+    public GeneratedAssignment(final Scope scope, final int tag, final Label label) {
 	super(tag);
 	this.scope = scope;
 	this.label = label;
