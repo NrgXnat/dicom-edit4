@@ -3,6 +3,7 @@
  */
 package org.nrg.dcm.io;
 
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -40,11 +41,16 @@ public final class DicomFileMapper implements Mapper {
 		in = fin;
 	    }
 	    try {
-		final DicomInputStream din = new DicomInputStream(in);
+		final BufferedInputStream bin = new BufferedInputStream(in);
 		try {
-		    return din.readDicomObject();
+		    final DicomInputStream din = new DicomInputStream(in);
+		    try {
+			return din.readDicomObject();
+		    } finally {
+			din.close();
+		    }
 		} finally {
-		    din.close();
+		    bin.close();
 		}
 	    } finally {
 		in.close();
