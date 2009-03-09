@@ -18,7 +18,7 @@ public class Assignment extends AbstractOperation {
     private final String format;
     private final Integer[] tags;
 
-    public Assignment(int tag, String value) { this(tag, value, null); }
+    public Assignment(int tag, Object value) { this(tag, value.toString(), null); }
 
     public Assignment(final int tag, final String format, final List tags) {
 	super(tag);

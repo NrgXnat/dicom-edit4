@@ -6,6 +6,7 @@ package org.nrg.dcm.edit;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
@@ -47,6 +48,8 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_MULTILINE = "(0008,103e) :=\\\n\"foo\"\n";
     
     private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n";
+    
+    private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
     
     /**
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
@@ -113,5 +116,10 @@ public class ScriptApplicatorTest extends TestCase {
 	final ScriptApplicator s_comment = new ScriptApplicator(new ByteArrayInputStream(S_COMMENT.getBytes()));
 	final DicomObject do4_comment = s_comment.apply(f4);
 	assertEquals(do4.getString(Tag.SeriesDescription), do4_comment.getString(Tag.SeriesDescription));
+	
+	final ScriptApplicator s_use_variable = new ScriptApplicator(new ByteArrayInputStream(S_USE_VARIABLE.getBytes()),
+		Collections.singletonMap("studyDescription", "my study"));
+	final DicomObject do5_use_variable = s_use_variable.apply(f5);
+	assertEquals(do5_use_variable.getString(Tag.SeriesDescription), "my study");
     }
 }

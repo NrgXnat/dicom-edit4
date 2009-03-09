@@ -19,10 +19,6 @@ import java_cup.runtime.*;
 %cup
 %cupdebug
 
-%init{
-	labels.add("UID");
-%init}
-
 %yylexthrow{
 	LexAnalysisException
 %yylexthrow}
@@ -41,12 +37,6 @@ import java_cup.runtime.*;
 	private void error(final String message)
 	throws LexAnalysisException {
 		throw new LexAnalysisException(message, yyline, yycolumn);
-	}
-	
-	private final Label.Table labels = new Label.Table();
-	
-	public final Label getLabel(final String s) {
-		return labels.get(s);
 	}
 	
 	class LexAnalysisException extends Exception {
@@ -106,14 +96,7 @@ Comment = "//" {InputCharacter}* {LineTerminator}
 	"new"		{ return sym(EditDCMSym.NEW); }
 	
 	/* label */
-	[a-zA-Z][a-zA-Z0-9_]*		{
-									final Label label = labels.get(yytext());
-									if (null == label) {
-										error("no label " + yytext() + " defined");
-									} else {
-										return sym(EditDCMSym.LABEL, label);
-									}
-								}
+	[a-zA-Z_][a-zA-Z0-9_]*		{ return sym(EditDCMSym.IDENTIFIER, yytext()); }
 	
 	\\{LineTerminator}			{ /* ignore */ }	/* line continuation */
 	{LineTerminator}			{ return sym(EditDCMSym.STATEMENT_END); }

@@ -10,7 +10,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
@@ -25,20 +27,29 @@ import org.nrg.io.PresuffixFileMapper;
 public final class ScriptApplicator {
     private final Statement statement;
 
+    public ScriptApplicator(final InputStream script, final Map variables)
+    throws IOException,InvalidUIDRootException {
+	statement = parse(script, variables);
+    }
+    
     public ScriptApplicator(final InputStream script)
     throws IOException,InvalidUIDRootException {
-	statement = parse(script);
+	this(script, Collections.EMPTY_MAP);
     }
 
     
-    private static Statement parse(final InputStream in)
+    private static Statement parse(final InputStream in, final Map variables)
     throws IOException,InvalidUIDRootException {
 	if (null == in) {
 	    return null;
 	} else {
 	    final EditDCMLex scanner = new EditDCMLex(in);
 	    final EditDCMCup parser = new EditDCMCup(scanner);
-	    parser.setGenerator(scanner.getLabel("UID"), new UIDGenerator());
+	    parser.setGenerator("UID", new UIDGenerator());
+	    for (final Iterator mei = variables.entrySet().iterator(); mei.hasNext(); ) {
+		final Map.Entry me = (Map.Entry)mei.next();
+		parser.setIdentifier((String)me.getKey(), me.getValue());
+	    }
 	    try {
 		return (Statement)(parser.parse().value);
 	    } catch (IOException e) {
@@ -49,7 +60,6 @@ public final class ScriptApplicator {
 		throw new RuntimeException(e);
 	    }
 	}
-
     }
 
     

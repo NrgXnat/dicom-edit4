@@ -18,7 +18,8 @@ public final class GeneratedAssignment extends AbstractOperation {
 
     public final static class NoGeneratorDefined extends RuntimeException {
 	private final static long serialVersionUID = 1L;
-	public NoGeneratorDefined(final Label label) {
+	
+	public NoGeneratorDefined(final String label) {
 	    super("no generator defined for label " + label);
 	}
     }
@@ -27,16 +28,18 @@ public final class GeneratedAssignment extends AbstractOperation {
 	private final Map generators = new HashMap();
 	private final Map maps = new HashMap();
 
-	public void setGenerator(final Label label, final Generator generator) {
-	    if (generators.containsKey(label))
+	public void setGenerator(final String label, final Generator generator) {
+	    if (generators.containsKey(label)) {
 		throw new IllegalArgumentException("redefining generator for label " + label);
+	    }
 	    generators.put(label, generator);
 	    maps.put(label, new HashMap());
 	}
 
-	public String getValue(final Label label, final int tag, final String old) {
-	    if (!generators.containsKey(label))
+	public String getValue(final String label, final int tag, final String old) {
+	    if (!generators.containsKey(label)) {
 		throw new NoGeneratorDefined(label);
+	    }
 	    assert maps.containsKey(label);
 	    final Map attrMap = (Map)maps.get(label);
 
@@ -59,9 +62,9 @@ public final class GeneratedAssignment extends AbstractOperation {
     }
 
     private final Scope scope;
-    private final Label label;
+    private final String label;
 
-    public GeneratedAssignment(final Scope scope, final int tag, final Label label) {
+    public GeneratedAssignment(final Scope scope, final int tag, final String label) {
 	super(tag);
 	this.scope = scope;
 	this.label = label;
