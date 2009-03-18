@@ -44,13 +44,12 @@ public final class GeneratedAssignment extends AbstractOperation {
 	    final Map attrMap = (Map)maps.get(label);
 
 	    final Integer tagi = new Integer(tag);
-	    final Integer oldi = new Integer(old);
 
 	    if (!attrMap.containsKey(tagi)) {
 		attrMap.put(tagi, new HashMap());
 	    }
 	    final Map valueMap = (Map)attrMap.get(tagi);
-	    final String v = (String)valueMap.get(oldi);
+	    final String v = (String)valueMap.get(old);
 	    if (null == v) {
 		final String newv = ((Generator)generators.get(label)).valueFor(old);
 		valueMap.put(old, newv);
