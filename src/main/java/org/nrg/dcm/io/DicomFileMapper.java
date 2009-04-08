@@ -43,7 +43,7 @@ public final class DicomFileMapper implements Mapper {
 	    try {
 		final BufferedInputStream bin = new BufferedInputStream(in);
 		try {
-		    final DicomInputStream din = new DicomInputStream(in);
+		    final DicomInputStream din = new DicomInputStream(bin);
 		    try {
 			return din.readDicomObject();
 		    } finally {
