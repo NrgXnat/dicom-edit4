@@ -17,9 +17,14 @@ class SimpleConstraintMatch implements ConstraintMatch {
     private final String pattern;
 
     SimpleConstraintMatch(final int tag, final String pattern) {
-	this.tag = tag; this.pattern = pattern;
+	this.tag = tag;
+	this.pattern = pattern;
     }
 
+    SimpleConstraintMatch(final Integer tag, final String pattern) {
+	this(tag.intValue(), pattern);
+    }
+    
     final String getPattern() { return pattern; }
 
     boolean matches(final String value) {

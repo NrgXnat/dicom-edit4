@@ -94,6 +94,7 @@ Comment = "//" {InputCharacter}* {LineTerminator}
 	/* other operations */
 	"echo"		{ return sym(EditDCMSym.ECHO); }
 	"new"		{ return sym(EditDCMSym.NEW); }
+	"substring"	{ return sym(EditDCMSym.SUBSTRING); }
 	
 	/* label */
 	[a-zA-Z_][a-zA-Z0-9_]*		{ return sym(EditDCMSym.IDENTIFIER, yytext()); }

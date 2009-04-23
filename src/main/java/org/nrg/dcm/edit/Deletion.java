@@ -13,7 +13,9 @@ import org.dcm4che2.util.TagUtils;
  *
  */
 public class Deletion extends AbstractOperation {
-    public Deletion(final int tag) { super(tag); }
+    public Deletion(final int tag) { super("Delete", tag); }
+    
+    public Deletion(final Integer tag) { this(tag.intValue()); }
 
     public Action makeAction(final DicomObject o) throws AttributeException {
 	return new AbstractAction(getTag()) {
@@ -33,6 +35,4 @@ public class Deletion extends AbstractOperation {
     public String toString() {
 	return getName() + TagUtils.toString(getTag());
     }
-
-    public String getName() { return "Delete"; }
 }

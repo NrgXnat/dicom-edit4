@@ -15,7 +15,8 @@ import org.nrg.dcm.edit.AbstractAction;
  */
 public class NoOp extends AbstractOperation {
     private final static String id = "NoOp";
-    public NoOp(final int tag) { super(tag); }
+    
+    public NoOp(final int tag) { super(id, tag); }
 
     public Action makeAction(DicomObject o) throws AttributeException {
 	return new AbstractAction(getTag()) {
@@ -46,10 +47,4 @@ public class NoOp extends AbstractOperation {
      * @see java.lang.Object#toString()
      */
     public String toString() { return id; }
-
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Operation#getName()
-     */
-    public String getName() { return id; }
 }

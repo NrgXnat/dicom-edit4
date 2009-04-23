@@ -10,20 +10,33 @@ import java_cup.runtime.*;
 
 parser code
 {:
-	private final BindingContext labels = new BindingContext();
-	private final GeneratedAssignment.Scope scope = new GeneratedAssignment.Scope();
+	private final Map variables = new LinkedHashMap();
 	
-	public void setIdentifier(final String label, final Object o) {
-		labels.bind(label, o);
+	private void setVariable(final String label, final Value v) {
+		final String canonical = label.toLowerCase();
+		final Variable var;
+		if (variables.containsKey(canonical)) {
+			var = variables.get(canonical);
+		} else {
+			// TODO: create new variable
+		}
+		var.setInitialValue(v);
 	}
+	
+	private Variable getVariable(final String label) {
+		final String canonical = label.toLowerCase();
+		if (variables.containsKey(canonical)) {
+			return (Variable)variables.get(canonical);
+		} else {
+			// TODO: create new variable (no initial value)
+		}
+	}
+	
+	private final GeneratedAssignment.Scope scope = new GeneratedAssignment.Scope();
 	
 	public void setGenerator(final String label, final GeneratedAssignment.Generator g) {
 		setIdentifier(label, g);
 		scope.setGenerator(label, g);
-	}
-	
-	public Object getIdValue(final String label) {
-		return labels.getValue(label);
 	}
 	
 	GeneratedAssignment makeGeneratedAssignment(final int tag, final String label) {
@@ -44,7 +57,7 @@ action code
 :}
 
 terminal		EQUALS, MATCHES, CONSTRAINS,
-				ASSIGN, DELETE, ECHO, NEW,
+				ASSIGN, DELETE, ECHO, NEW, SUBSTRING,
 				ARGSEP, STATEMENT_END;
 terminal	String  IDENTIFIER;
 terminal	String	STRING;
@@ -80,26 +93,26 @@ constraint  ::= match: m
 			;
 				
 match		::= TAG:t MATCHES pattern:p
-				{: RESULT = new ConstraintRegexpMatch(t.intValue(), p); :}
+				{: RESULT = new ConstraintRegexpMatch(t, p); :}
 			|	TAG:t EQUALS STRING:s
-				{: RESULT = new SimpleConstraintMatch(t.intValue(), s); :}
+				{: RESULT = new SimpleConstraintMatch(t, s); :}
 			;
 
 pattern		::= STRING:s	{: RESULT = s; :};
 
 
 operation  ::= TAG:t ASSIGN STRING:s
-				{: RESULT = new Assignment(t.intValue(), s); :}
+				{: RESULT = new Assignment(t, new ConstantValue(s)); :}
 			|  TAG:t ASSIGN format:f taglist:tl
-				{: RESULT = new Assignment(t.intValue(), f, tl); :}
+				{: RESULT = new Assignment(t, new MessageFormatValue(f, tl)); :}
 			|  TAG:t ASSIGN TAG:tr
-				{: RESULT = new Assignment(t.intValue(), tr.intValue()); :}
+				{: RESULT = new Assignment(t, new SingleTagValue(tr)); :}
 			|  TAG:t ASSIGN NEW IDENTIFIER:id
 				{: RESULT = parser.makeGeneratedAssignment(t.intValue(), id); :}
 			|  TAG:t ASSIGN IDENTIFIER:id
-				{: RESULT = new Assignment(t.intValue(), parser.getIdValue(id)); :}
+				{: RESULT = new Assignment(t, parser.getVariable(id)); :}
 			|  DELETE TAG:t
-				{: RESULT = new Deletion(t.intValue()); :}
+				{: RESULT = new Deletion(t); :}
 			|  ECHO
 				{: RESULT = new Echo(null, null); :}
 			|  ECHO taglist:tl

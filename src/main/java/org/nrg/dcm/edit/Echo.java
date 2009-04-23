@@ -5,28 +5,30 @@ package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.util.TagUtils;
 
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  */
 public final class Echo implements Operation {
-    private final static int MAX_VALUE_LEN = 64;
     private final static String LINE_SEPARATOR = System.getProperty("line.separator");
     private final String format;
-    private final Integer[] tags;
+    private final List values;
 
-    public Echo(final String format, final List tags) {
+    public Echo(final String message) {
+	this(message, null);
+    }
+    
+    public Echo(final String format, final Collection values) {
 	this.format = format;
-	this.tags = (tags == null) ? null : (Integer[])tags.toArray();
+	this.values = (null == values) ? Collections.EMPTY_LIST : new ArrayList(values);
     }
 
     /* (non-Javadoc)
@@ -35,51 +37,36 @@ public final class Echo implements Operation {
     public Action makeAction(final DicomObject o) {
 	final String message;
 	if (format == null) {
-	    final List tagSet = new ArrayList();
-	    if (tags == null) {
-		for (Iterator ei = o.datasetIterator(); ei.hasNext(); ) {
-		    final DicomElement de = (DicomElement)ei.next();
-		    tagSet.add(new Integer(de.tag()));
-		}
-	    } else {
-		tagSet.addAll(Arrays.asList(tags));
-	    }
-
 	    final StringBuffer sb = new StringBuffer();
-	    for (final Iterator ti = tagSet.iterator(); ti.hasNext(); ) {
-		final int tag = ((Integer)ti.next()).intValue();
-		sb.append(TagUtils.toString(tag));
-		sb.append(" ");
-		try {
-		    final String val = DicomUtils.getString(o, tag);
-		    if (val != null && val.length() > MAX_VALUE_LEN) {
-			sb.append(val.substring(0, MAX_VALUE_LEN));
-			sb.append("...");
-		    } else
-			sb.append(val);
-		} catch (AttributeVRMismatchException e) {
-		    sb.append("[ ");
-		    sb.append(TagUtils.toString(tag));
-		    sb.append(" can not be displayed : ");
-		    sb.append(e.getMessage());
-		    sb.append(" ]");
+		for (final Iterator ti = values.iterator(); ti.hasNext(); ) {
+		final Value value = (Value)ti.next();
+		    try {
+		final String vs = value.toString();
+		final String v = value.on(o);
+		sb.append(value);
+		if (!vs.equals(v)) {
+		    sb.append(" -> ").append(v);
 		}
 		sb.append(LINE_SEPARATOR);
+	    } catch (ScriptEvaluationException e) {
+		sb.append("[uninterpretable ").append(value).append("]");
 	    }
+		}
+
 	    message = sb.toString();
 	} else {
-	    final int nargs = tags == null ? 0 : tags.length;
-	    final Object[] args = new String[nargs];
-	    for (int i = 0; i < nargs; i++) try {
-		args[i] = DicomUtils.getString(o, tags[i].intValue());
-	    } catch (AttributeVRMismatchException e) {
-		args[i] = MessageFormat.format("[ {0} cannot be displayed: {1} ]",
-			new String[]{TagUtils.toString(tags[i].intValue()), e.getMessage()});
+	    final Object[] args = new String[values.size()];
+	    for (int i = 0; i < values.size(); i++) {
+		try {
+		    args[i] = ((Value)values.get(i)).on(o);
+		} catch (ScriptEvaluationException e) {
+		    args[i] = "[uninterpretable " + values.get(i) + "]";
+		}
 	    }
 	    message = MessageFormat.format(format, args);
 	}
 
-	return new AbstractAction((tags != null && tags.length > 0) ? tags[0].intValue() : -1) {
+	return new AbstractAction(0) {
 	    public void apply() { System.out.print(message); }
 	    public String toString() { return getName() + ": " + message; }
 	};
@@ -108,12 +95,9 @@ public final class Echo implements Operation {
 	    sb.append(format);
 	    sb.append("\"");
 	}
-	if (tags != null) {
-	    sb.append(" using");
-	    for (int i = 0; i < tags.length; i++) {
-		sb.append(" ");
-		sb.append(TagUtils.toString(tags[i].intValue()));
-	    }
+	if (!values.isEmpty()) {
+	    sb.append(" using ");
+	    sb.append(values);
 	}
 	return sb.toString();
     }

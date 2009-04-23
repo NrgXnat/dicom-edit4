@@ -64,7 +64,7 @@ public final class GeneratedAssignment extends AbstractOperation {
     private final String label;
 
     public GeneratedAssignment(final Scope scope, final int tag, final String label) {
-	super(tag);
+	super("Assign-NEW", tag);
 	this.scope = scope;
 	this.label = label;
     }
@@ -76,11 +76,6 @@ public final class GeneratedAssignment extends AbstractOperation {
 	final int tag = getTag();
 	return scope.getValue(label, tag, (String)vals.get(new Integer(tag)));
     }
-
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.Operation#getName()
-     */
-    public String getName() { return "Assign-NEW"; }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)

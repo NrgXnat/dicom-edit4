@@ -8,8 +8,12 @@ package org.nrg.dcm.edit;
  *
  */
 public class ConstraintRegexpMatch extends SimpleConstraintMatch {
-    ConstraintRegexpMatch(int tag, String pattern) {
+    ConstraintRegexpMatch(final int tag, final String pattern) {
 	super(tag, pattern);
+    }
+    
+    ConstraintRegexpMatch(final Integer tag, final String pattern) {
+	this(tag.intValue(), pattern);
     }
 
     /*

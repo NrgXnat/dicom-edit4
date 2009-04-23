@@ -10,9 +10,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
@@ -26,32 +24,21 @@ import org.nrg.io.PresuffixFileMapper;
  */
 public final class ScriptApplicator {
     private final Statement statement;
+    private final EditDCMCup parser;
 
-    public ScriptApplicator(final InputStream script, final Map variables)
-    throws IOException,InvalidUIDRootException {
-	statement = parse(script, variables);
-    }
+    // TODO: need to do something with variables
     
     public ScriptApplicator(final InputStream script)
     throws IOException,InvalidUIDRootException {
-	this(script, Collections.EMPTY_MAP);
-    }
-
-    
-    private static Statement parse(final InputStream in, final Map variables)
-    throws IOException,InvalidUIDRootException {
-	if (null == in) {
-	    return null;
+	if (null == script) {
+	    statement = null;
+	    parser = null;
 	} else {
-	    final EditDCMLex scanner = new EditDCMLex(in);
-	    final EditDCMCup parser = new EditDCMCup(scanner);
+	    final EditDCMLex scanner = new EditDCMLex(script);
+	    parser = new EditDCMCup(scanner);
 	    parser.setGenerator("UID", new UIDGenerator());
-	    for (final Iterator mei = variables.entrySet().iterator(); mei.hasNext(); ) {
-		final Map.Entry me = (Map.Entry)mei.next();
-		parser.setIdentifier((String)me.getKey(), me.getValue());
-	    }
 	    try {
-		return (Statement)(parser.parse().value);
+		statement = (Statement)(parser.parse().value);
 	    } catch (IOException e) {
 		throw e;
 	    } catch (RuntimeException e) {
@@ -61,9 +48,9 @@ public final class ScriptApplicator {
 	    }
 	}
     }
-
     
-    public DicomObject apply(final File f, final DicomObject o)
+    
+     public DicomObject apply(final File f, final DicomObject o)
     throws AttributeException {
 	if (null == statement) return o;
 	final Collection actions = statement.getActions(f, o);
