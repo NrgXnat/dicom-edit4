@@ -48,4 +48,27 @@ public final class ScriptReferencedVariable implements Variable {
      * @see org.nrg.dcm.edit.Variable#setValue(java.lang.String)
      */
     public void setValue(final String value) { this.value = value; }
+    
+
+    /*
+     * (non-Javadoc)
+     * @see java.lang.Object#equals(java.lang.Object)
+     */
+    public boolean equals(final Object o) {
+	return o instanceof Variable && name.equals(((Variable)o).getName());
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see java.lang.Object#hashCode()
+     */
+    public int hashCode() { return name.hashCode(); }
+    
+    /*
+     * (non-Javadoc)
+     * @see java.lang.Object#toString()
+     */
+    public String toString() {
+	return new StringBuffer(super.toString()).append(" (").append(name).append(")").toString();
+    }
 }

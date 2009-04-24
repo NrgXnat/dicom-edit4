@@ -4,6 +4,9 @@ package org.nrg.dcm.edit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 
 import java_cup.runtime.*;
 
@@ -12,30 +15,26 @@ parser code
 {:
 	private final Map variables = new LinkedHashMap();
 	
-	private void setVariable(final String label, final Value v) {
-		final String canonical = label.toLowerCase();
-		final Variable var;
-		if (variables.containsKey(canonical)) {
-			var = variables.get(canonical);
-		} else {
-			// TODO: create new variable
-		}
-		var.setInitialValue(v);
+	void setVariable(final String label, final Value v)
+	throws MultipleInitializationException {
+		getVariable(label).setInitialValue(v);
 	}
 	
-	private Variable getVariable(final String label) {
+	Variable getVariable(final String label) {
 		final String canonical = label.toLowerCase();
-		if (variables.containsKey(canonical)) {
-			return (Variable)variables.get(canonical);
-		} else {
-			// TODO: create new variable (no initial value)
+		if (!variables.containsKey(canonical)) {
+			variables.put(canonical, new ScriptReferencedVariable(label));
 		}
+		return (Variable)variables.get(canonical);
+	}
+	
+	public final Map getVariables() {
+		return Collections.unmodifiableMap(variables);
 	}
 	
 	private final GeneratedAssignment.Scope scope = new GeneratedAssignment.Scope();
 	
 	public void setGenerator(final String label, final GeneratedAssignment.Generator g) {
-		setIdentifier(label, g);
 		scope.setGenerator(label, g);
 	}
 	
@@ -110,7 +109,7 @@ operation  ::= TAG:t ASSIGN STRING:s
 			|  TAG:t ASSIGN NEW IDENTIFIER:id
 				{: RESULT = parser.makeGeneratedAssignment(t.intValue(), id); :}
 			|  TAG:t ASSIGN IDENTIFIER:id
-				{: RESULT = new Assignment(t, parser.getVariable(id)); :}
+				{: RESULT = new Assignment(t, new VariableValue(parser.getVariable(id))); :}
 			|  DELETE TAG:t
 				{: RESULT = new Deletion(t); :}
 			|  ECHO
@@ -127,13 +126,14 @@ format		::= STRING:s	{: RESULT = s; :};
 		
 taglist		::= TAG:t
 				{:	
-					RESULT = Collections.singletonList(t);
+					final List tl = new ArrayList();
+					tl.add(new SingleTagValue(t));
+					RESULT = tl;
 				:}	
 			|	taglist:tl ARGSEP TAG:t
 				{:
-					final List tln = new ArrayList(tl);
-					tln.add(t);
-					RESULT = tln;
+					tl.add(new SingleTagValue(t));
+					RESULT = tl;
 				:}
 			|	error STATEMENT_END
 			;

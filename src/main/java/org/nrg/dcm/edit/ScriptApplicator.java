@@ -11,6 +11,7 @@ import java.io.InputStream;
 
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
@@ -27,7 +28,7 @@ public final class ScriptApplicator {
     private final EditDCMCup parser;
 
     // TODO: need to do something with variables
-    
+
     public ScriptApplicator(final InputStream script)
     throws IOException,InvalidUIDRootException {
 	if (null == script) {
@@ -49,8 +50,16 @@ public final class ScriptApplicator {
 	}
     }
     
+    public Variable getVariable(final String label) {
+	return parser.getVariable(label);
+    }
     
-     public DicomObject apply(final File f, final DicomObject o)
+    public Map getVariables() {
+	return parser.getVariables();
+    }
+
+
+    public DicomObject apply(final File f, final DicomObject o)
     throws AttributeException {
 	if (null == statement) return o;
 	final Collection actions = statement.getActions(f, o);
@@ -84,9 +93,9 @@ public final class ScriptApplicator {
 	} finally {
 	    in.close();
 	}
-	
+
 	final FileMapper mapper = new PresuffixFileMapper("-mod");
-	
+
 	for (int i = 1; i < args.length; i++) {
 	    final File f = new File(args[i]);
 	    final DicomOutputStream out = new DicomOutputStream(new FileOutputStream(mapper.map(f)));

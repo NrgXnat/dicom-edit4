@@ -1,0 +1,38 @@
+/**
+ * Copyright (c) 2009 Washington University
+ */
+package org.nrg.dcm.edit;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+
+import org.dcm4che2.data.DicomObject;
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public final class VariableValue implements Value {
+    private final Variable variable;
+    
+    public VariableValue(final Variable variable) {
+	this.variable = variable;
+    }
+    
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#getTags()
+     */
+    public Set getTags() { return Collections.EMPTY_SET; }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
+     */
+    public String on(final DicomObject _) { return variable.getValue(); }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#on(java.util.Map)
+     */
+    public String on(final Map _) { return variable.getValue(); }
+}
