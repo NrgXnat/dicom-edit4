@@ -27,8 +27,6 @@ public final class ScriptApplicator {
     private final Statement statement;
     private final EditDCMCup parser;
 
-    // TODO: need to do something with variables
-
     public ScriptApplicator(final InputStream script)
     throws IOException,InvalidUIDRootException {
 	if (null == script) {
@@ -50,6 +48,12 @@ public final class ScriptApplicator {
 	}
     }
     
+    public ScriptApplicator() {
+	statement = null;
+	parser = null;
+    }
+    
+    
     public Variable getVariable(final String label) {
 	return parser.getVariable(label);
     }
@@ -61,9 +65,10 @@ public final class ScriptApplicator {
 
     public DicomObject apply(final File f, final DicomObject o)
     throws AttributeException {
-	if (null == statement) return o;
+	if (null == statement) {
+	    return o;
+	}
 	final Collection actions = statement.getActions(f, o);
-	if (actions.isEmpty()) return o;
 	for (final Iterator i = actions.iterator(); i.hasNext(); ) {
 	    ((Action)i.next()).apply();
 	}
