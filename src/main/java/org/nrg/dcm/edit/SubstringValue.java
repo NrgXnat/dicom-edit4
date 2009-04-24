@@ -1,0 +1,59 @@
+/**
+ * Copyright (c) 2009 Washington University
+ */
+package org.nrg.dcm.edit;
+
+import java.util.Map;
+import java.util.Set;
+
+import org.dcm4che2.data.DicomObject;
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public final class SubstringValue implements Value {
+    private final Value base;
+    private final int beginIndex, endIndex;
+    
+    public SubstringValue(final Value base, final int beginIndex, final int endIndex) {
+	this.base = base;
+	this.beginIndex = beginIndex;
+	this.endIndex = endIndex;
+    }
+    
+    public SubstringValue(final Value base, final Integer beginIndex, final Integer endIndex) {
+	this(base, beginIndex.intValue(), endIndex.intValue());
+    }
+    
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#getTags()
+     */
+    public Set getTags() { return base.getTags(); }
+
+    private String substring(final String s) {
+	if (null == s) {
+	    return null;
+	}
+	try {
+	    return s.substring(beginIndex, endIndex);
+	} catch (IndexOutOfBoundsException e) {
+	    return null;
+	}
+    }
+    
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
+     */
+    public String on(final DicomObject o) throws ScriptEvaluationException {
+	return substring(base.on(o));
+    }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#on(java.util.Map)
+     */
+    public String on(final Map m) {
+	return substring(base.on(m));
+    }
+}

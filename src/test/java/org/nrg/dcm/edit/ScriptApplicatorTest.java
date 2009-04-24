@@ -50,6 +50,8 @@ public class ScriptApplicatorTest extends TestCase {
     
     private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
     
+    private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring((0008,0020),2,8)\n";
+    
     /**
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
      * @throws InvalidUIDRootException 
@@ -121,5 +123,10 @@ public class ScriptApplicatorTest extends TestCase {
 	studyDescVar.setValue("my study");
 	final DicomObject do5_use_variable = s_use_variable.apply(f5);
 	assertEquals(do5_use_variable.getString(Tag.SeriesDescription), "my study");
+	
+	final ScriptApplicator s_use_substr = new ScriptApplicator(new ByteArrayInputStream(S_USE_SUBSTR.getBytes()));
+	final DicomObject do4_use_substr = s_use_substr.apply(f4);
+	assertEquals(do4.getString(Tag.PatientID) + "_" + do4.getString(Tag.StudyDate).substring(2,8),
+		do4_use_substr.getString(Tag.PatientID));
     }
 }

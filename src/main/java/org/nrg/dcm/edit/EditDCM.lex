@@ -99,6 +99,12 @@ Comment = "//" {InputCharacter}* {LineTerminator}
 	/* label */
 	[a-zA-Z_][a-zA-Z0-9_]*		{ return sym(EditDCMSym.IDENTIFIER, yytext()); }
 	
+	/* natural number */
+	[0-9]+						{ return sym(EditDCMSym.NATURAL, new Integer(yytext())); }
+	
+	{TagStart}					{ return sym(EditDCMSym.ARGSTART); }
+	{TagEnd}					{ return sym(EditDCMSym.ARGEND); }
+	
 	\\{LineTerminator}			{ /* ignore */ }	/* line continuation */
 	{LineTerminator}			{ return sym(EditDCMSym.STATEMENT_END); }
 	
