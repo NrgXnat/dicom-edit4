@@ -13,6 +13,7 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 interface Value {
+    Set getVariables();
     Set getTags();
     String on(DicomObject o) throws ScriptEvaluationException;
     String on(Map m);

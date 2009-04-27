@@ -32,6 +32,13 @@ public final class SubstringValue implements Value {
      */
     public Set getTags() { return base.getTags(); }
 
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#getVariables()
+     */
+    public Set getVariables() { return base.getVariables(); }
+    
+    
     private String substring(final String s) {
 	if (null == s) {
 	    return null;

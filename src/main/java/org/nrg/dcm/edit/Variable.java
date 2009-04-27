@@ -8,7 +8,7 @@ package org.nrg.dcm.edit;
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
-interface Variable {
+public interface Variable {
     String getName();
     Value getInitialValue();
     void setInitialValue(Value value) throws MultipleInitializationException;

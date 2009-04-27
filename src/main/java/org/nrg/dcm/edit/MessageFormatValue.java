@@ -6,6 +6,7 @@ package org.nrg.dcm.edit;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,19 +22,35 @@ import org.dcm4che2.data.DicomObject;
 public final class MessageFormatValue implements Value {
     private final String format;
     private final List values;
+    private final Set tags;
+    private final Set variables;
     
     public MessageFormatValue(final String format, final Collection values) {
 	this.format = format;
 	this.values = new ArrayList(values);
+	
+	// Sort out the dependencies
+	final Set tt = new LinkedHashSet(), tv = new LinkedHashSet();
+	for (final Iterator i = this.values.iterator(); i.hasNext(); ) {
+	    final Value v = (Value)i.next();
+	    tt.addAll(v.getTags());
+	    tv.addAll(v.getVariables());
+	}
+	this.tags = Collections.unmodifiableSet(tt);
+	this.variables = Collections.unmodifiableSet(tv);
     }
 
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public Set getTags() {
-	return new LinkedHashSet(values);
-    }
+    public Set getTags() { return tags; }
+
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#getVariables()
+     */
+    public Set getVariables() { return variables; }
     
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
