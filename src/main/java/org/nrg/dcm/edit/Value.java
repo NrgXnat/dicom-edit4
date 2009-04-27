@@ -12,7 +12,7 @@ import org.dcm4che2.data.DicomObject;
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
-interface Value {
+public interface Value {
     Set getVariables();
     Set getTags();
     String on(DicomObject o) throws ScriptEvaluationException;
