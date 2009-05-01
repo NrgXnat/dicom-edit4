@@ -21,7 +21,7 @@ public abstract class AbstractOperation implements Operation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#getName()
      */
-    final public String getName() { return name; }
+    public String getName() { return name; }
     
     /*
      * (non-Javadoc)

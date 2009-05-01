@@ -24,6 +24,10 @@ public class Assignment extends AbstractOperation {
     public Assignment(final Integer tag, final Value value) {
 	this(tag.intValue(), value);
     }
+    
+    public Assignment(final int tag, final String svalue) {
+	this(tag, new ConstantValue(svalue));
+    }
 
     /*
      * (non-Javadoc)
