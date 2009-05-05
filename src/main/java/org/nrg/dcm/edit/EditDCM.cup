@@ -103,42 +103,36 @@ match		::= TAG:t MATCHES pattern:p
 pattern		::= STRING:s	{: RESULT = s; :};
 
 
-operation  ::= TAG:t ASSIGN STRING:s
-				{: RESULT = new Assignment(t, new ConstantValue(s)); :}
+operation  ::= TAG:t ASSIGN value:v
+				{: RESULT = new Assignment(t, v); :}
 			|  TAG:t ASSIGN format:f valuelist:vl
 				{: RESULT = new Assignment(t, new MessageFormatValue(f, vl)); :}
-			|  TAG:t ASSIGN TAG:tr
-				{: RESULT = new Assignment(t, new SingleTagValue(tr)); :}
+			|  IDENTIFIER:id ASSIGN value:v
+				{: parser.getVariable(id).setInitialValue(v); :}
+			|  IDENTIFIER:id ASSIGN format:f valuelist:vl
+				{: parser.getVariable(id).setInitialValue(new MessageFormatValue(f, vl)); :}
 			|  TAG:t ASSIGN NEW IDENTIFIER:id
 				{: RESULT = parser.makeGeneratedAssignment(t.intValue(), id); :}
-			|  TAG:t ASSIGN IDENTIFIER:id
-				{: RESULT = new Assignment(t, new VariableValue(parser.getVariable(id))); :}
 			|  DELETE TAG:t
 				{: RESULT = new Deletion(t); :}
 			|  ECHO
-				{: RESULT = new Echo(null, null); :}
-			|  ECHO valuelist:vl
-				{: RESULT = new Echo(null, vl); :}
+				{: RESULT = new Echo(""); :}
+			|  ECHO value:v
+				{: RESULT = new Echo(v); :}
 			|  ECHO format:f valuelist:vl
-				{: RESULT = new Echo(f, vl); :}
-			|  ECHO STRING:s
-				{: RESULT = new Echo(s, null); :}
+				{: RESULT = new Echo(new MessageFormatValue(f, vl)); :}
 			;
 
 format		::= STRING:s	{: RESULT = s; :};
 		
-value		::= TAG:t
-				{:
-					RESULT = new SingleTagValue(t);
-				:}
+value		::= STRING:s
+				{: RESULT = new ConstantValue(s); :}
+			|   TAG:t
+				{: RESULT = new SingleTagValue(t); :}
 			|	IDENTIFIER:id
-				{:
-					RESULT = new VariableValue(parser.getVariable(id));
-				:}
+				{: RESULT = new VariableValue(parser.getVariable(id)); :}
 			|	SUBSTRING ARGSTART value:v ARGSEP NATURAL:i0 ARGSEP NATURAL:i1 ARGEND
-				{:
-					RESULT = new SubstringValue(v, i0, i1);
-				:}
+				{: RESULT = new SubstringValue(v, i0, i1); :}
 			;
 							
 valuelist	::= value:v
