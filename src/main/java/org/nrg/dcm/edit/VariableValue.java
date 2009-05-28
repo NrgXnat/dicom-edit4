@@ -43,4 +43,14 @@ public final class VariableValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map _) { return variable.getValue(); }
+    
+    /*
+     * (non-Javadoc)
+     * @see java.lang.Object#toString()
+     */
+    public String toString() {
+	final StringBuffer sb = new StringBuffer(super.toString());
+	sb.append("(").append(variable).append(")");
+	return sb.toString();
+    }
 }

@@ -29,36 +29,34 @@ public final class StatementArrayList implements StatementList {
 	}
 	return this;
     }
-    
+
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.StatementList#getOperations(java.io.File, org.dcm4che2.data.DicomObject)
      */
-    public List getOperations(final File f, final DicomObject o) throws IOException {
+    public List getOperations(final File f, DicomObject o) throws IOException {
 	final List ops = new ArrayList();
 	for (final Iterator sli = statements.iterator(); sli.hasNext(); ) {
 	    final Statement s = (Statement)sli.next();
-	    if (s.isConstrained()) {
-		final DicomObject dcmo;
+	    final Operation op = s.getOperation();
+	    if (null != op && s.isConstrained()) {
 		if (null == o) {
 		    final DicomInputStream in = new DicomInputStream(f);
 		    try {
-			dcmo = in.readDicomObject();
+			o = in.readDicomObject();
 		    } finally {
 			in.close();
 		    }
-		} else {
-		    dcmo = o;
 		}
-		if (s.matchesConstraint(f, dcmo)) {
-		    ops.add(s.getOperation());
+		if (s.matchesConstraint(f, o)) {
+		    ops.add(op);
 		}
 	    } else {
-		ops.add(s.getOperation());
+		ops.add(op);
 	    }
 	}
 	return ops;
     }
-    
+
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.StatementList#getOperations(java.io.File)
@@ -66,17 +64,41 @@ public final class StatementArrayList implements StatementList {
     public List getOperations(final File f) throws IOException {
 	return getOperations(f, null);
     }
-    
-    
+
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.StatementList#getActions(java.io.File, org.dcm4che2.data.DicomObject)
+     */
     public List getActions(final File f, final DicomObject o)
     throws AttributeException {
 	final List actions = new ArrayList();
 	for (final Iterator sli = statements.iterator(); sli.hasNext(); ) {
 	    final Statement s = (Statement)sli.next();
 	    if (s.matchesConstraint(f, o)) {
-		actions.add(s.getOperation().makeAction(o));
+		final Operation operation = s.getOperation();
+		if (null != operation) {
+		    final Action action = operation.makeAction(o);
+		    if (null != action) {
+			actions.add(action);
+		    }
+		}
 	    }
 	}
 	return actions;
+    }
+
+    private final String LINE_SEPARATOR = System.getProperty("line.separator");
+
+    /*
+     * (non-Javadoc)
+     * @see java.lang.Object#toString()
+     */
+    public String toString() {
+	final StringBuffer sb = new StringBuffer(super.toString());
+	sb.append(":").append(LINE_SEPARATOR);
+	for (final Iterator i = statements.iterator(); i.hasNext(); ) {
+	    sb.append(i.next()).append(LINE_SEPARATOR);
+	}
+	return sb.toString();
     }
 }
