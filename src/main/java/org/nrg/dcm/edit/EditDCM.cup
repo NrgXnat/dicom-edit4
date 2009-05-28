@@ -52,7 +52,6 @@ parser code
 :}
 action code
 {:
-	Statement lastStatement = null;
 :}
 
 terminal		EQUALS, MATCHES, CONSTRAINS,
@@ -64,7 +63,8 @@ terminal	String	STRING;
 terminal	Integer	TAG;
 terminal	Integer NATURAL;
 
-non terminal	Statement statements, statement;
+non terminal    StatementList statements;
+non terminal	Statement statement;
 non terminal	Constraint constraint;
 non terminal	ConstraintMatch match;
 non terminal	Value value;
@@ -76,9 +76,9 @@ non terminal	String pattern, format;
 start with	statements;
 
 statements	::= statement:s
-					{: lastStatement = RESULT = s; :}
-			|	statements:sl statement:s		/* don't push the current statement if it was null */
-					{: lastStatement = RESULT = (s == null) ? lastStatement : new Statement(sl, s); :}
+					{: RESULT = new StatementArrayList().add(s); :}
+			|	statements:sl statement:s
+					{: RESULT = sl.add(s); :}
 			;
 
 statement	::= STATEMENT_END					{: RESULT = null; :}

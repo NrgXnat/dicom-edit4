@@ -9,10 +9,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-import java.util.Collection;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 
+import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
@@ -24,20 +26,21 @@ import org.nrg.io.PresuffixFileMapper;
  *
  */
 public final class ScriptApplicator {
-    private final Statement statement;
+    private final Logger logger = Logger.getLogger(ScriptApplicator.class);
+    private final StatementList statements;
     private final EditDCMCup parser;
 
     public ScriptApplicator(final InputStream script)
     throws IOException,InvalidUIDRootException {
 	if (null == script) {
-	    statement = null;
+	    statements = new StatementArrayList();
 	    parser = null;
 	} else {
 	    final EditDCMLex scanner = new EditDCMLex(script);
 	    parser = new EditDCMCup(scanner);
 	    parser.setGenerator("UID", new UIDGenerator());
 	    try {
-		statement = (Statement)(parser.parse().value);
+		statements = (StatementList)(parser.parse().value);
 	    } catch (IOException e) {
 		throw e;
 	    } catch (RuntimeException e) {
@@ -45,11 +48,12 @@ public final class ScriptApplicator {
 	    } catch (Exception e) {
 		throw new RuntimeException(e);
 	    }
+	    logger.trace(statements);
 	}
     }
     
     public ScriptApplicator() {
-	statement = null;
+	statements = new StatementArrayList();
 	parser = null;
     }
     
@@ -65,10 +69,11 @@ public final class ScriptApplicator {
 
     public DicomObject apply(final File f, final DicomObject o)
     throws AttributeException {
-	if (null == statement) {
-	    return o;
-	}
-	final Collection actions = statement.getActions(f, o);
+	final List actions = statements.getActions(f, o);
+	// In order to ensure the semantics of multiple matching operations
+	// (i.e., that the first match applies), we apply the operations
+	// in reverse order.
+	Collections.reverse(actions);
 	for (final Iterator i = actions.iterator(); i.hasNext(); ) {
 	    ((Action)i.next()).apply();
 	}
