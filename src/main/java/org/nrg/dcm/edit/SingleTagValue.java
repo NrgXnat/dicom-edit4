@@ -56,7 +56,8 @@ final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map m) {
-	return m.get(new Integer(tag)).toString();
+	final Object v = m.get(new Integer(tag));
+	return null == v ? null : v.toString();
     }
     
     /*
