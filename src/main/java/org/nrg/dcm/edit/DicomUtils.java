@@ -8,6 +8,9 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URL;
 import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
@@ -43,11 +46,11 @@ public final class DicomUtils {
 	}
 	return sb;
     }
-    
+
     public static String join(final Collection iterable, final String separator) {
 	return join(new StringBuffer(), iterable, separator).toString();
     }
-    
+
     public static StringBuffer join(final StringBuffer sb, final int[] array, final String separator) {
 	if (array.length > 0) {
 	    sb.append(array[0]);
@@ -58,11 +61,11 @@ public final class DicomUtils {
 	}
 	return sb;
     }
-    
+
     public static String join(final int[] array, final String separator) {
 	return join(new StringBuffer(), array, separator).toString();
     }
-    
+
     public static StringBuffer join(final StringBuffer sb, final Object[] array, final String separator) {
 	if (array.length > 0) {
 	    sb.append(array[0]);
@@ -73,14 +76,14 @@ public final class DicomUtils {
 	}
 	return sb;
     }
-    
+
     public static String join(final Object[] array, final String separator) {
 	return join(new StringBuffer(), array, separator).toString();
     }
-    
-    
+
+
     private static interface Converter {
-	public String convert(DicomObject o, DicomElement e) throws AttributeVRMismatchException;
+	String convert(DicomObject o, DicomElement e) throws AttributeVRMismatchException;
     }
 
     private final static Map conversions = new HashMap();
@@ -146,11 +149,31 @@ public final class DicomUtils {
 	private final static long serialVersionUID = 1L;
 
 	private DicomObjectException(final File f, final String message) {
-	    super(f.getPath() + " not a valid DICOM file: " + message);
+	    super(buildMessage(f, message));
+	}
+
+	private DicomObjectException(final File f, final String message, final Throwable t) {
+	    super(buildMessage(f, message), t);
 	}
 
 	private DicomObjectException(final File f, final Throwable t) {
-	    super(f.getPath() + " not a valid DICOM file", t);
+	    this(f, null, t);
+	}
+
+	private DicomObjectException(final String message) {
+	    super(message);
+	}
+
+	private DicomObjectException(final Throwable t) {
+	    super(t);
+	}
+
+	private static final String buildMessage(final File f, final String message) {
+	    final StringBuffer sb = new StringBuffer(f.getPath());
+	    if (null != message) {
+		sb.append(": ").append(message);
+	    }
+	    return sb.toString();
 	}
     }
 
@@ -168,6 +191,64 @@ public final class DicomUtils {
     }
 
 
+    /**
+     * Reads a new DicomObject from the given InputStream
+     * @param in InputStream from which the object will be read
+     * @return new DicomObject
+     * @throws DicomObjectException if the content is not a valid DICOM object
+     * @throws IOException
+     */
+    public static DicomObject read(final InputStream in)
+    throws DicomObjectException,IOException {
+	return read(in, -1);
+    }
+
+    
+    /**
+     * Reads a new DicomObject from the given InputStream
+     * @param in InputStream from which the object will be read
+     * @param maxTag last DICOM attribute to be included in the object
+     * @return new DicomObject
+     * @throws DicomObjectException if the content is not a valid DICOM object
+     * @throws IOException
+     */
+    public static DicomObject read(final InputStream in, final int maxTag)
+    throws DicomObjectException,IOException {
+	final BufferedInputStream bin = new BufferedInputStream(in);
+	try {
+	    final DicomInputStream din = new DicomInputStream(bin);
+	    try {
+		if (maxTag > 0) {
+		    din.setHandler(new StopTagInputHandler(maxTag));
+		}
+		final DicomObject o = din.readDicomObject();
+		if (o.contains(Tag.SOPClassUID)) {
+		    return o;
+		} else {
+		    throw new DicomObjectException("no SOP class UID");
+		}
+	    } catch (IOException e) {
+		throw e;
+	    } catch (DicomObjectException e) {
+		throw e;
+	    } catch (Exception e) {
+		throw new DicomObjectException(e);
+	    } finally {
+		din.close();
+	    }
+	} finally {
+	    bin.close();
+	}
+    }
+
+    
+    /**
+     * Reads the named file into a new DicomObject
+     * @param file File to be read
+     * @return new DicomObject
+     * @throws DicomObjectException if the content is not a valid DICOM object
+     * @throws IOException
+     */
     public static DicomObject read(final File file) throws DicomObjectException, IOException {
 	return read(file, -1);
     }
@@ -178,43 +259,46 @@ public final class DicomUtils {
      * @param file File to be read
      * @param maxTag last tag to be included in the object
      * @return new DicomObject 
-     * @throws DicomObjectException
+     * @throws DicomObjectException if the content is not a valid DICOM object
      * @throws IOException
      */
     public static DicomObject read(final File file, final int maxTag)
-    throws DicomObjectException, IOException {
+    throws DicomObjectException,IOException {
 	InputStream fin = new FileInputStream(file);
 	try {
 	    if (file.getName().endsWith(".gz")) {
 		fin = new GZIPInputStream(fin);
 	    }
-	    final BufferedInputStream bin = new BufferedInputStream(fin);
-	    try {
-		final DicomInputStream in = new DicomInputStream(bin);
-		try {
-		    if (maxTag > 0) {
-			in.setHandler(new StopTagInputHandler(maxTag));
-		    }
-		    final DicomObject o = in.readDicomObject();
-		    if (!o.contains(Tag.SOPClassUID)) {
-			throw new DicomObjectException(file, "no SOP class UID");
-		    }
-		    return o;
-		} catch (DicomObjectException e) {
-		    throw e;
-		} catch (IOException e) {
-		    throw e;
-		} catch (Exception e) {	// strange things happen sometimes
-		    throw new DicomObjectException(file, e);
-		} finally {
-		    try { in.close(); } catch (IOException ignore) {}
-		}
-	    } finally {
-		try { bin.close(); } catch (IOException ignore) {}
-	    }
+	    return read(fin, maxTag);
+	} catch (IOException e) {
+	    throw e;
+	} catch (DicomObjectException e) {
+	    throw new DicomObjectException(file, e.getMessage(), e.getCause());
 	} finally {
-	    try { fin.close(); } catch (IOException ignore) {}
+	    fin.close();
 	}
+    }
+    
+    public static DicomObject read(final URI uri, final int maxTag)
+    throws DicomObjectException,IOException,MalformedURLException {
+	if ("file".equals(uri.getScheme())) {
+	    return read(new File(uri), maxTag);
+	} else if (uri.isAbsolute()){
+	    final URL url = uri.toURL();
+	    final InputStream in = url.openStream();
+	    try {
+		return read(in, maxTag);
+	    } finally {
+		in.close();
+	    }
+	} else {
+	    throw new IllegalArgumentException("URIs must be absolute");
+	}
+    }
+    
+    public static DicomObject read(final URI uri)
+    throws DicomObjectException,IOException,MalformedURLException {
+	return read(uri, -1);
     }
 
 
@@ -234,5 +318,4 @@ public final class DicomUtils {
 	if (null == time) return date;
 	return new Date(date.getTime() + time.getTime());
     }
-
 }

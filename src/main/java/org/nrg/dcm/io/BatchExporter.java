@@ -1,0 +1,137 @@
+/**
+ * Copyright (c) 2009 Washington University
+ */
+package org.nrg.dcm.io;
+
+import java.io.File;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.dcm4che2.data.DicomObject;
+import org.nrg.dcm.edit.Action;
+import org.nrg.dcm.edit.AttributeException;
+import org.nrg.dcm.edit.DicomUtils;
+import org.nrg.dcm.edit.StatementList;
+import org.nrg.util.CanceledOperationException;
+import org.nrg.util.EditProgressMonitor;
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public final class BatchExporter implements Runnable {
+    private static final Exception canceledException = new CanceledOperationException();
+    private final DicomObjectExporter objectExporter;
+    private final StatementList statements;
+    private final List toExport;
+    private EditProgressMonitor pm = null;
+    private int progress = -1;
+    private final Map failures = new LinkedHashMap();
+    private boolean isPending = true;
+
+    public BatchExporter(final DicomObjectExporter objectExporter,
+	    final StatementList statements, final Collection toExport) {
+	this.objectExporter = objectExporter;
+	this.statements = statements;
+	this.toExport = Collections.unmodifiableList(new ArrayList(toExport));
+    }
+
+    public void setProgressMonitor(final EditProgressMonitor pm, final int progress) {
+	this.pm = pm;
+	this.progress = progress;
+    }
+    
+    /**
+     * Checks the status of the export operation.
+     * @return true if the operation is running or waiting to start; false if finished
+     */
+    public boolean isPending() { return isPending; }
+    
+    /**
+     * Returns a description of which exportables failed and why; if empty, all data
+     * were exported successfully.
+     * @return Map Object -> Exception mapping exportables to the cause of export failure
+     */
+    public Map getFailures() { return failures; }
+    
+    /**
+     * Returns the progress monitor progress value.
+     * @return the most recent argument to setProgress()
+     */
+    public int getProgress() { return progress; }
+    
+    public void run() {
+	final EditProgressMonitor pm = this.pm;
+	
+	EXPORT_LOOP: for (final Iterator i = toExport.iterator(); i.hasNext(); )  {
+	    final Object t = i.next();
+	    if (null != pm) {
+		if (pm.isCanceled()) {
+		    failures.put(t, canceledException);
+		    while (i.hasNext()) {
+			failures.put(i.next(), canceledException);
+		    }
+		    isPending = true;
+		    return;
+		} else {
+		    pm.setNote(t.toString());
+		}
+	    }
+	    
+	    final File f;
+	    final DicomObject o;
+	    try {
+		if (t instanceof File) {
+		    f = (File)t;
+		    o = DicomUtils.read(f);
+		} else if (t instanceof URI) {
+		    final URI uri = (URI)t;
+		    if ("file".equals(uri.getScheme())) {
+			f = new File(uri);
+			o = DicomUtils.read(f);
+		    } else {
+			f = null;
+			o = DicomUtils.read(uri);
+		    }
+		} else if (t instanceof DicomObject) {
+		    f = null;
+		    o = (DicomObject)t;
+		} else {
+		    failures.put(t, new IllegalArgumentException("cannot export class "
+			    + t.getClass().getCanonicalName()));
+		    continue EXPORT_LOOP;
+		}
+	    } catch (Exception e) {
+		failures.put(t, e);
+		continue EXPORT_LOOP;
+	    }
+
+	    try {
+		for (final Iterator ai = statements.getActions(f, o).iterator(); ai.hasNext(); ) {
+		    ((Action)ai.next()).apply();
+		}
+	    } catch (AttributeException e) {
+		failures.put(t, e);
+		continue EXPORT_LOOP;
+	    }
+
+	    try {
+		objectExporter.export(o, f);
+		progress++;
+		if (null != pm) {
+		    pm.setProgress(progress);
+		}
+	    } catch (Exception e) {
+		failures.put(t, e);
+	    }
+	}
+
+	isPending = false;
+    }
+}
