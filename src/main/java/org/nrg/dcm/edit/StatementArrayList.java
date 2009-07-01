@@ -6,6 +6,7 @@ package org.nrg.dcm.edit;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -17,8 +18,16 @@ import org.dcm4che2.io.DicomInputStream;
  *
  */
 public final class StatementArrayList implements StatementList {
-    private final List statements = new ArrayList();
+    private final List statements;
 
+    public StatementArrayList() {
+	statements = new ArrayList();
+    }
+    
+    public StatementArrayList(StatementList l) {
+	statements = new ArrayList(l.getStatements());
+    }
+    
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.StatementList#add(org.nrg.dcm.edit.Statement)
@@ -28,6 +37,15 @@ public final class StatementArrayList implements StatementList {
 	    statements.add(s);
 	}
 	return this;
+    }
+    
+    public StatementList add(final StatementList s) {
+	statements.addAll(s.getStatements());
+	return this;
+    }
+    
+    public List getStatements() {
+	return Collections.unmodifiableList(statements);
     }
 
     /* (non-Javadoc)

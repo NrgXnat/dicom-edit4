@@ -16,6 +16,10 @@ import org.dcm4che2.data.DicomObject;
 public interface StatementList {
     StatementList add(Statement s);
     
+    StatementList add(StatementList l);
+    
+    List getStatements();
+    
     /**
      * For all contained Statements, get all Operations that
      * apply to the File f, with corresponding DicomObject o.
