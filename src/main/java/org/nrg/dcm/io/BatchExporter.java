@@ -5,12 +5,8 @@ package org.nrg.dcm.io;
 
 import java.io.File;
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.apache.log4j.Logger;
@@ -31,17 +27,22 @@ public final class BatchExporter implements Runnable {
     private final Logger logger = Logger.getLogger(BatchExporter.class);
     private final DicomObjectExporter objectExporter;
     private final StatementList statements;
-    private final List toExport;
+    private final Iterator toExport;
     private EditProgressMonitor pm = null;
     private int progress = -1;
     private final Map failures = new LinkedHashMap();
     private boolean isPending = true;
 
     public BatchExporter(final DicomObjectExporter objectExporter,
-	    final StatementList statements, final Collection toExport) {
+	    final StatementList statements, final Iterator toExport) {
 	this.objectExporter = objectExporter;
 	this.statements = statements;
-	this.toExport = Collections.unmodifiableList(new ArrayList(toExport));
+	this.toExport = toExport;
+    }
+    
+    public BatchExporter(final DicomObjectExporter objectExporter,
+	    final StatementList statements, final Iterable toExport) {
+	this(objectExporter, statements, toExport.iterator());
     }
 
     public void setProgressMonitor(final EditProgressMonitor pm, final int progress) {
@@ -69,16 +70,15 @@ public final class BatchExporter implements Runnable {
     public int getProgress() { return progress; }
     
     public void run() {
-	logger.debug("Exporting " + toExport.size() + " objects");
 	final EditProgressMonitor pm = this.pm;
 	
-	EXPORT_LOOP: for (final Iterator i = toExport.iterator(); i.hasNext(); )  {
-	    final Object t = i.next();
+	EXPORT_LOOP: while (toExport.hasNext())  {
+	    final Object t = toExport.next();
 	    if (null != pm) {
 		if (pm.isCanceled()) {
 		    failures.put(t, canceledException);
-		    while (i.hasNext()) {
-			failures.put(i.next(), canceledException);
+		    while (toExport.hasNext()) {
+			failures.put(toExport.next(), canceledException);
 		    }
 		    isPending = true;
 		    return;
