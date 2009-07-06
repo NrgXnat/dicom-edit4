@@ -1,0 +1,112 @@
+/**
+ * Copyright (c) 2009 Washington University
+ */
+package org.nrg.io;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.NoSuchElementException;
+import java.util.Queue;
+
+import org.apache.log4j.Logger;
+
+/**
+ * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ *
+ */
+public class FileWalkIterator implements Iterator {
+    private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
+    private final static Iterator EMPTY_ITERATOR = Collections.emptyList().iterator();
+    private final Logger logger = Logger.getLogger(FileWalkIterator.class);
+    private final Queue queue = new LinkedList();
+    private final Iterator input;
+    private Object current = NEXT_NOT_CALLED;
+
+    public FileWalkIterator(final Iterator i) {
+	input = i;
+    }
+    
+    public FileWalkIterator(final File root) {
+	this(EMPTY_ITERATOR);
+	queue.add(root);
+    }
+
+    public FileWalkIterator(final Iterable i) {
+	this(i.iterator());
+    }
+
+    private synchronized void prepareQueue() {
+	while (true) {
+	    if (queue.isEmpty()) {
+		if (input.hasNext()) {
+		    queue.add(input.next());
+		} else {
+		    // no more elements available
+		    return;
+		}
+	    }
+	    assert !queue.isEmpty();
+
+	    final File top = (File)queue.peek();
+	    if (top.isDirectory()) {
+		queue.poll();
+
+		final File[] contents = top.listFiles();
+		for (int i = 0; i < contents.length; i++) {
+		    try {
+			// This canonical/absolute dance is intended to prevent us
+			// from following symbolic links to directories.
+			// Yes, it's a kludge.
+			final File cf = contents[i].getCanonicalFile();
+			if (!cf.isDirectory() &&
+				cf.getPath().equals(contents[i].getAbsolutePath())) {
+			    queue.add(cf);
+			}
+		    } catch (IOException e) {
+			logger.error("Unable to determine canonical path", e);
+		    }
+		}
+	    } else {
+		// top queue element is a file
+		return;
+	    }
+	}
+    }
+
+
+    /* (non-Javadoc)
+     * @see java.util.Iterator#hasNext()
+     */
+    public boolean hasNext() {
+	prepareQueue();
+	return !queue.isEmpty();
+    }
+
+    /* (non-Javadoc)
+     * @see java.util.Iterator#next()
+     */
+    public Object next() {
+	prepareQueue();
+	if (queue.isEmpty()) {
+	    throw new NoSuchElementException();
+	} else {
+	    return current = queue.poll();
+	}
+    }
+
+    /* (non-Javadoc)
+     * @see java.util.Iterator#remove()
+     */
+    public void remove() {
+	if (NEXT_NOT_CALLED == current) {
+	    throw NEXT_NOT_CALLED;
+	} else {
+	    final File f = (File)current;
+	    assert !f.isDirectory();
+	    f.delete();
+	}
+    }
+}
