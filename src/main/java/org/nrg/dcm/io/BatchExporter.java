@@ -5,6 +5,7 @@ package org.nrg.dcm.io;
 
 import java.io.File;
 import java.net.URI;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -41,7 +42,7 @@ public final class BatchExporter implements Runnable {
     }
     
     public BatchExporter(final DicomObjectExporter objectExporter,
-	    final StatementList statements, final Iterable toExport) {
+	    final StatementList statements, final Collection toExport) {
 	this(objectExporter, statements, toExport.iterator());
     }
 
@@ -108,7 +109,7 @@ public final class BatchExporter implements Runnable {
 		    o = (DicomObject)t;
 		} else {
 		    failures.put(t, new IllegalArgumentException("cannot export class "
-			    + t.getClass().getCanonicalName()));
+			    + t.getClass().getName()));
 		    continue EXPORT_LOOP;
 		}
 	    } catch (Exception e) {

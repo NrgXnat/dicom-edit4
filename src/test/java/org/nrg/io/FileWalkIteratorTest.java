@@ -7,7 +7,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Set;
 
 import junit.framework.TestCase;
 
@@ -51,12 +53,32 @@ public class FileWalkIteratorTest extends TestCase {
     /**
      * Test method for {@link org.nrg.io.FileWalkIterator#next()}.
      */
-    public void testNext() {
-	final File root = new File(System.getProperty("test.root", System.getProperty("user.dir")));
-	final Iterator i = new FileWalkIterator(root);
-	while (i.hasNext()) {
-	    final File f = (File)i.next();
-	    assertTrue(f.isFile());
+    public void testNext() throws IOException {
+	final File newDir = new File("target/test/FileWalkIterator_testNext");
+	newDir.mkdirs();
+	final File d1 = new File(newDir, "d1");
+	d1.mkdir();
+	final File f1 = new File(newDir, "f1");
+	final File f2 = new File(d1, "f2");
+	final Set files = new HashSet();
+	files.add(f1.getCanonicalFile());
+	files.add(f2.getCanonicalFile());
+	try {
+	    makeTestFile(f1);
+	    makeTestFile(f2);
+	    final Iterator i = new FileWalkIterator(newDir);
+	    while (i.hasNext()) {
+		final File f = (File)i.next();
+		assertTrue(f.isFile());
+		files.remove(f.getCanonicalFile());
+		System.out.println("removing " + f);
+	    }
+	    assertTrue(files.isEmpty());
+	} finally {
+	    f1.delete();
+	    f2.delete();
+	    d1.delete();
+	    newDir.delete();
 	}
     }
 

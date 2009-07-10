@@ -5,11 +5,13 @@ package org.nrg.io;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
-import java.util.Queue;
+
 
 import org.apache.log4j.Logger;
 
@@ -19,9 +21,9 @@ import org.apache.log4j.Logger;
  */
 public class FileWalkIterator implements Iterator {
     private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
-    private final static Iterator EMPTY_ITERATOR = Collections.emptyList().iterator();
+    private final static Iterator EMPTY_ITERATOR = Collections.EMPTY_LIST.iterator();
     private final Logger logger = Logger.getLogger(FileWalkIterator.class);
-    private final Queue queue = new LinkedList();
+    private final List queue = new LinkedList();
     private final Iterator input;
     private Object current = NEXT_NOT_CALLED;
 
@@ -34,7 +36,7 @@ public class FileWalkIterator implements Iterator {
 	queue.add(root);
     }
 
-    public FileWalkIterator(final Iterable i) {
+    public FileWalkIterator(final Collection i) {
 	this(i.iterator());
     }
 
@@ -50,9 +52,9 @@ public class FileWalkIterator implements Iterator {
 	    }
 	    assert !queue.isEmpty();
 
-	    final File top = (File)queue.peek();
+	    final File top = (File)queue.get(0);
 	    if (top.isDirectory()) {
-		queue.poll();
+		queue.remove(0);
 
 		final File[] contents = top.listFiles();
 		for (int i = 0; i < contents.length; i++) {
@@ -61,7 +63,7 @@ public class FileWalkIterator implements Iterator {
 			// from following symbolic links to directories.
 			// Yes, it's a kludge.
 			final File cf = contents[i].getCanonicalFile();
-			if (!cf.isDirectory() &&
+			if (!cf.isDirectory() ||
 				cf.getPath().equals(contents[i].getAbsolutePath())) {
 			    queue.add(cf);
 			}
@@ -93,7 +95,7 @@ public class FileWalkIterator implements Iterator {
 	if (queue.isEmpty()) {
 	    throw new NoSuchElementException();
 	} else {
-	    return current = queue.poll();
+	    return current = queue.remove(0);
 	}
     }
 
