@@ -63,8 +63,13 @@ public class FileWalkIterator implements Iterator {
 			// from following symbolic links to directories.
 			// Yes, it's a kludge.
 			final File cf = contents[i].getCanonicalFile();
-			if (!cf.isDirectory() ||
-				cf.getPath().equals(contents[i].getAbsolutePath())) {
+			if (cf.isDirectory()) {
+			    if (cf.getPath().equalsIgnoreCase(contents[i].getAbsolutePath())) {
+				queue.add(cf);
+			    } else {
+				logger.info("Skipping possible symbolic link " + cf);
+			    }
+			} else {
 			    queue.add(cf);
 			}
 		    } catch (IOException e) {
