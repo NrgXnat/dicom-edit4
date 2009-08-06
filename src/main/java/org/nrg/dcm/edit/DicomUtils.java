@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
+import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
@@ -231,7 +232,7 @@ public final class DicomUtils {
 		throw e;
 	    } catch (DicomObjectException e) {
 		throw e;
-	    } catch (Exception e) {
+	    } catch (Throwable e) {
 		throw new DicomObjectException(e);
 	    } finally {
 		din.close();
@@ -269,6 +270,7 @@ public final class DicomUtils {
 	    if (file.getName().endsWith(".gz")) {
 		fin = new GZIPInputStream(fin);
 	    }
+	    Logger.getLogger(DicomUtils.class).trace("reading " + file);
 	    return read(fin, maxTag);
 	} catch (IOException e) {
 	    throw e;

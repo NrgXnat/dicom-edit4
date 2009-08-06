@@ -16,6 +16,8 @@ import java.util.Map;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.net.TransferCapability;
+import org.nrg.dcm.edit.DicomUtils;
+import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
@@ -33,13 +35,14 @@ public final class TransferCapabilityExtractor {
 	    final File f = (File)files.next();
 	    assert Tag.TransferSyntaxUID < Tag.SOPClassUID;
 	    try {
-		final DicomObject o = IOUtils.read(f, Tag.SOPClassUID);
+		final DicomObject o = DicomUtils.read(f, Tag.SOPClassUID);
 		final String sopClassUID = o.getString(Tag.SOPClassUID);
 		if (!tcElements.containsKey(sopClassUID)) {
 		    tcElements.put(sopClassUID, new LinkedHashSet());
 		}
-		((Collection)tcElements.get(sopClassUID)).add(IOUtils.getTransferSyntaxUID(o));
-	    } catch (IOException skip) {}
+		((Collection)tcElements.get(sopClassUID)).add(DicomUtils.getTransferSyntaxUID(o));
+	    } catch (IOException skip) {
+	    } catch (DicomObjectException skip) {}
 	}
 	
 	final List tcs = new ArrayList();
