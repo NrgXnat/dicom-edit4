@@ -220,7 +220,7 @@ public final class DicomUtils {
 	    final DicomInputStream din = new DicomInputStream(bin);
 	    try {
 		if (maxTag > 0) {
-		    din.setHandler(new StopTagInputHandler(maxTag));
+		    din.setHandler(new StopTagInputHandler(maxTag+1));
 		}
 		final DicomObject o = din.readDicomObject();
 		if (o.contains(Tag.SOPClassUID)) {
