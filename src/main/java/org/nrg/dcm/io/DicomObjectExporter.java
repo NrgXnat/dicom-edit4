@@ -12,5 +12,6 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public interface DicomObjectExporter {
+    void close();
     void export(DicomObject o, File source) throws Exception;
 }

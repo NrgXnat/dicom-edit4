@@ -137,6 +137,8 @@ public final class BatchExporter implements Runnable {
 		failures.put(t, e);
 	    }
 	}
+	
+	objectExporter.close();
 
 	if (logger.isDebugEnabled()) {
 	    logger.debug("Export completed");
