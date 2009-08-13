@@ -26,9 +26,11 @@ public class FileWalkIterator implements Iterator {
     private final List queue = new LinkedList();
     private final Iterator input;
     private Object current = NEXT_NOT_CALLED;
+    private int count;
 
     public FileWalkIterator(final Iterator i) {
 	input = i;
+	count = 0;
     }
     
     public FileWalkIterator(final File root) {
@@ -100,6 +102,7 @@ public class FileWalkIterator implements Iterator {
 	if (queue.isEmpty()) {
 	    throw new NoSuchElementException();
 	} else {
+	    count++;
 	    return current = queue.remove(0);
 	}
     }
@@ -115,5 +118,9 @@ public class FileWalkIterator implements Iterator {
 	    assert !f.isDirectory();
 	    f.delete();
 	}
+    }
+    
+    public int getCount() {
+	return count;
     }
 }
