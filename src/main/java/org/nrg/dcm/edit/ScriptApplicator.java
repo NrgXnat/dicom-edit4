@@ -9,8 +9,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,6 +24,7 @@ import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
 import org.nrg.io.FileMapper;
 import org.nrg.io.PresuffixFileMapper;
+import org.nrg.util.GraphUtils;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
@@ -51,19 +56,49 @@ public final class ScriptApplicator {
 	    logger.trace(statements);
 	}
     }
-    
+
     public ScriptApplicator() {
 	statements = new StatementArrayList();
 	parser = null;
     }
-    
-    
+
+
     public Variable getVariable(final String label) {
 	return parser.getVariable(label);
     }
-    
+
     public Map getVariables() {
 	return parser.getVariables();
+    }
+
+    public List getSortedVariables(final Collection excluding) {
+	final Map graph = new LinkedHashMap();
+	for (final Iterator i = parser.getVariables().values().iterator(); i.hasNext(); ) {
+	    final Variable v = (Variable)i.next();
+	    if (!excluding.contains(v)) {
+		final Value iv = v.getInitialValue();
+		final Collection dependencies = new ArrayList();
+		if (null != iv) {
+			for (final Iterator di = iv.getVariables().iterator(); di.hasNext(); ) {
+				final Variable dv = (Variable)di.next();
+				if (!excluding.contains(dv.getName())) {
+					dependencies.add(dv);
+				}
+			}
+		}
+		graph.put(v, dependencies);
+	    }
+	}
+	return GraphUtils.topologicalSort(graph);
+    }
+
+
+    public List getSortedVariables(final String[] excluding) {
+	return getSortedVariables(Arrays.asList(excluding));
+    }
+
+    public List getSortedVariables() {
+	return this.getSortedVariables(Collections.EMPTY_LIST);
     }
 
 
