@@ -49,6 +49,10 @@ public final class TransferCapabilityExtractor {
 		return getTransferCapabilities(tcElements, role);
 	}
 
+	public static TransferCapability[] getTransferCapabilities(final Collection files, final String role) {
+		return getTransferCapabilities(files.iterator(), role);
+	}
+	
 	/**
 	 * 
 	 * @param tsToSOP Map : Transfer Syntax (String) -> Collection of SOP class UIDs (String)
