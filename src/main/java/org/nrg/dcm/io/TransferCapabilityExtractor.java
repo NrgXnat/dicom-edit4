@@ -36,11 +36,11 @@ public final class TransferCapabilityExtractor {
 				final DicomObject o = DicomUtils.read(f, Tag.SOPClassUID);
 				final String tsUID = DicomUtils.getTransferSyntaxUID(o);
 				final String sopClassUID = o.getString(Tag.SOPClassUID);
-				final Collection sops = (Collection)tcElements.get(tsUID);
-				if (null == sops) {
-					tcElements.put(tsUID, new LinkedHashSet(Collections.singleton(sopClassUID)));
+				final Collection ts = (Collection)tcElements.get(sopClassUID);
+				if (null == ts) {
+					tcElements.put(sopClassUID, new LinkedHashSet(Collections.singleton(ts)));
 				} else {
-					sops.add(sopClassUID);
+					ts.add(tsUID);
 				}
 			} catch (IOException skip) {
 			} catch (DicomObjectException skip) {}
@@ -55,18 +55,18 @@ public final class TransferCapabilityExtractor {
 	
 	/**
 	 * 
-	 * @param tsToSOP Map : Transfer Syntax (String) -> Collection of SOP class UIDs (String)
+	 * @param tsToSOP Map : SOP class UID (String) -> Collection of Transfer Syntax (String)
 	 * @param role "SCP" or "SCU"
 	 * @return array of TransferCapabilities
 	 */
-	public static TransferCapability[] getTransferCapabilities(final Map tsToSOP, final String role) {
-		final TransferCapability[] tcs = new TransferCapability[tsToSOP.size()];
-		final Iterator mei = tsToSOP.entrySet().iterator();
+	public static TransferCapability[] getTransferCapabilities(final Map sopToTS, final String role) {
+		final TransferCapability[] tcs = new TransferCapability[sopToTS.size()];
+		final Iterator mei = sopToTS.entrySet().iterator();
 		for (int i = 0; i < tcs.length; i++) {
 			final Map.Entry me = (Map.Entry)mei.next();
-			final String transferSyntax = (String)me.getKey();
-			final String[] sopClassUIDs = (String[])((Collection)me.getValue()).toArray(STRING_ARRAY);
-			tcs[i] = new TransferCapability(transferSyntax, sopClassUIDs, role);
+			final String sopClassUID = (String)me.getKey();
+			final String[] transferSyntax = (String[])((Collection)me.getValue()).toArray(STRING_ARRAY);
+			tcs[i] = new TransferCapability(sopClassUID, transferSyntax, role);
 		}
 		return tcs;
 	}
