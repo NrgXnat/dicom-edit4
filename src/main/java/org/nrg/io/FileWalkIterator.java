@@ -106,6 +106,10 @@ public class FileWalkIterator implements Iterator {
 	    return current = queue.remove(0);
 	}
     }
+    
+    public File nextFile() {
+    	return (File)next();
+    }
 
     /* (non-Javadoc)
      * @see java.util.Iterator#remove()
