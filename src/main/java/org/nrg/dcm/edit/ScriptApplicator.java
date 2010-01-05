@@ -43,30 +43,34 @@ public final class ScriptApplicator {
 	private final EditDCMTreeParser astParser;
 
 	public ScriptApplicator(final InputStream script)
-	throws IOException,InvalidUIDRootException,RecognitionException {
+	throws IOException,InvalidUIDRootException,ScriptEvaluationException {
 		if (null == script) {
 			statements = new StatementArrayList();
 			astParser = null;
 		} else {
-			final EditDCMLexer lexer = new EditDCMLexer(new ANTLRInputStream(script));
-			final EditDCMParser parser = new EditDCMParser(new CommonTokenStream(lexer));
-			final EditDCMParser.script_return sr = parser.script();  // start rule method
+			try {
+				final EditDCMLexer lexer = new EditDCMLexer(new ANTLRInputStream(script));
+				final EditDCMParser parser = new EditDCMParser(new CommonTokenStream(lexer));
+				final EditDCMParser.script_return sr = parser.script();  // start rule method
 
-			final CommonTree ast = (CommonTree) sr.getTree();
-			if (null == ast) {
-				astParser = null;
-				statements = new StatementArrayList();
-			} else {
-				astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
-				final Map generators = NamedClassMapLoader.load("org.nrg.dcm.edit.gen", true);
-				for (final Iterator mei = generators.entrySet().iterator(); mei.hasNext(); ) {
-					final Map.Entry me = (Map.Entry)mei.next();
-					final String label = (String)me.getKey();
-					final ValueGenerator g = (ValueGenerator)me.getValue();
-					astParser.setGenerator(label, g);
+				final CommonTree ast = (CommonTree) sr.getTree();
+				if (null == ast) {
+					astParser = null;
+					statements = new StatementArrayList();
+				} else {
+					astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
+					final Map generators = NamedClassMapLoader.load("org.nrg.dcm.edit.gen", true);
+					for (final Iterator mei = generators.entrySet().iterator(); mei.hasNext(); ) {
+						final Map.Entry me = (Map.Entry)mei.next();
+						final String label = (String)me.getKey();
+						final ValueGenerator g = (ValueGenerator)me.getValue();
+						astParser.setGenerator(label, g);
+					}
+					statements = astParser.script();
+					logger.trace(statements);
 				}
-				statements = astParser.script();
-				logger.trace(statements);
+			} catch (RecognitionException e) {
+				throw new ScriptEvaluationException("error parsing script", e);
 			}
 		}
 	}
