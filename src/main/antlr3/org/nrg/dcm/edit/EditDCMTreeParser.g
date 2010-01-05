@@ -117,11 +117,6 @@ options {
 		scope.setGenerator(label, g);
 	}
 	
-	GeneratedAssignment
-	makeGeneratedAssignment(final int tag, final CommonTree generator) {
-		return new GeneratedAssignment(scope, tag, generator.getText());
-	}
-	
 	private Value apply(final String name, final List termlist)
 	throws ScriptEvaluationException {
 		final ScriptFunction f = (ScriptFunction)functions.get(name);
@@ -211,8 +206,10 @@ assignment returns [Operation operation]
 	:	^(ASSIGN TAG value) {
 			$operation = new Assignment(decodeTag($TAG), $value.v);
 		}
-	|	^(NEW TAG ID) {
-			$operation = makeGeneratedAssignment(decodeTag($TAG), $ID);
+	|	^(NEW TAG ID termlist) {
+			final int tag = decodeTag($TAG);
+			$operation = new Assignment(tag,
+				new GeneratedValue(scope, tag, $ID.getText(), $termlist.tl));
 		}
 	;
 	

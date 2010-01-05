@@ -4,9 +4,8 @@
 package org.nrg.dcm.edit;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-
-import org.nrg.dcm.edit.GeneratedAssignment.NoGeneratorDefined;
 
 /**
  * 
@@ -25,9 +24,17 @@ public final class GeneratorScope {
 		maps.put(label, new HashMap());
 	}
 
-	public String getValue(final String label, final int tag, final String old) {
+	/**
+	 * 
+	 * @param label generator label
+	 * @param tag attribute to be reassigned
+	 * @param old previous value to be replaced
+	 * @param values concrete (String) values, not Value futures
+	 * @return
+	 */
+	public String getValue(final String label, final int tag, final String old, final List values) {
 		if (!generators.containsKey(label)) {
-			throw new NoGeneratorDefined(label);
+			throw new RuntimeException("no generator defined " + label);
 		}
 		assert maps.containsKey(label);
 		final Map attrMap = (Map)maps.get(label);
@@ -40,7 +47,7 @@ public final class GeneratorScope {
 		final Map valueMap = (Map)attrMap.get(tagi);
 		final String v = (String)valueMap.get(old);
 		if (null == v) {
-			final String newv = ((ValueGenerator)generators.get(label)).valueFor(old);
+			final String newv = ((ValueGenerator)generators.get(label)).valueFor(old, values);
 			valueMap.put(old, newv);
 			return newv;
 		} else {

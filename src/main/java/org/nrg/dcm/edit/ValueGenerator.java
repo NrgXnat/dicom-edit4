@@ -3,6 +3,8 @@
  */
 package org.nrg.dcm.edit;
 
+import java.util.List;
+
 public interface ValueGenerator {
-	String valueFor(String old);
+	String valueFor(String old, List values);
 }

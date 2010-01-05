@@ -6,6 +6,7 @@ package org.nrg.dcm.edit.gen;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.util.List;
 import java.util.prefs.Preferences;
 
 import org.json.JSONException;
@@ -98,9 +99,9 @@ public final class UIDGenerator implements ValueGenerator {
     }
 
     /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.GeneratedAssignment.Generator#valueFor(java.lang.String)
+     * @see org.nrg.dcm.edit.GeneratedAssignment.Generator#valueFor(java.lang.String, java.util.List)
      */
-    public String valueFor(final String old) {
+    public String valueFor(final String old, final List params) {
 	final String uid = root + getNextFrag();
 	assert DicomUtils.isValidUID(uid);
 	return uid;

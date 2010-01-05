@@ -34,6 +34,7 @@ constraint
 assignment
 	:	TAG ASSIGN value -> ^(ASSIGN TAG value)
 	|	TAG ASSIGN NEW ID -> ^(NEW TAG ID)
+	|	TAG ASSIGN NEW ID LEFT termlist RIGHT -> ^(NEW TAG ID termlist)
 	;
 	
 echo	:	ECHO value -> ^(ECHO value)

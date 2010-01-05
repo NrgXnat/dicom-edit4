@@ -53,6 +53,8 @@ public class ScriptApplicatorTest extends TestCase {
     
     private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring[(0008,0020),2,8]\n";
     
+    private static final String S_NEW_UID = "(0020,000E) := new UID";
+    
     /**
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
      * @throws InvalidUIDRootException 
@@ -129,5 +131,11 @@ public class ScriptApplicatorTest extends TestCase {
 	final DicomObject do4_use_substr = s_use_substr.apply(f4);
 	assertEquals(do4.getString(Tag.PatientID) + "_" + do4.getString(Tag.StudyDate).substring(2,8),
 		do4_use_substr.getString(Tag.PatientID));
+ 
+	   
+    final ScriptApplicator s_new_uid = new ScriptApplicator(new ByteArrayInputStream(S_NEW_UID.getBytes()));
+    final DicomObject do4_new_uid = s_new_uid.apply(f4);
+    assertEquals(do4.getString(Tag.StudyInstanceUID), do4_new_uid.getString(Tag.StudyInstanceUID));
+    assertFalse(do4.getString(Tag.SeriesInstanceUID).equals(do4_new_uid.getString(Tag.SeriesInstanceUID)));
     }
 }
