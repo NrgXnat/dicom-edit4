@@ -31,9 +31,9 @@ public interface StatementList {
      * @return List of Operations applicable to the named File
      * @throws IOException
      */
-    List getOperations(File f, DicomObject o) throws IOException;
+    List getOperations(File f, DicomObject o) throws IOException,ScriptEvaluationException;
     
-    List getOperations(File f) throws IOException;
+    List getOperations(File f) throws IOException,ScriptEvaluationException;
     
-    List getActions(File f, DicomObject o) throws AttributeException;
+    List getActions(File f, DicomObject o) throws AttributeException,ScriptEvaluationException;
 }

@@ -10,5 +10,5 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 interface ConstraintMatch {
-    boolean matches(DicomObject o);
+    boolean matches(DicomObject o) throws ScriptEvaluationException;
 }

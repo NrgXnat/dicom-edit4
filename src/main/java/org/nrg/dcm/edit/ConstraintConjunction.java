@@ -15,42 +15,42 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public class ConstraintConjunction implements ConstraintMatch {
-    private final Collection predicates;
+	private final Collection predicates;
 
-    public ConstraintConjunction(final ConstraintMatch predicate) {
-	this(Collections.singletonList(predicate));
-    }
-
-    public ConstraintConjunction(final Collection predicates) {
-	this.predicates = new ArrayList(predicates);
-    }
-
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.ConstraintMatch#matches(org.dcm4che2.data.DicomObject)
-     */
-    public boolean matches(final DicomObject o) {
-	for (final Iterator pi = predicates.iterator(); pi.hasNext(); ) {
-	    final ConstraintMatch predicate = (ConstraintMatch)pi.next();
-	    if (!predicate.matches(o)) {
-		return false;
-	    }
+	public ConstraintConjunction(final ConstraintMatch predicate) {
+		this(Collections.singletonList(predicate));
 	}
-	return true;
-    }
 
-    public String toString() {
-	final StringBuffer sb = new StringBuffer("ConstraintConjunction: ");
-	final Iterator i = predicates.iterator();
-	if (i.hasNext()) {
-	    sb.append(i.next());
-	} else {
-	    sb.append("[TRUE]");
+	public ConstraintConjunction(final Collection predicates) {
+		this.predicates = new ArrayList(predicates);
 	}
-	while (i.hasNext()) {
-	    sb.append(" AND ");
-	    sb.append(i.next());
+
+	/* (non-Javadoc)
+	 * @see org.nrg.dcm.edit.ConstraintMatch#matches(org.dcm4che2.data.DicomObject)
+	 */
+	public boolean matches(final DicomObject o) throws ScriptEvaluationException {
+		for (final Iterator pi = predicates.iterator(); pi.hasNext(); ) {
+			final ConstraintMatch predicate = (ConstraintMatch)pi.next();
+			if (!predicate.matches(o)) {
+				return false;
+			}
+		}
+		return true;
 	}
-	return sb.toString();
-    }
+
+	public String toString() {
+		final StringBuffer sb = new StringBuffer("ConstraintConjunction: ");
+		final Iterator i = predicates.iterator();
+		if (i.hasNext()) {
+			sb.append(i.next());
+		} else {
+			sb.append("[TRUE]");
+		}
+		while (i.hasNext()) {
+			sb.append(" AND ");
+			sb.append(i.next());
+		}
+		return sb.toString();
+	}
 
 }

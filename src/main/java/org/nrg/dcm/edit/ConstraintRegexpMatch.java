@@ -7,7 +7,7 @@ package org.nrg.dcm.edit;
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
-public class ConstraintRegexpMatch extends SimpleConstraintMatch {
+class ConstraintRegexpMatch extends SimpleConstraintMatch {
     ConstraintRegexpMatch(final int tag, final String pattern) {
 	super(tag, pattern);
     }

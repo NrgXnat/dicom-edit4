@@ -18,6 +18,8 @@ public class NoOp extends AbstractOperation {
     
     public NoOp(final int tag) { super(id, tag); }
 
+    public NoOp() { this(0); }
+    
     public Action makeAction(DicomObject o) throws AttributeException {
 	return new AbstractAction(getTag()) {
 	    public void apply() {}

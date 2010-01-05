@@ -1,7 +1,7 @@
 /**
  * Copyright (c) 2009 Washington University
  */
-package org.nrg.dcm.edit;
+package org.nrg.dcm.edit.gen.util;
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
@@ -10,11 +10,11 @@ package org.nrg.dcm.edit;
 public class InvalidUIDRootException extends Exception {
     private final static long serialVersionUID = 1L;
 
-    InvalidUIDRootException(final String root) {
+    public InvalidUIDRootException(final String root) {
         super("Invalid UID root: " + root);
     }
 
-    InvalidUIDRootException(final String message, final Throwable cause) {
+    public InvalidUIDRootException(final String message, final Throwable cause) {
         super(message, cause);
     }
 }

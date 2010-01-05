@@ -9,6 +9,7 @@ import java.io.IOException;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
+import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
 import org.nrg.dcm.io.DicomFileMapper;
 
 import junit.framework.TestCase;
@@ -50,7 +51,7 @@ public class ScriptApplicatorTest extends TestCase {
     
     private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
     
-    private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring((0008,0020),2,8)\n";
+    private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring[(0008,0020),2,8]\n";
     
     /**
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.

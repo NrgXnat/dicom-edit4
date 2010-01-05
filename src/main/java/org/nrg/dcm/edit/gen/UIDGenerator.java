@@ -1,7 +1,7 @@
 /**
  * Copyright (c) 2008 Washington University
  */
-package org.nrg.dcm.edit;
+package org.nrg.dcm.edit.gen;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -9,13 +9,19 @@ import java.net.URL;
 import java.util.prefs.Preferences;
 
 import org.json.JSONException;
-import org.nrg.dcm.edit.GeneratedAssignment.Generator;
+import org.nrg.dcm.edit.DicomUtils;
+import org.nrg.dcm.edit.ValueGenerator;
+import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
+import org.nrg.dcm.edit.gen.util.UIDRequester;
+import org.nrg.dcm.edit.gen.util.UIDRootServerException;
 
 /**
  * Generates fresh UIDs based on a specified root.
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  */
-public final class UIDGenerator implements Generator {
+public final class UIDGenerator implements ValueGenerator {
+	public final static String name = "UID";
+	
     private final static URL NRG_UID_ROOT_SERVER;
     static {
 	try {

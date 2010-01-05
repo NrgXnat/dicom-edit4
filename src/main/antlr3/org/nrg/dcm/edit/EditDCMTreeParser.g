@@ -1,0 +1,294 @@
+tree grammar EditDCMTreeParser;
+
+options {
+	tokenVocab = EditDCMParser;
+	ASTLabelType = CommonTree;
+}
+
+@header {
+	package org.nrg.dcm.edit;
+	
+	import java.io.IOException;
+	import java.util.Collections;
+	import java.util.Map;
+	import java.util.TreeMap;
+}
+
+@members {
+	private final Map variables = new TreeMap();
+	private final Map functions = NamedClassMapLoader.load("org.nrg.dcm.edit.fn", true);
+	
+  /**
+   * Adapted from JSON interpreter string extractor by Richard Clark
+   **/
+  private static String extractString(final CommonTree token) {
+    final StringBuffer sb = new StringBuffer(token.getText());
+    
+    sb.deleteCharAt(0); // remove leading and trailing quotes
+    sb.deleteCharAt(sb.length() - 1);
+    
+    int i = 0;
+    while (i < sb.length() - 1) {
+      final int iesc = sb.indexOf("\\", i);  // look for a backslash
+      if (-1 == iesc) {
+        break;  // no backlashes found; move on
+      }
+      
+      final int cesc = sb.charAt(iesc + 1);
+      switch (cesc) {
+        case 'b': // backspace
+          sb.replace(iesc, iesc + 2, "\b");
+          break;
+          
+        case 't': // tab
+          sb.replace(iesc, iesc + 2, "\t");
+          break;
+          
+        case 'n': // newline
+          sb.replace(iesc, iesc + 2, "\n");
+          break;
+          
+        case 'f': // form feed
+          sb.replace(iesc, iesc + 2, "\f");
+          break;
+          
+        case 'r': // return
+          sb.replace(iesc, iesc + 2, "\r");
+          break;
+          
+        case '"': // double quote
+          sb.replace(iesc, iesc + 2, "\"");
+          break;
+          
+        case '\'':  // single quote
+          sb.replace(iesc, iesc + 2, "'");
+          break;
+          
+        case '\\':  // backslash
+          sb.replace(iesc, iesc + 2, "\\");
+          break;
+          
+        case 'u': // unicode escape
+          throw new UnsupportedOperationException();
+          
+        case '0': // octal escape
+          throw new UnsupportedOperationException();
+        
+        default:
+          throw new UnsupportedOperationException("no support for escape code \\" + cesc);
+       }
+       i = iesc + 1;
+    }
+    
+    return sb.toString();
+  }
+	
+	private static int decodeTag(final CommonTree token) {
+		final StringBuffer hex = new StringBuffer("0x");
+		final String text = token.getText();
+		hex.append(text.substring(1, 5));
+		hex.append(text.substring(6, 10));
+		return Integer.decode(hex.toString()).intValue();
+	}
+	
+	private Variable getVariable(final CommonTree token) {
+		return getVariable(token.getText());
+	}
+		
+	public Variable getVariable(final String label) {
+		final String canonical = label.toLowerCase();
+		if (variables.containsKey(canonical)) {
+			return (Variable)variables.get(canonical);
+		} else {
+			final Variable v = new ScriptReferencedVariable(label);
+			variables.put(canonical, v);
+			return v;
+		}
+	}
+	
+	public final Map getVariables() {
+		return Collections.unmodifiableMap(variables);
+	}
+	
+	private final GeneratorScope scope = new GeneratorScope();
+	
+	
+	public void setGenerator(final String label, final ValueGenerator g) {
+		scope.setGenerator(label, g);
+	}
+	
+	GeneratedAssignment
+	makeGeneratedAssignment(final int tag, final CommonTree generator) {
+		return new GeneratedAssignment(scope, tag, generator.getText());
+	}
+	
+	private Value apply(final String name, final List termlist)
+	throws ScriptEvaluationException {
+		final ScriptFunction f = (ScriptFunction)functions.get(name);
+		if (null == f) {
+			throw new ScriptEvaluationException("undefined function " + name);
+		} else {
+			return f.apply(termlist);
+    		}
+	}
+	
+	/**************************************************************************
+	 * TODO: temp for testing only
+	 **************************************************************************/
+	private static void process(final ANTLRStringStream input) throws RecognitionException {
+	  final EditDCMLexer lexer = new EditDCMLexer(input);
+	  final EditDCMParser parser = new EditDCMParser(new CommonTokenStream(lexer));
+	  final EditDCMParser.script_return script = parser.script();  // start rule method
+	  
+	  final CommonTree ast = (CommonTree) script.getTree();
+	  if (null == ast) {
+	    System.out.println("empty script");
+	  } else {
+	    final EditDCMTreeParser treeParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
+	    final StatementList statements = treeParser.script();
+	    
+	    System.out.println(statements);
+	    
+	    // dump the variables
+	    System.out.println(treeParser.variables);
+	  }
+	}
+	
+	public static void main(final String args[]) throws IOException,RecognitionException {
+	  if (0 == args.length) {
+	  System.out.println("processing stdin");
+	   process(new ANTLRInputStream(System.in));
+	  } else {
+	    for (int i = 0; i < args.length; i++) {
+	      System.out.println("script file " + args[i] + ":");
+	      process(new ANTLRFileStream(args[i]));
+	    }
+	  }
+  }
+  
+  /**************************************************************************
+   * TODO: temp for testing only
+   **************************************************************************/
+}
+
+script returns [StatementList sl]
+	@init {
+		$sl = new StatementArrayList();
+	}
+	:	(s=statement { if (null != s) $sl.add(s); })*;
+
+statement returns [Statement statement]
+	:	action	{ $statement = new Statement($action.op); }
+	|	^(CONSTRAINED a=action cl=constraint) {
+			switch (cl.size()) {
+				case 0: {
+					$statement = new Statement(a);
+					break;
+				}
+				case 1: {
+					final Constraint c = new Constraint((ConstraintMatch)cl.get(0));
+					$statement = new Statement(c, a);
+					break;
+				}
+				default: {
+					final Constraint c = new Constraint(new ConstraintConjunction(cl));
+					$statement = new Statement(c, a);
+					break;
+				}
+			}
+		}
+	|	description	{ $statement = null; }
+	|	initialization	{ $statement = null; }
+	;
+	
+action returns [Operation op]
+	:	assignment	{ $op = $assignment.operation; }
+	|	deletion	{ $op = $deletion.deletion; }
+	|	echo		{ $op = $echo.echo; }
+	;
+
+assignment returns [Operation operation]
+	:	^(ASSIGN TAG value) {
+			$operation = new Assignment(decodeTag($TAG), $value.v);
+		}
+	|	^(NEW TAG ID) {
+			$operation = makeGeneratedAssignment(decodeTag($TAG), $ID);
+		}
+	;
+	
+constraint returns [List conditions]
+	@init {
+		$conditions = new ArrayList();
+	}
+	:	(c=condition { $conditions.add(c); })+
+	;
+
+deletion returns [Deletion deletion]
+	:	^(DELETE TAG) {
+			$deletion = new Deletion(decodeTag($TAG));
+		}
+	;
+
+initialization
+	:	^(INITIALIZE ID value) {
+			try {
+				getVariable($ID).setInitialValue($value.v);
+			} catch (MultipleInitializationException e) {
+				throw new RecognitionException();	// TODO: better
+			}
+		}
+	;
+	
+description
+	:	^(DESCRIBE id=ID desc=STRING) {
+			getVariable(id).setDescription(extractString(desc));
+		}
+	|	^(HIDDEN id=ID) {
+			getVariable(id).setIsHidden(true);
+		}
+	;
+	
+echo returns [Echo echo]
+	:	^(ECHO v=value) {
+			$echo = new Echo(v);
+		}
+	|	ECHO {
+			$echo = new Echo("");
+		};
+
+term returns [Value v]
+	:	STRING	{ $v = new ConstantValue(extractString($STRING)); }
+	|	NUMBER	{ $v = new IntegerValue($NUMBER.getText()); }
+	|	TAG		{ $v = new SingleTagValue(decodeTag($TAG)); }
+	|	ID		{ $v = new VariableValue(getVariable($ID)); }
+	|	^(FUNCTION ID termlist)	{
+	   		try {
+	   			$v = apply($ID.getText(), $termlist.tl);
+	   		} catch (ScriptEvaluationException e) {
+	   			throw new RecognitionException(input);	// TODO: better
+	   		}
+	   	}
+	;
+	
+termlist returns [List tl]
+	@init {
+		tl = new ArrayList();
+	}
+	:	(t=term { tl.add(t); })*
+	;
+	
+value returns [Value v]
+ 	:	t=term { $v = t; }
+	|	^(FORMAT STRING termlist) {
+			$v = new MessageFormatValue(extractString($STRING), $termlist.tl);
+		}
+	;
+
+condition returns [ConstraintMatch cm]
+	:	^(EQUALS TAG v=value) {
+			$cm = new ValueEqualsConstraint(decodeTag($TAG), v);
+		}
+	|	^(MATCHES TAG v=value) {
+			$cm = new ValueRegexConstraint(decodeTag($TAG), v);
+		}
+	;

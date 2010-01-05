@@ -9,9 +9,13 @@ package org.nrg.dcm.edit;
  *
  */
 public interface Variable {
+	String getDescription();
     String getName();
     Value getInitialValue();
-    void setInitialValue(Value value) throws MultipleInitializationException;
-    void setValue(String value);
     String getValue();
-}
+    boolean isHidden();
+    void setDescription(String description);
+    void setInitialValue(Value value) throws MultipleInitializationException;
+    void setIsHidden(boolean isHidden);
+    void setValue(String value);
+ }
