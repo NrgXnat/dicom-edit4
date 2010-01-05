@@ -37,12 +37,28 @@ public final class VariableValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
-    public String on(final DicomObject _) { return variable.getValue(); }
+    public String on(final DicomObject o) throws ScriptEvaluationException {
+    	final String v = variable.getValue();
+    	if (null == v) {
+    		final Value initial = variable.getInitialValue();
+    		return null == initial ? null : initial.on(o);
+    	} else {
+    		return v;
+    	}
+    }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
-    public String on(final Map _) { return variable.getValue(); }
+    public String on(final Map m) {
+    	final String v = variable.getValue();
+    	if (null == v) {
+    		final Value initial = variable.getInitialValue();
+    		return null == initial ? null : initial.on(m);
+    	} else {
+    		return v;
+    	}
+    }
     
     /*
      * (non-Javadoc)
