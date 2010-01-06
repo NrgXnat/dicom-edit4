@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009,2010 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -20,96 +20,100 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public final class MessageFormatValue implements Value {
-    private final String format;
-    private final List values;
-    private final Set tags;
-    private final Set variables;
-    
-    public MessageFormatValue(final String format, final Collection values) {
-	this.format = format;
-	this.values = new ArrayList(values);
+	private final Value format;
+	private final List values;
+	private final Set tags;
+	private final Set variables;
+
+	public MessageFormatValue(final Value format, final Collection values) {
+		this.format = format;
+		this.values = new ArrayList(values);
+
+		// Sort out the dependencies
+		final Set tt = new LinkedHashSet(), tv = new LinkedHashSet();
+		for (final Iterator i = this.values.iterator(); i.hasNext(); ) {
+			final Value v = (Value)i.next();
+			tt.addAll(v.getTags());
+			tv.addAll(v.getVariables());
+		}
+		this.tags = Collections.unmodifiableSet(tt);
+		this.variables = Collections.unmodifiableSet(tv);
+	}
+
+	public MessageFormatValue(final String format, final Collection values) {
+		this(new ConstantValue(format), values);
+	}
 	
-	// Sort out the dependencies
-	final Set tt = new LinkedHashSet(), tv = new LinkedHashSet();
-	for (final Iterator i = this.values.iterator(); i.hasNext(); ) {
-	    final Value v = (Value)i.next();
-	    tt.addAll(v.getTags());
-	    tv.addAll(v.getVariables());
-	}
-	this.tags = Collections.unmodifiableSet(tt);
-	this.variables = Collections.unmodifiableSet(tv);
-    }
+	/*
+	 * (non-Javadoc)
+	 * @see org.nrg.dcm.edit.Value#getTags()
+	 */
+	public Set getTags() { return tags; }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#getTags()
-     */
-    public Set getTags() { return tags; }
+	/*
+	 * (non-Javadoc)
+	 * @see org.nrg.dcm.edit.Value#getVariables()
+	 */
+	public Set getVariables() { return variables; }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#getVariables()
-     */
-    public Set getVariables() { return variables; }
-    
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
-     */
-    public String on(final DicomObject o) throws ScriptEvaluationException {
-	final Object[] vals = new Object[values.size()];
-	for (int i = 0; i < values.size(); i++) {
-	    vals[i] = ((Value)values.get(i)).on(o);
+	/* (non-Javadoc)
+	 * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
+	 */
+	public String on(final DicomObject o) throws ScriptEvaluationException {
+		final Object[] vals = new Object[values.size()];
+		for (int i = 0; i < values.size(); i++) {
+			vals[i] = ((Value)values.get(i)).on(o);
+		}
+		return MessageFormat.format(format.on(o), vals);
 	}
-	return MessageFormat.format(format, vals);
-    }
-    
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#on(java.util.Map)
-     */
-    public String on(final Map m) {
-	final Object[] vals = new Object[values.size()];
-	for (int i = 0; i < values.size(); i++) {
-	    vals[i] = ((Value)values.get(i)).on(m);
+
+	/*
+	 * (non-Javadoc)
+	 * @see org.nrg.dcm.edit.Value#on(java.util.Map)
+	 */
+	public String on(final Map m) {
+		final Object[] vals = new Object[values.size()];
+		for (int i = 0; i < values.size(); i++) {
+			vals[i] = ((Value)values.get(i)).on(m);
+		}
+		return MessageFormat.format(format.on(m), vals);
 	}
-	return MessageFormat.format(format, vals);
-    }
-    
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#equals(java.lang.Object)
-     */
-    public boolean equals(final Object o) {
-	if (o instanceof MessageFormatValue) {
-	    final MessageFormatValue other = (MessageFormatValue)o;
-	    return format.equals(other.format) && values.equals(other.values);
-	} else {
-	    return false;
+
+	/*
+	 * (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	public boolean equals(final Object o) {
+		if (o instanceof MessageFormatValue) {
+			final MessageFormatValue other = (MessageFormatValue)o;
+			return format.equals(other.format) && values.equals(other.values);
+		} else {
+			return false;
+		}
 	}
-    }
-    
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#hashCode()
-     */
-    public int hashCode() {
-	int result = 17;
-	result = 37*result + format.hashCode();
-	result = 37*result + values.hashCode();
-	return result;
-    }
-    
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#toString()
-     */
-    public String toString() {
-	final StringBuffer sb = new StringBuffer("format(\"");
-	sb.append(format).append("\"");
-	for (final Iterator i = values.iterator(); i.hasNext(); ) {
-	    sb.append(", ").append(i.next());
+
+	/*
+	 * (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	public int hashCode() {
+		int result = 17;
+		result = 37*result + format.hashCode();
+		result = 37*result + values.hashCode();
+		return result;
 	}
-	sb.append(")");
-	return sb.toString();
-    }
+
+	/*
+	 * (non-Javadoc)
+	 * @see java.lang.Object#toString()
+	 */
+	public String toString() {
+		final StringBuffer sb = new StringBuffer("format(\"");
+		sb.append(format).append("\"");
+		for (final Iterator i = values.iterator(); i.hasNext(); ) {
+			sb.append(", ").append(i.next());
+		}
+		sb.append(")");
+		return sb.toString();
+	}
 }
