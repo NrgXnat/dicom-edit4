@@ -139,6 +139,9 @@ public final class ScriptApplicator {
 		return apply(f, DicomUtils.read(f));
 	}
 
+	public void setGenerator(final String label, final ValueGenerator generator) {
+		astParser.setGenerator(label, generator);
+	}
 
 	/**
 	 * @param args
