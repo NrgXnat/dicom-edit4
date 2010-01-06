@@ -71,7 +71,7 @@ public final class MessageFormatValue implements Value {
 	 * (non-Javadoc)
 	 * @see org.nrg.dcm.edit.Value#on(java.util.Map)
 	 */
-	public String on(final Map m) {
+	public String on(final Map m) throws ScriptEvaluationException {
 		final Object[] vals = new Object[values.size()];
 		for (int i = 0; i < values.size(); i++) {
 			vals[i] = ((Value)values.get(i)).on(m);

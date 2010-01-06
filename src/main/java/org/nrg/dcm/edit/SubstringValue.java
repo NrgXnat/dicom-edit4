@@ -60,7 +60,7 @@ public final class SubstringValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
-    public String on(final Map m) {
+    public String on(final Map m) throws ScriptEvaluationException {
 	return substring(base.on(m));
     }
 }

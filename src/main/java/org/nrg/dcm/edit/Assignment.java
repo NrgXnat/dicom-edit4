@@ -67,7 +67,7 @@ public class Assignment extends AbstractOperation {
 	};
     }
 
-    public String apply(final Map vals) {
+    public String apply(final Map vals) throws ScriptEvaluationException {
 	return value.on(vals);
     }
 

@@ -50,7 +50,7 @@ public final class VariableValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
-    public String on(final Map m) {
+    public String on(final Map m) throws ScriptEvaluationException {
     	final String v = variable.getValue();
     	if (null == v) {
     		final Value initial = variable.getInitialValue();

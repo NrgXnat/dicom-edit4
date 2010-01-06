@@ -16,5 +16,5 @@ public interface Value {
     Set getVariables();
     Set getTags();
     String on(DicomObject o) throws ScriptEvaluationException;
-    String on(Map m);
+    String on(Map m) throws ScriptEvaluationException;
 }

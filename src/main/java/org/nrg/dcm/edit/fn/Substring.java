@@ -39,7 +39,7 @@ public final class Substring implements ScriptFunction {
 		    public String on(DicomObject o) throws ScriptEvaluationException {
 		    	return s.on(o).substring(start, end);
 		    }
-		    public String on(Map m) {
+		    public String on(Map m) throws ScriptEvaluationException {
 		    	return s.on(m).substring(start, end);
 		    }
 		};

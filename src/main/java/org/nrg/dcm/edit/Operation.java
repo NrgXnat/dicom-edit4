@@ -14,7 +14,7 @@ import org.dcm4che2.data.DicomObject;
  */
 public interface Operation {
     Action makeAction(DicomObject o) throws AttributeException;
-    String apply(Map vals);
+    String apply(Map vals) throws ScriptEvaluationException;
     int getTag();
     String getName();
 }
