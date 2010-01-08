@@ -42,7 +42,7 @@ public final class ScriptApplicator {
 	private final StatementList statements;
 	private final EditDCMTreeParser astParser;
 
-	public ScriptApplicator(final InputStream script)
+	public ScriptApplicator(final InputStream script, final Map functions)
 	throws IOException,InvalidUIDRootException,ScriptEvaluationException {
 		if (null == script) {
 			statements = new StatementArrayList();
@@ -59,9 +59,15 @@ public final class ScriptApplicator {
 					statements = new StatementArrayList();
 				} else {
 					astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
+					for (final Iterator mei = functions.entrySet().iterator(); mei.hasNext(); ) {
+						final Map.Entry me = (Map.Entry)mei.next();
+						logger.trace("Adding function " + me);
+						astParser.setFunction((String)me.getKey(), (ScriptFunction)me.getValue());
+					}
 					final Map generators = NamedClassMapLoader.load("org.nrg.dcm.edit.gen", true);
 					for (final Iterator mei = generators.entrySet().iterator(); mei.hasNext(); ) {
 						final Map.Entry me = (Map.Entry)mei.next();
+						logger.trace("Adding generator " + me);
 						final String label = (String)me.getKey();
 						final ValueGenerator g = (ValueGenerator)me.getValue();
 						astParser.setGenerator(label, g);
@@ -73,6 +79,11 @@ public final class ScriptApplicator {
 				throw new ScriptEvaluationException("error parsing script", e);
 			}
 		}
+	}
+
+	public ScriptApplicator(final InputStream script)
+	throws IOException,InvalidUIDRootException,ScriptEvaluationException {
+		this(script, Collections.emptyMap());
 	}
 
 	public ScriptApplicator() {
@@ -142,6 +153,11 @@ public final class ScriptApplicator {
 	public void setGenerator(final String label, final ValueGenerator generator) {
 		astParser.setGenerator(label, generator);
 	}
+	
+	public void setFunction(final String label, final ScriptFunction function) {
+		astParser.setFunction(label, function);
+	}
+
 
 	/**
 	 * @param args

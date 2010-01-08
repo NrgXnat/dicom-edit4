@@ -63,7 +63,7 @@ public class GeneratedValue implements Value {
 		for (final Iterator i = params.iterator(); i.hasNext(); ) {
 			values.add(((Value)i.next()).on(o));
 		}
-		return scope.getValue(label, tag, o, o.getString(tag), values);
+		return scope.getValue(label, tag, o.getString(tag), values);
 	}
 
 	/* (non-Javadoc)
@@ -74,6 +74,6 @@ public class GeneratedValue implements Value {
 		for (final Iterator i = params.iterator(); i.hasNext(); ) {
 			values.add(((Value)i.next()).on(m));
 		}
-		return scope.getValue(label, tag, m, (String)m.get(new Integer(tag)), params);
+		return scope.getValue(label, tag, (String)m.get(new Integer(tag)), values);
 	}
 }

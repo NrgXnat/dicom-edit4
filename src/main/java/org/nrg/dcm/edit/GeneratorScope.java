@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2010 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -7,7 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.dcm4che2.data.DicomObject;
+import org.apache.log4j.Logger;
+
 
 /**
  * 
@@ -15,60 +16,60 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public final class GeneratorScope {
-	private final Map generators = new HashMap();
+	private final Logger logger = Logger.getLogger(GeneratorScope.class);
 	private final Map maps = new HashMap();
 
-	public void setGenerator(final String label, final ValueGenerator generator) {
-		if (generators.containsKey(label)) {
-			throw new IllegalArgumentException("redefining generator for label " + label);
-		}
-		generators.put(label, generator);
-		maps.put(label, new HashMap());
-	}
-
-	private interface ValueGeneratorApplicator {
-		String getNewValueFrom(ValueGenerator g) throws ScriptEvaluationException;
+	private interface GeneratorCache {
+		String getValue(final int tag, final List params, final String old) throws ScriptEvaluationException;
 	}
 	
-	private String getValue(final String label, final int tag, final String old, final ValueGeneratorApplicator ga)
+	private final class TagCache implements GeneratorCache {
+		private final Map attrs = new HashMap();
+		private final ValueGenerator generator;
+		
+		TagCache(final ValueGenerator generator) {
+			this.generator = generator;
+		}
+	
+		public String getValue(final int tag, final List params, final String old)
+		throws ScriptEvaluationException {
+			final Integer key = new Integer(tag);
+			if (!attrs.containsKey(key)) {
+				attrs.put(key, new HashMap());
+			}
+			final Map valueMap = (Map)attrs.get(key);
+			final String v = (String)valueMap.get(old);
+			if (null == v) {
+				final String newv = generator.valueFor(old, params);
+				valueMap.put(old, newv);
+				return newv;
+			} else {
+				return v;
+			}
+		}
+	}
+	
+	public void setGenerator(final String label, final ValueGenerator generator) {
+		maps.put(label, new TagCache(generator));
+	}
+
+	/**
+	 * 
+	 * @param label
+	 * @param tag
+	 * @param o
+	 * @param old prior value 
+	 * @param values List of concrete (String) values
+	 * @return
+	 * @throws ScriptEvaluationException
+	 */
+	public String getValue(final String label, final int tag, final String old, final List values)
 	throws ScriptEvaluationException {
-		if (!generators.containsKey(label)) {
+		logger.trace("generating value for " + label + " " + values);
+		if (!maps.containsKey(label)) {
 			throw new ScriptEvaluationException("undefined generator " + label);
 		}
-		assert maps.containsKey(label);
-		final Map attrMap = (Map)maps.get(label);
-		
-		final Integer tagi = new Integer(tag);
-
-		if (!attrMap.containsKey(tagi)) {
-			attrMap.put(tagi, new HashMap());
-		}
-		final Map valueMap = (Map)attrMap.get(tagi);
-		final String v = (String)valueMap.get(old);
-		if (null == v) {
-			final String newv = ga.getNewValueFrom((ValueGenerator)generators.get(label));
-			valueMap.put(old, newv);
-			return newv;
-		} else {
-			return v;
-		}
-	}
-	
-	public String getValue(final String label, final int tag, final DicomObject o, final String old, final List values)
-	throws ScriptEvaluationException {
-		return getValue(label, tag, old, new ValueGeneratorApplicator() {
-			public String getNewValueFrom(final ValueGenerator g) throws ScriptEvaluationException {
-				return g.valueFor(o, old, values);
-			}
-		});
-	}
-	
-	public String getValue(final String label, final int tag, final Map m, final String old, final List values)
-	throws ScriptEvaluationException {
-		return getValue(label, tag, old, new ValueGeneratorApplicator() {
-			public String getNewValueFrom(final ValueGenerator g) throws ScriptEvaluationException {
-				return g.valueFor(m, old, values);
-			}
-		});
+		final GeneratorCache cache = (GeneratorCache)maps.get(label);
+		return cache.getValue(tag, values, old);
 	}
 }

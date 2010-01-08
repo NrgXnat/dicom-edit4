@@ -3,11 +3,14 @@
  */
 package org.nrg.dcm.edit;
 
+import org.apache.log4j.Logger;
+
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
 public final class ScriptReferencedVariable implements Variable {
+	private final Logger logger = Logger.getLogger(ScriptReferencedVariable.class);
 	private final String name;
 	private String value = null;
 	private Value initValue = null;
@@ -77,7 +80,10 @@ public final class ScriptReferencedVariable implements Variable {
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.Variable#setValue(java.lang.String)
 	 */
-	public void setValue(final String value) { this.value = value; }
+	public void setValue(final String value) {
+		logger.trace("set " + this + " to " + value);
+		this.value = value;
+	}
 
 
 	/*

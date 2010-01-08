@@ -1,14 +1,17 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009,2010 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.util.List;
-import java.util.Map;
-
-import org.dcm4che2.data.DicomObject;
 
 public interface ValueGenerator {
-	String valueFor(final DicomObject o, String old, List values) throws ScriptEvaluationException;
-	String valueFor(final Map m, String old, List values) throws ScriptEvaluationException;
+	/**
+	 * Returns a new value to replace the provided previous value.
+	 * @param old previous value
+	 * @param values concrete (String) values of generator parameters
+	 * @return generated value
+	 * @throws ScriptEvaluationException
+	 */
+	String valueFor(String old, List values) throws ScriptEvaluationException;
 }

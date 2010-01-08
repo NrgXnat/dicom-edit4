@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
 
 /**
@@ -14,6 +15,7 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public final class VariableValue implements Value {
+	private final Logger logger = Logger.getLogger(VariableValue.class);
     private final Variable variable;
     
     public VariableValue(final Variable variable) {
@@ -38,9 +40,12 @@ public final class VariableValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
     public String on(final DicomObject o) throws ScriptEvaluationException {
+    	logger.trace("evaluating " + this);
     	final String v = variable.getValue();
+    	logger.trace("primary value = " + v);
     	if (null == v) {
     		final Value initial = variable.getInitialValue();
+    		logger.trace("initial value = " + initial);
     		return null == initial ? null : initial.on(o);
     	} else {
     		return v;

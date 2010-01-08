@@ -5,6 +5,7 @@ package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
 
 /**
@@ -20,6 +22,7 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public final class MessageFormatValue implements Value {
+	private final Logger logger = Logger.getLogger(MessageFormatValue.class);
 	private final Value format;
 	private final List values;
 	private final Set tags;
@@ -61,9 +64,11 @@ public final class MessageFormatValue implements Value {
 	 */
 	public String on(final DicomObject o) throws ScriptEvaluationException {
 		final Object[] vals = new Object[values.size()];
+		logger.trace("format values: " + values);
 		for (int i = 0; i < values.size(); i++) {
 			vals[i] = ((Value)values.get(i)).on(o);
 		}
+		logger.trace("format args: " + Arrays.toString(vals));
 		return MessageFormat.format(format.on(o), vals);
 	}
 

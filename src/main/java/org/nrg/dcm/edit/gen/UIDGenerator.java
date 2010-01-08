@@ -7,10 +7,8 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.List;
-import java.util.Map;
 import java.util.prefs.Preferences;
 
-import org.dcm4che2.data.DicomObject;
 import org.json.JSONException;
 import org.nrg.dcm.edit.DicomUtils;
 import org.nrg.dcm.edit.ValueGenerator;
@@ -100,23 +98,12 @@ public final class UIDGenerator implements ValueGenerator {
 		return lastFrag;
 	}
 
-	private String nextUID() {
-		return root + getNextFrag();
-	}
-	
-	/*
-	 * (non-Javadoc)
-	 * @see org.nrg.dcm.edit.ValueGenerator#valueFor(org.dcm4che2.data.DicomObject, java.lang.String, java.util.List)
+	/* (non-Javadoc)
+	 * @see org.nrg.dcm.edit.GeneratedAssignment.Generator#valueFor(java.lang.String, java.util.List)
 	 */
-	public String valueFor(final DicomObject o, final String old, final List params) {
-		return nextUID();
-	}
-	
-	/*
-	 * (non-Javadoc)
-	 * @see org.nrg.dcm.edit.ValueGenerator#valueFor(java.util.Map, java.lang.String, java.util.List)
-	 */
-	public String valueFor(final Map m, final String old, final List params) {
-		return nextUID();
+	public String valueFor(final String old, final List params) {
+		final String uid = root + getNextFrag();
+		assert DicomUtils.isValidUID(uid);
+		return uid;
 	}
 }
