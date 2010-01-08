@@ -117,6 +117,10 @@ options {
 		scope.setGenerator(label, g);
 	}
 	
+	public void setFunction(final String label, final ScriptFunction f) {
+		functions.put(label, f);
+	}
+		
 	private Value apply(final String name, final List termlist)
 	throws ScriptEvaluationException {
 		final ScriptFunction f = (ScriptFunction)functions.get(name);
@@ -169,6 +173,7 @@ options {
 script returns [StatementList sl]
 	@init {
 		$sl = new StatementArrayList();
+		System.out.println("available functions: " + functions);
 	}
 	:	(s=statement { if (null != s) $sl.add(s); })*;
 
@@ -230,7 +235,9 @@ initialization
 	:	^(INITIALIZE ID value) {
 			try {
 				getVariable($ID).setInitialValue($value.v);
+				System.out.println("initialize " + $ID.getText() + " to " + $value.v);
 			} catch (MultipleInitializationException e) {
+				e.printStackTrace();
 				throw new RecognitionException();	// TODO: better
 			}
 		}
@@ -262,6 +269,7 @@ term returns [Value v]
 	   		try {
 	   			$v = apply($ID.getText(), $termlist.tl);
 	   		} catch (ScriptEvaluationException e) {
+	   			e.printStackTrace();
 	   			throw new RecognitionException(input);	// TODO: better
 	   		}
 	   	}
