@@ -27,6 +27,9 @@ import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
+import org.nrg.dcm.edit.fn.Format;
+import org.nrg.dcm.edit.fn.Substring;
+import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
 import org.nrg.io.FileMapper;
 import org.nrg.io.PresuffixFileMapper;
@@ -53,25 +56,25 @@ public final class ScriptApplicator {
 				final EditDCMParser parser = new EditDCMParser(new CommonTokenStream(lexer));
 				final EditDCMParser.script_return sr = parser.script();  // start rule method
 
+				logger.trace("parsing to AST");
 				final CommonTree ast = (CommonTree) sr.getTree();
 				if (null == ast) {
+					logger.trace("unparseable");
 					astParser = null;
 					statements = new StatementArrayList();
 				} else {
 					astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
+					logger.trace("adding functions: substring, format");
+					astParser.setFunction(Substring.name, new Substring());
+					astParser.setFunction(Format.name, new Format());
 					for (final Iterator mei = functions.entrySet().iterator(); mei.hasNext(); ) {
 						final Map.Entry me = (Map.Entry)mei.next();
-						logger.trace("Adding function " + me);
+						logger.trace("adding function " + me);
 						astParser.setFunction((String)me.getKey(), (ScriptFunction)me.getValue());
 					}
-					final Map generators = NamedClassMapLoader.load("org.nrg.dcm.edit.gen", true);
-					for (final Iterator mei = generators.entrySet().iterator(); mei.hasNext(); ) {
-						final Map.Entry me = (Map.Entry)mei.next();
-						logger.trace("Adding generator " + me);
-						final String label = (String)me.getKey();
-						final ValueGenerator g = (ValueGenerator)me.getValue();
-						astParser.setGenerator(label, g);
-					}
+					logger.trace("adding generators: UID");
+					astParser.setGenerator(UIDGenerator.name, new UIDGenerator());
+					logger.trace("ready to parse");
 					statements = astParser.script();
 					logger.trace(statements);
 				}

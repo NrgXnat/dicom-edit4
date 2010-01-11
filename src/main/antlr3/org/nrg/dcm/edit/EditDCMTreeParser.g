@@ -11,12 +11,13 @@ options {
 	import java.io.IOException;
 	import java.util.Collections;
 	import java.util.Map;
+	import java.util.HashMap;
 	import java.util.TreeMap;
 }
 
 @members {
 	private final Map variables = new TreeMap();
-	private final Map functions = NamedClassMapLoader.load("org.nrg.dcm.edit.fn", true);
+	private final Map functions = new HashMap();
 	
   /**
    * Adapted from JSON interpreter string extractor by Richard Clark
@@ -173,7 +174,6 @@ options {
 script returns [StatementList sl]
 	@init {
 		$sl = new StatementArrayList();
-		System.out.println("available functions: " + functions);
 	}
 	:	(s=statement { if (null != s) $sl.add(s); })*;
 
@@ -235,7 +235,6 @@ initialization
 	:	^(INITIALIZE ID value) {
 			try {
 				getVariable($ID).setInitialValue($value.v);
-				System.out.println("initialize " + $ID.getText() + " to " + $value.v);
 			} catch (MultipleInitializationException e) {
 				e.printStackTrace();
 				throw new RecognitionException();	// TODO: better
