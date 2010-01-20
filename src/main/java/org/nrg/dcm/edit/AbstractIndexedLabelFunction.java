@@ -36,7 +36,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 			}
 		}
 	}
-
+	
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
 	 */
@@ -61,7 +61,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 				
 				final StringBuilder sb = new StringBuilder(format);
 
-				for (int i = 1; true; i++) {
+				for (int i = 0; true; i++) {
 					final String label = sb.replace(offset, end, nf.format(i)).toString();
 					if (isAvailable(label)) {
 						return label;
