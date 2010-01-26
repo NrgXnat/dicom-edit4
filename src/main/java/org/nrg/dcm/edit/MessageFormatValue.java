@@ -68,7 +68,7 @@ public final class MessageFormatValue implements Value {
 		for (int i = 0; i < values.size(); i++) {
 			vals[i] = ((Value)values.get(i)).on(o);
 		}
-		logger.trace("format args: " + Arrays.toString(vals));
+		logger.trace("format args: " + Arrays.asList(vals));
 		return MessageFormat.format(format.on(o), vals);
 	}
 

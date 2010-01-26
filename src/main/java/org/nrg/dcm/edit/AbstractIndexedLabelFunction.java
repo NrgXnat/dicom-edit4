@@ -44,7 +44,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 		final Value format = getFormat(args);
 		return new Value() {
 			private NumberFormat buildFormatter(final int len) {
-				final StringBuilder sb = new StringBuilder();
+				final StringBuffer sb = new StringBuffer();
 				for (int i = 0; i < len; i++) {
 					sb.append("0");
 				}
@@ -59,7 +59,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 				}
 				final NumberFormat nf = buildFormatter(end - offset);
 				
-				final StringBuilder sb = new StringBuilder(format);
+				final StringBuffer sb = new StringBuffer(format);
 
 				for (int i = 0; true; i++) {
 					final String label = sb.replace(offset, end, nf.format(i)).toString();

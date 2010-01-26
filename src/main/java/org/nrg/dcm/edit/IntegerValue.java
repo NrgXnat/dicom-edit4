@@ -25,12 +25,12 @@ public final class IntegerValue implements Value {
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.Value#getTags()
 	 */
-	public Set getTags() { return Collections.emptySet(); }
+	public Set getTags() { return Collections.EMPTY_SET; }
 
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.Value#getVariables()
 	 */
-	public Set getVariables() { return Collections.emptySet(); }
+	public Set getVariables() { return Collections.EMPTY_SET; }
 
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)

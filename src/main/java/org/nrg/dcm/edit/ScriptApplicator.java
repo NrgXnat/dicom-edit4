@@ -86,7 +86,7 @@ public final class ScriptApplicator {
 
 	public ScriptApplicator(final InputStream script)
 	throws IOException,InvalidUIDRootException,ScriptEvaluationException {
-		this(script, Collections.emptyMap());
+		this(script, Collections.EMPTY_MAP);
 	}
 
 	public ScriptApplicator() {
