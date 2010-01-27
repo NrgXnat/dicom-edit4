@@ -28,6 +28,7 @@ import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
 import org.nrg.dcm.edit.fn.Format;
+import org.nrg.dcm.edit.fn.Lowercase;
 import org.nrg.dcm.edit.fn.Substring;
 import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
@@ -64,9 +65,10 @@ public final class ScriptApplicator {
 					statements = new StatementArrayList();
 				} else {
 					astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
-					logger.trace("adding functions: substring, format");
+					logger.trace("adding functions: substring, format, lowercase");
 					astParser.setFunction(Substring.name, new Substring());
 					astParser.setFunction(Format.name, new Format());
+					astParser.setFunction(Lowercase.name, new Lowercase());
 					for (final Iterator mei = functions.entrySet().iterator(); mei.hasNext(); ) {
 						final Map.Entry me = (Map.Entry)mei.next();
 						logger.trace("adding function " + me);
