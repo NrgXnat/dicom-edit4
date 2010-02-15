@@ -23,7 +23,7 @@ public final class GeneratorScope {
 		String getValue(final int tag, final List params, final String old) throws ScriptEvaluationException;
 	}
 	
-	private final class TagCache implements GeneratorCache {
+	private static final class TagCache implements GeneratorCache {
 		private final Map attrs = new HashMap();
 		private final ValueGenerator generator;
 		

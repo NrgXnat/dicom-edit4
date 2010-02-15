@@ -42,7 +42,7 @@ public final class TransferCapabilityExtractor {
 				final String sopClassUID = o.getString(Tag.SOPClassUID);
 				final Collection ts = (Collection)tcElements.get(sopClassUID);
 				if (null == ts) {
-					tcElements.put(sopClassUID, new LinkedHashSet(Collections.singleton(ts)));
+					tcElements.put(sopClassUID, new LinkedHashSet(Collections.singleton(tsUID)));
 				} else {
 					ts.add(tsUID);
 				}
