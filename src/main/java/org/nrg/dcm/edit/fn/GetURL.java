@@ -19,7 +19,7 @@ public class GetURL implements ScriptFunction {
 	public static final String name = "getURL";
 
 	public Value apply(List args) throws ScriptEvaluationException {
-		final URL url = getURL(args.get(0));
+		final Value url = (Value) args.get(0);
 		return new Value() {
 			public Set getVariables() {
 				return Collections.EMPTY_SET;
@@ -30,30 +30,24 @@ public class GetURL implements ScriptFunction {
 			}
 
 			public String on(DicomObject o) throws ScriptEvaluationException {
-				return request(url);
+				return request(url.on(o));
 			}
 
 			public String on(Map m) throws ScriptEvaluationException {
-				return request(url);
+				return request(url.on(m));
 			}
 		};
 	}
 
-	private URL getURL(Object arg) throws ScriptEvaluationException {
+	private String request(final String url) throws ScriptEvaluationException {
 		try {
-			return new URL((String) arg);
-		} catch (MalformedURLException e) {
-			throw new ScriptEvaluationException("Improper URL, " + arg);
-		}
-	}
-
-	private String request(final URL url) throws ScriptEvaluationException {
-		try {
-			String response = getHttpClient().request(url);
+			String response = getHttpClient().request(new URL(url));
 			if (response == null) {
 				throw new ScriptEvaluationException("Empty response from external webservice, " + url);
 			}
 			return response.trim();
+		} catch (MalformedURLException e) {
+			throw new ScriptEvaluationException("Improper URL, " + url);
 		} catch (IOException e) {
 			throw new ScriptEvaluationException("Error connecting to external webservice, " + url, e);
 		}
