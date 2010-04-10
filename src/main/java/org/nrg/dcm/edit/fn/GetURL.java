@@ -41,7 +41,7 @@ public class GetURL implements ScriptFunction {
 
 	private String request(final String url) throws ScriptEvaluationException {
 		try {
-			String response = getHttpClient().request(new URL(url));
+			final String response = getHttpClient().request(new URL(url));
 			if (response == null) {
 				throw new ScriptEvaluationException("Empty response from external webservice, " + url);
 			}
