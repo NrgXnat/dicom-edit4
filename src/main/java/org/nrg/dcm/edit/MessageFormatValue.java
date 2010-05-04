@@ -14,15 +14,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class MessageFormatValue implements Value {
-	private final Logger logger = Logger.getLogger(MessageFormatValue.class);
+	private final Logger logger = LoggerFactory.getLogger(MessageFormatValue.class);
 	private final Value format;
 	private final List values;
 	private final Set tags;

@@ -1,27 +1,27 @@
 /**
- * $Id: UIDRequester.java,v 1.3 2008/04/02 22:21:05 karchie Exp $
- * Copyright (c) 2008 Washington University
+ * Copyright (c) 2008-2010 Washington University
  */
 package org.nrg.dcm.edit.gen.util;
 
 import java.io.IOException;
 import java.net.URL;
 
-import org.apache.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 import org.nrg.dcm.edit.DicomUtils;
 import org.nrg.util.HttpClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 /**
  * Requests a UID from a remote web service using JSON encoding.
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class UIDRequester {
     private final static String UID_KEY = "UID";
-    private final Logger logger = Logger.getLogger(UIDRequester.class);
+    private final Logger logger = LoggerFactory.getLogger(UIDRequester.class);
 
     private final URL server;
     private String uid = null;

@@ -7,16 +7,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 /**
  * 
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class GeneratorScope {
-	private final Logger logger = Logger.getLogger(GeneratorScope.class);
+	private final Logger logger = LoggerFactory.getLogger(GeneratorScope.class);
 	private final Map maps = new HashMap();
 
 	private interface GeneratorCache {

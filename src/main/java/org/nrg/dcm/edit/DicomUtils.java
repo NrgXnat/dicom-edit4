@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2010 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
-import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
@@ -27,10 +26,11 @@ import org.dcm4che2.data.UID;
 import org.dcm4che2.data.VR;
 import org.dcm4che2.io.DicomInputStream;
 import org.dcm4che2.io.StopTagInputHandler;
+import org.slf4j.LoggerFactory;
 
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class DicomUtils {
@@ -270,7 +270,7 @@ public final class DicomUtils {
 	    if (file.getName().endsWith(".gz")) {
 		fin = new GZIPInputStream(fin);
 	    }
-	    Logger.getLogger(DicomUtils.class).trace("reading " + file);
+	    LoggerFactory.getLogger(DicomUtils.class).trace("reading " + file);
 	    return read(fin, maxTag);
 	} catch (IOException e) {
 	    throw e;

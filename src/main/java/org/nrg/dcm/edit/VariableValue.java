@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2010 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -7,15 +7,16 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 
-import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class VariableValue implements Value {
-	private final Logger logger = Logger.getLogger(VariableValue.class);
+	private final Logger logger = LoggerFactory.getLogger(VariableValue.class);
     private final Variable variable;
     
     public VariableValue(final Variable variable) {

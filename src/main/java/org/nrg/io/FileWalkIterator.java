@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2010 Washington University
  */
 package org.nrg.io;
 
@@ -12,17 +12,18 @@ import java.util.List;
 import java.util.LinkedList;
 import java.util.NoSuchElementException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import org.apache.log4j.Logger;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public class FileWalkIterator implements Iterator {
     private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
     private final static Iterator EMPTY_ITERATOR = Collections.EMPTY_LIST.iterator();
-    private final Logger logger = Logger.getLogger(FileWalkIterator.class);
+    private final Logger logger = LoggerFactory.getLogger(FileWalkIterator.class);
     private final List queue = new LinkedList();
     private final Iterator input;
     private Object current = NEXT_NOT_CALLED;

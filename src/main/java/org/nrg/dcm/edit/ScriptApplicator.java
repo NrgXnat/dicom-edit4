@@ -23,7 +23,6 @@ import org.antlr.runtime.CommonTokenStream;
 import org.antlr.runtime.RecognitionException;
 import org.antlr.runtime.tree.CommonTree;
 import org.antlr.runtime.tree.CommonTreeNodeStream;
-import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
@@ -36,14 +35,16 @@ import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
 import org.nrg.io.FileMapper;
 import org.nrg.io.PresuffixFileMapper;
 import org.nrg.util.GraphUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class ScriptApplicator {
-    private final Logger logger = Logger.getLogger(ScriptApplicator.class);
+    private final Logger logger = LoggerFactory.getLogger(ScriptApplicator.class);
     private final StatementList statements;
     private final EditDCMTreeParser astParser;
 
@@ -88,7 +89,7 @@ public final class ScriptApplicator {
 		    }
 		    logger.trace("ready to parse");
 		    statements = astParser.script();
-		    logger.trace(statements);
+		    logger.trace(statements.toString());
 		}
 	    } catch (RecognitionException e) {
 		throw new ScriptEvaluationException("error parsing script", e);

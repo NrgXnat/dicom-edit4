@@ -1,16 +1,18 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2010 Washington University
  */
 package org.nrg.dcm.edit;
 
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 
 /**
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
 public final class ScriptReferencedVariable implements Variable {
-	private final Logger logger = Logger.getLogger(ScriptReferencedVariable.class);
+	private final Logger logger = LoggerFactory.getLogger(ScriptReferencedVariable.class);
 	private final String name;
 	private String value = null;
 	private Value initValue = null;

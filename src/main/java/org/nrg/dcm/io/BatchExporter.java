@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2010 Washington University
  */
 package org.nrg.dcm.io;
 
@@ -10,7 +10,6 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.apache.log4j.Logger;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.AttributeException;
@@ -19,14 +18,16 @@ import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.StatementList;
 import org.nrg.util.CanceledOperationException;
 import org.nrg.util.EditProgressMonitor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class BatchExporter implements Runnable {
 	private static final Exception canceledException = new CanceledOperationException();
-	private final Logger logger = Logger.getLogger(BatchExporter.class);
+	private final Logger logger = LoggerFactory.getLogger(BatchExporter.class);
 	private final DicomObjectExporter objectExporter;
 	private final StatementList statements;
 	private final Iterator toExport;
@@ -149,7 +150,7 @@ public final class BatchExporter implements Runnable {
 			if (!failures.isEmpty()) {
 				logger.debug("Failures:");
 				for (final Iterator i = failures.entrySet().iterator(); i.hasNext(); ) {
-					logger.debug(i.next());
+					logger.debug(i.next().toString());
 				}
 			}
 		}
