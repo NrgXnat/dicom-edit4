@@ -8,6 +8,7 @@ import java.util.Map;
 
 import junit.framework.TestCase;
 
+import org.nrg.dcm.edit.ConstantValue;
 import org.nrg.dcm.edit.Value;
 import org.nrg.util.IHttpClient;
 
@@ -22,13 +23,17 @@ public class GetURLTest extends TestCase {
 
 	public void testApply() throws Exception {
 		function.response = "foobar";
-		Value value = function.apply(Arrays.asList(new String[] { "http://nrg.wustl.edu/something" }));
+		Value value = function.apply(Arrays.asList(
+				new Value[] { new ConstantValue("http://nrg.wustl.edu/something") }
+		));
 		assertEquals("foobar", value.on(context));
 	}
 
 	public void testApplyExtraWhitespace() throws Exception {
 		function.response = "foobar \n\t";
-		Value value = function.apply(Arrays.asList(new String[] { "http://nrg.wustl.edu/something" }));
+		Value value = function.apply(Arrays.asList(
+				new Value[] { new ConstantValue("http://nrg.wustl.edu/something") }
+		));
 		assertEquals("foobar", value.on(context));
 	}
 
