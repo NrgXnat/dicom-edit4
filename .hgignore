@@ -1,2 +1,6 @@
-syntax: glob
-target/
+syntax: regexp
+^target$
+^.classpath$
+^.project$
+^.settings$
+~$
