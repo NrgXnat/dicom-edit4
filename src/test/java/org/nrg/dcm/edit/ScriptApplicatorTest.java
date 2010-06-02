@@ -1,11 +1,12 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009,2010 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
@@ -21,7 +22,7 @@ import junit.framework.TestCase;
  * Note that this package uses MessageFormat instead of Formatter, so the
  * formatting string syntax has changed from the original DicomBrowser code.
  * 
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class ScriptApplicatorTest extends TestCase {
 	private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
@@ -58,6 +59,8 @@ public class ScriptApplicatorTest extends TestCase {
 	private static final String S_INIT_VAR = "studyDescription := \"var init\"\n(0008,103e) := studyDescription\n";
 
 	private static final String S_USE_FORMAT = "(0008,103e) := format[\"{0}_{1}\", (0008,103e), \"extended\"]\n";
+	
+	private static final String S_USE_REPLACE = "(0008,103e) := replace[(0008,103e), \"_\", \":\"]\n";
 	
 	private ByteArrayInputStream bytes(final String s) {
 		return new ByteArrayInputStream(s.getBytes());
@@ -153,5 +156,19 @@ public class ScriptApplicatorTest extends TestCase {
 		final ScriptApplicator s_use_format = new ScriptApplicator(bytes(S_USE_FORMAT));
 		final DicomObject do4_use_format = s_use_format.apply(f4);
 		assertEquals("t1_mpr_1mm_p2_pos50_extended", do4_use_format.getString(Tag.SeriesDescription));
+		
+		final ScriptApplicator s_use_replace = new ScriptApplicator(bytes(S_USE_REPLACE));
+		final DicomObject do4_use_replace = s_use_replace.apply(f4);
+		assertEquals("t1:mpr:1mm:p2:pos50", do4_use_replace.getString(Tag.SeriesDescription));
+	}
+	
+	public void testGetSortedVariables() throws Exception {
+	    final String script = "a := \"foo\"\nb := format[\"{}_{}\", a, c]\nc := \"baz\"\n";
+	    final ScriptApplicator applicator = new ScriptApplicator(bytes(script));
+	    assertEquals(3, applicator.getSortedVariables().size());
+	    assertEquals("b", ((Variable)applicator.getSortedVariables().get(2)).getName());
+	    assertEquals(2, applicator.getSortedVariables(new String[]{"b"}).size());
+	    assertEquals(1, applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).size());
+	    assertEquals("c", ((Variable)applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).get(0)).getName());
 	}
 }

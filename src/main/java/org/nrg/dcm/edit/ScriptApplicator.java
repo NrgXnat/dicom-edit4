@@ -29,6 +29,7 @@ import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
 import org.nrg.dcm.edit.fn.Format;
 import org.nrg.dcm.edit.fn.GetURL;
 import org.nrg.dcm.edit.fn.Lowercase;
+import org.nrg.dcm.edit.fn.Replace;
 import org.nrg.dcm.edit.fn.Substring;
 import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
@@ -72,6 +73,7 @@ public final class ScriptApplicator {
 		    astParser.setFunction(Format.name, new Format());
 		    astParser.setFunction(Lowercase.name, new Lowercase());
 		    astParser.setFunction(GetURL.name, new GetURL());
+		    astParser.setFunction(Replace.name, new Replace());
 		    for (final Iterator mei = functions.entrySet().iterator(); mei.hasNext(); ) {
 			final Map.Entry me = (Map.Entry)mei.next();
 			logger.trace("adding function " + me);
@@ -127,7 +129,7 @@ public final class ScriptApplicator {
 	final Map graph = new LinkedHashMap();
 	for (final Iterator i = astParser.getVariables().values().iterator(); i.hasNext(); ) {
 	    final Variable v = (Variable)i.next();
-	    if (!excluding.contains(v)) {
+	    if (!excluding.contains(v.getName())) {
 		final Value iv = v.getInitialValue();
 		final Collection dependencies = new ArrayList();
 		if (null != iv) {

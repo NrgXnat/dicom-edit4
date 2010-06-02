@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009,2010 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -11,17 +11,17 @@ import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.util.TagUtils;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-final class SingleTagValue implements Value {
+public final class SingleTagValue implements Value {
     private final int tag;
     
-    SingleTagValue(final int tag) {
+    public SingleTagValue(final int tag) {
 	this.tag = tag;
     }
     
-    SingleTagValue(final Integer tag) { this(tag.intValue()); }
+    public SingleTagValue(final Integer tag) { this(tag.intValue()); }
     
     /*
      * (non-Javadoc)
