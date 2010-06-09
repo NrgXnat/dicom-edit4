@@ -9,6 +9,9 @@
   	<system>Hudson</system>
   	<url>http://nrg.wustl.edu/hudson</url>
   </ciManagement>
+  <scm>
+  	<url>http://hg.xnat.org/dicomedit</url>
+  </scm>
   <organization>
   	<name>Washington University Neuroinformatics Research Group</name>
   	<url>http://nrg.wustl.edu</url>
@@ -40,7 +43,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>DicomEdit</artifactId>
   <packaging>jar</packaging>
-  <version>1.2-SNAPSHOT</version>
+  <version>1.2.0</version>
   <name>DicomEdit</name>
   <description>Implementation of a language for modifying DICOM metadata</description>
   <url>http://nrg.wustl.edu</url>
