@@ -51,6 +51,7 @@ initialization
 description
 	:	DESCRIBE ID STRING -> ^(DESCRIBE ID STRING)
 	|	DESCRIBE ID HIDDEN -> ^(HIDDEN ID)
+	|	EXPORT ID STRING   -> ^(EXPORT ID STRING)
 	;
 	
 term	:	STRING

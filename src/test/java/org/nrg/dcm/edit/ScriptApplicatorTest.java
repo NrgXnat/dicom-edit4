@@ -62,6 +62,10 @@ public class ScriptApplicatorTest extends TestCase {
 	
 	private static final String S_USE_REPLACE = "(0008,103e) := replace[(0008,103e), \"_\", \":\"]\n";
 	
+	private static final String S_DESCRIPTION = "describe foo \"Description\"\nbar := foo\n";
+	
+	private static final String S_EXPORT_FIELD = "export foo \"baz:/my/export/path\"\nbar := foo\n";
+
 	private ByteArrayInputStream bytes(final String s) {
 		return new ByteArrayInputStream(s.getBytes());
 	}
@@ -170,5 +174,21 @@ public class ScriptApplicatorTest extends TestCase {
 	    assertEquals(2, applicator.getSortedVariables(new String[]{"b"}).size());
 	    assertEquals(1, applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).size());
 	    assertEquals("c", ((Variable)applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).get(0)).getName());
+	}
+	
+	public void testDescription() throws Exception {
+	    final ScriptApplicator applicator = new ScriptApplicator(bytes(S_DESCRIPTION));
+	    final Variable foo = applicator.getVariable("foo");
+	    assertEquals("Description", foo.getDescription());
+	    final Variable bar = applicator.getVariable("bar");
+	    assertNull(bar.getDescription());
+	}
+	
+	public void testExportField() throws Exception {
+        final ScriptApplicator applicator = new ScriptApplicator(bytes(S_EXPORT_FIELD));
+        final Variable foo = applicator.getVariable("foo");
+        assertEquals("baz:/my/export/path", foo.getExportField());
+        final Variable bar = applicator.getVariable("bar");
+        assertNull(bar.getExportField());   
 	}
 }

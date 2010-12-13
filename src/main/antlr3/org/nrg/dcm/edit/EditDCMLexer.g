@@ -18,6 +18,7 @@ ECHO	:	'echo';
 NEW	:	'new';
 DESCRIBE:	'describe';
 HIDDEN	:	'hidden';
+EXPORT  :	'export';
 
 
 /* predefined identifiers:
