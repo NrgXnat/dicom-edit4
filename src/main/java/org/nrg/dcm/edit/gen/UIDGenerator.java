@@ -1,109 +1,39 @@
 /**
- * Copyright (c) 2008 Washington University
+ * Copyright (c) 2010 Washington University
  */
 package org.nrg.dcm.edit.gen;
 
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
+import java.math.BigInteger;
 import java.util.List;
-import java.util.prefs.Preferences;
+import java.util.UUID;
 
-import org.json.JSONException;
 import org.nrg.dcm.edit.DicomUtils;
 import org.nrg.dcm.edit.ValueGenerator;
-import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
-import org.nrg.dcm.edit.gen.util.UIDRequester;
-import org.nrg.dcm.edit.gen.util.UIDRootServerException;
 
 /**
- * Generates fresh UIDs based on a specified root.
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * Generates fresh UIDs by converting a randomly generated UUID to an OID as per ITU-T X.667
+ * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public final class UIDGenerator implements ValueGenerator {
 	public final static String name = "UID";
+	public final static String root = "2.25.";
 
-	private final static URL NRG_UID_ROOT_SERVER;
-	static {
-		try {
-			NRG_UID_ROOT_SERVER = new URL("http://nrg.wustl.edu/UIDGen");
-		} catch (MalformedURLException e) {
-			throw new RuntimeException(e);
-		}
-	}
-	private final static String LAST_FRAG_PREF = "last.frag";
-	private final static Preferences PREFS = Preferences.systemNodeForPackage(UIDRequester.class);
-	private final static String UID_ROOT_PREF = "uid.root";
-
-	private final Preferences uidFragPrefs;
-	private final String root;
-	private int lastFrag;
-
-
-	public UIDGenerator() throws InvalidUIDRootException {
-		this(PREFS, UID_ROOT_PREF, null, null);
-	}
-
-
-	public UIDGenerator(final Preferences prefs, final String uidRootPref)
-	throws InvalidUIDRootException {
-		this(prefs, uidRootPref, null, null);
-	}
-
-	/**
-	 * @param prefs User preferences object
-	 * @param uidRootPref Name of user preference containing UID root
-	 * @param uidRootProperty UID root, or null if preference should be used
-	 * @param newRootServer URL of web service that provides a UID root
-	 * @throws InvalidUIDRootException
-	 */
-	public UIDGenerator(final Preferences prefs, final String uidRootPref,
-			final String specUIDRoot, final URL newRootServer)
-	throws InvalidUIDRootException {
-		final String defaultRoot = prefs.get(uidRootPref, null);
-		if (null == specUIDRoot) {
-			if (null == defaultRoot) {
-				final URL rootServer = null == newRootServer ? NRG_UID_ROOT_SERVER : newRootServer;
-				String reqRoot;
-				try {
-					reqRoot = new UIDRequester(rootServer).getUID();
-				} catch (IOException e) {
-					throw new UIDRootServerException(rootServer, e);
-				} catch (JSONException e) {
-					throw new UIDRootServerException(rootServer, e);
-				}
-				if (null == reqRoot) {
-					throw new UIDRootServerException(rootServer, null);
-				} else {
-					prefs.put(uidRootPref, reqRoot);
-				}
-				root = reqRoot + ".";
-			} else {
-				root = defaultRoot + ".";
-			}
+	public BigInteger unsigned(final long l) {
+		if (l > 0) {
+			return BigInteger.valueOf(l);
 		} else {
-			root = specUIDRoot + ".";
+			return BigInteger.valueOf(l & Long.MAX_VALUE).setBit(63);
 		}
-
-		if (null == root || !DicomUtils.isValidUID(root + "0")) {
-			throw new InvalidUIDRootException(root);
-		}
-
-		uidFragPrefs = prefs.node(root);
-		lastFrag = uidFragPrefs.getInt(LAST_FRAG_PREF, -1);
 	}
-
-	private final int getNextFrag() {
-		uidFragPrefs.putInt(LAST_FRAG_PREF, ++lastFrag);
-		return lastFrag;
-	}
-
+	
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.GeneratedAssignment.Generator#valueFor(java.lang.String, java.util.List)
 	 */
 	public String valueFor(final String old, final List params) {
-		final String uid = root + getNextFrag();
-		assert DicomUtils.isValidUID(uid);
-		return uid;
+		final UUID uuid = UUID.randomUUID();
+		final StringBuilder sb = new StringBuilder(root);
+		sb.append(unsigned(uuid.getMostSignificantBits()).shiftLeft(64).add(unsigned(uuid.getLeastSignificantBits())));
+		assert DicomUtils.isValidUID(sb);
+		return sb.toString();
 	}
 }
