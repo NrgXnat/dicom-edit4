@@ -25,170 +25,181 @@ import junit.framework.TestCase;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class ScriptApplicatorTest extends TestCase {
-	private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-	private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm");
-	private static final File f5 = new File(sampleDir, "1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm");
-	private static final File f6 = new File(sampleDir, "1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm");
+    private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
+    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm");
+    private static final File f5 = new File(sampleDir, "1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm");
+    private static final File f6 = new File(sampleDir, "1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm");
 
-	private static final String ORIG_INSITUTION = "Hospital";
-	private static final String NEW_INSTITUTION = "My Test Institution";
+    private static final String ORIG_INSITUTION = "Hospital";
+    private static final String NEW_INSTITUTION = "My Test Institution";
 
-	private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
-	private static final String S_DELETE = "- (0010,0020)\n";
+    private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
+    private static final String S_DELETE = "- (0010,0020)\n";
 
-	private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
-		+ "(0020,0011) = \"6\" : (0008,103E) := \"Series Six\"\n"
-		+ "(0020,0011) = \"4\" : - (0008,103E)\n";
+    private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
+        + "(0020,0011) = \"6\" : (0008,103E) := \"Series Six\"\n"
+        + "(0020,0011) = \"4\" : - (0008,103E)\n";
 
-	private static final String S_COND_RE = "(0020,0011) ~ \"[45]\" : (0008,103e) := \"Four or five: {0}\" (0020,0011)\n"
-		+ "(0020,0011) ~ \"[6-9]\" : (0008,103e) := \"Six through nine: {0}\" (0020,0011)\n";
+    private static final String S_COND_RE = "(0020,0011) ~ \"[45]\" : (0008,103e) := \"Four or five: {0}\" (0020,0011)\n"
+        + "(0020,0011) ~ \"[6-9]\" : (0008,103e) := \"Six through nine: {0}\" (0020,0011)\n";
 
-	private static final String S_PRECEDENCE = "(0020,0011) = \"4\" : (0008,103e) := \"Series Four\"\n"
-		+ "(0008,103e) := \"Some other series\"\n";
+    private static final String S_PRECEDENCE = "(0020,0011) = \"4\" : (0008,103e) := \"Series Four\"\n"
+        + "(0008,103e) := \"Some other series\"\n";
 
-	private static final String S_MULTILINE = "(0008,103e) :=\\\n\"foo\"\n";
+    private static final String S_MULTILINE = "(0008,103e) :=\\\n\"foo\"\n";
 
-	private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n";
+    private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n";
 
-	private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
+    private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
 
-	private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring[(0008,0020),2,8]\n";
+    private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring[(0008,0020),2,8]\n";
 
-	private static final String S_NEW_UID = "(0020,000E) := new UID";
+    private static final String S_NEW_UID = "(0020,000E) := new UID";
 
-	private static final String S_INIT_VAR = "studyDescription := \"var init\"\n(0008,103e) := studyDescription\n";
+    private static final String S_INIT_VAR = "studyDescription := \"var init\"\n(0008,103e) := studyDescription\n";
 
-	private static final String S_USE_FORMAT = "(0008,103e) := format[\"{0}_{1}\", (0008,103e), \"extended\"]\n";
-	
-	private static final String S_USE_REPLACE = "(0008,103e) := replace[(0008,103e), \"_\", \":\"]\n";
-	
-	private static final String S_DESCRIPTION = "describe foo \"Description\"\nbar := foo\n";
-	
-	private static final String S_EXPORT_FIELD = "export foo \"baz:/my/export/path\"\nbar := foo\n";
+    private static final String S_USE_FORMAT = "(0008,103e) := format[\"{0}_{1}\", (0008,103e), \"extended\"]\n";
 
-	private ByteArrayInputStream bytes(final String s) {
-		return new ByteArrayInputStream(s.getBytes());
-	}
-	
-	/**
-	 * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
-	 * @throws InvalidUIDRootException 
-	 * @throws IOException 
-	 */
-	public void testScriptApplicator() throws Exception {
-		final ByteArrayInputStream bais1 = bytes(S_ASSIGN);
-		new ScriptApplicator(bais1);
-	}
+    private static final String S_USE_REPLACE = "(0008,103e) := replace[(0008,103e), \"_\", \":\"]\n";
 
-	/**
-	 * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(java.io.File)}.
-	 */
-	public void testApplyFile() throws Exception {
-		final DicomFileMapper mapper = DicomFileMapper.getInstance();
-		final DicomObject do4 = (DicomObject)mapper.map(f4);
-		//	final DicomObject do5 = (DicomObject)mapper.map(f5);
-		final DicomObject do6 = (DicomObject)mapper.map(f6);
+    private static final String S_DESCRIPTION = "describe foo \"Description\"\nbar := foo\n";
 
-		final ScriptApplicator s_assign = new ScriptApplicator(bytes(S_ASSIGN));
-		final DicomObject do6_assign = s_assign.apply(f6);
+    private static final String S_EXPORT_FIELD = "export foo \"baz:/my/export/path\"\nbar := foo\n";
 
-		assertEquals(ORIG_INSITUTION, do6.getString(Tag.InstitutionName));
-		assertEquals(NEW_INSTITUTION, do6_assign.getString(Tag.InstitutionName));
+    private static final String S_HIDDEN = "foo := \"bar\"\ndescribe foo hidden\n";
 
-		final ScriptApplicator s_delete = new ScriptApplicator(bytes(S_DELETE));
-		final DicomObject do1_delete = s_delete.apply(f6);
+    private ByteArrayInputStream bytes(final String s) {
+        return new ByteArrayInputStream(s.getBytes());
+    }
 
-		assertTrue(do6.contains(0x00100020));
-		assertTrue(do6_assign.contains(0x00100020));
-		assertFalse(do1_delete.contains(0x00100020));
+    /**
+     * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
+     * @throws InvalidUIDRootException 
+     * @throws IOException 
+     */
+    public void testScriptApplicator() throws Exception {
+        final ByteArrayInputStream bais1 = bytes(S_ASSIGN);
+        new ScriptApplicator(bais1);
+    }
 
-		final ScriptApplicator s_cond_eq = new ScriptApplicator(bytes(S_COND_EQ));
-		final DicomObject do4_cond_eq = s_cond_eq.apply(f4);
-		final DicomObject do5_cond_eq = s_cond_eq.apply(f5);
-		final DicomObject do6_cond_eq = s_cond_eq.apply(f6);
+    /**
+     * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(java.io.File)}.
+     */
+    public void testApplyFile() throws Exception {
+        final DicomFileMapper mapper = DicomFileMapper.getInstance();
+        final DicomObject do4 = (DicomObject)mapper.map(f4);
+        //	final DicomObject do5 = (DicomObject)mapper.map(f5);
+        final DicomObject do6 = (DicomObject)mapper.map(f6);
 
-		assertTrue(do4.contains(Tag.SeriesDescription));
-		assertFalse(do4_cond_eq.contains(Tag.SeriesDescription));
-		assertEquals("Series Five", do5_cond_eq.getString(Tag.SeriesDescription));
-		assertEquals("Series Six", do6_cond_eq.getString(Tag.SeriesDescription));
+        final ScriptApplicator s_assign = new ScriptApplicator(bytes(S_ASSIGN));
+        final DicomObject do6_assign = s_assign.apply(f6);
 
-		final ScriptApplicator s_cond_re = new ScriptApplicator(bytes(S_COND_RE));
-		final DicomObject do4_cond_re = s_cond_re.apply(f4);
-		final DicomObject do5_cond_re = s_cond_re.apply(f5);
-		final DicomObject do6_cond_re = s_cond_re.apply(f6);
+        assertEquals(ORIG_INSITUTION, do6.getString(Tag.InstitutionName));
+        assertEquals(NEW_INSTITUTION, do6_assign.getString(Tag.InstitutionName));
 
-		assertEquals("Four or five: 4", do4_cond_re.getString(Tag.SeriesDescription));
-		assertEquals("Four or five: 5", do5_cond_re.getString(Tag.SeriesDescription));
-		assertEquals("Six through nine: 6", do6_cond_re.getString(Tag.SeriesDescription));
+        final ScriptApplicator s_delete = new ScriptApplicator(bytes(S_DELETE));
+        final DicomObject do1_delete = s_delete.apply(f6);
 
-		final ScriptApplicator s_precedence = new ScriptApplicator(bytes(S_PRECEDENCE));
-		final DicomObject do4_prec = s_precedence.apply(f4);
-		final DicomObject do6_prec = s_precedence.apply(f6);
+        assertTrue(do6.contains(0x00100020));
+        assertTrue(do6_assign.contains(0x00100020));
+        assertFalse(do1_delete.contains(0x00100020));
 
-		assertEquals("Series Four", do4_prec.getString(Tag.SeriesDescription));
-		assertEquals("Some other series", do6_prec.getString(Tag.SeriesDescription));
+        final ScriptApplicator s_cond_eq = new ScriptApplicator(bytes(S_COND_EQ));
+        final DicomObject do4_cond_eq = s_cond_eq.apply(f4);
+        final DicomObject do5_cond_eq = s_cond_eq.apply(f5);
+        final DicomObject do6_cond_eq = s_cond_eq.apply(f6);
 
-		final ScriptApplicator s_multiline = new ScriptApplicator(bytes(S_MULTILINE));
-		final DicomObject do4_multiline = s_multiline.apply(f4);
-		assertEquals("foo", do4_multiline.getString(Tag.SeriesDescription));
+        assertTrue(do4.contains(Tag.SeriesDescription));
+        assertFalse(do4_cond_eq.contains(Tag.SeriesDescription));
+        assertEquals("Series Five", do5_cond_eq.getString(Tag.SeriesDescription));
+        assertEquals("Series Six", do6_cond_eq.getString(Tag.SeriesDescription));
 
-		final ScriptApplicator s_comment = new ScriptApplicator(bytes(S_COMMENT));
-		final DicomObject do4_comment = s_comment.apply(f4);
-		assertEquals(do4.getString(Tag.SeriesDescription), do4_comment.getString(Tag.SeriesDescription));
+        final ScriptApplicator s_cond_re = new ScriptApplicator(bytes(S_COND_RE));
+        final DicomObject do4_cond_re = s_cond_re.apply(f4);
+        final DicomObject do5_cond_re = s_cond_re.apply(f5);
+        final DicomObject do6_cond_re = s_cond_re.apply(f6);
 
-		final ScriptApplicator s_use_variable = new ScriptApplicator(bytes(S_USE_VARIABLE));
-		final Variable studyDescVar = s_use_variable.getVariable("studyDescription");
-		studyDescVar.setValue("my study");
-		final DicomObject do5_use_variable = s_use_variable.apply(f5);
-		assertEquals("my study", do5_use_variable.getString(Tag.SeriesDescription));
+        assertEquals("Four or five: 4", do4_cond_re.getString(Tag.SeriesDescription));
+        assertEquals("Four or five: 5", do5_cond_re.getString(Tag.SeriesDescription));
+        assertEquals("Six through nine: 6", do6_cond_re.getString(Tag.SeriesDescription));
 
-		final ScriptApplicator s_use_substr = new ScriptApplicator(bytes(S_USE_SUBSTR));
-		final DicomObject do4_use_substr = s_use_substr.apply(f4);
-		assertEquals(do4.getString(Tag.PatientID) + "_" + do4.getString(Tag.StudyDate).substring(2,8),
-				do4_use_substr.getString(Tag.PatientID));
+        final ScriptApplicator s_precedence = new ScriptApplicator(bytes(S_PRECEDENCE));
+        final DicomObject do4_prec = s_precedence.apply(f4);
+        final DicomObject do6_prec = s_precedence.apply(f6);
+
+        assertEquals("Series Four", do4_prec.getString(Tag.SeriesDescription));
+        assertEquals("Some other series", do6_prec.getString(Tag.SeriesDescription));
+
+        final ScriptApplicator s_multiline = new ScriptApplicator(bytes(S_MULTILINE));
+        final DicomObject do4_multiline = s_multiline.apply(f4);
+        assertEquals("foo", do4_multiline.getString(Tag.SeriesDescription));
+
+        final ScriptApplicator s_comment = new ScriptApplicator(bytes(S_COMMENT));
+        final DicomObject do4_comment = s_comment.apply(f4);
+        assertEquals(do4.getString(Tag.SeriesDescription), do4_comment.getString(Tag.SeriesDescription));
+
+        final ScriptApplicator s_use_variable = new ScriptApplicator(bytes(S_USE_VARIABLE));
+        final Variable studyDescVar = s_use_variable.getVariable("studyDescription");
+        studyDescVar.setValue("my study");
+        final DicomObject do5_use_variable = s_use_variable.apply(f5);
+        assertEquals("my study", do5_use_variable.getString(Tag.SeriesDescription));
+
+        final ScriptApplicator s_use_substr = new ScriptApplicator(bytes(S_USE_SUBSTR));
+        final DicomObject do4_use_substr = s_use_substr.apply(f4);
+        assertEquals(do4.getString(Tag.PatientID) + "_" + do4.getString(Tag.StudyDate).substring(2,8),
+                do4_use_substr.getString(Tag.PatientID));
 
 
-		final ScriptApplicator s_new_uid = new ScriptApplicator(bytes(S_NEW_UID));
-		final DicomObject do4_new_uid = s_new_uid.apply(f4);
-		assertEquals(do4.getString(Tag.StudyInstanceUID), do4_new_uid.getString(Tag.StudyInstanceUID));
-		assertFalse(do4.getString(Tag.SeriesInstanceUID).equals(do4_new_uid.getString(Tag.SeriesInstanceUID)));
+        final ScriptApplicator s_new_uid = new ScriptApplicator(bytes(S_NEW_UID));
+        final DicomObject do4_new_uid = s_new_uid.apply(f4);
+        assertEquals(do4.getString(Tag.StudyInstanceUID), do4_new_uid.getString(Tag.StudyInstanceUID));
+        assertFalse(do4.getString(Tag.SeriesInstanceUID).equals(do4_new_uid.getString(Tag.SeriesInstanceUID)));
 
-		final ScriptApplicator s_init_var = new ScriptApplicator(bytes(S_INIT_VAR));
-		final DicomObject do6_init_var = s_init_var.apply(f6);
-		assertEquals("var init", do6_init_var.getString(Tag.SeriesDescription));
-		
-		final ScriptApplicator s_use_format = new ScriptApplicator(bytes(S_USE_FORMAT));
-		final DicomObject do4_use_format = s_use_format.apply(f4);
-		assertEquals("t1_mpr_1mm_p2_pos50_extended", do4_use_format.getString(Tag.SeriesDescription));
-		
-		final ScriptApplicator s_use_replace = new ScriptApplicator(bytes(S_USE_REPLACE));
-		final DicomObject do4_use_replace = s_use_replace.apply(f4);
-		assertEquals("t1:mpr:1mm:p2:pos50", do4_use_replace.getString(Tag.SeriesDescription));
-	}
-	
-	public void testGetSortedVariables() throws Exception {
-	    final String script = "a := \"foo\"\nb := format[\"{}_{}\", a, c]\nc := \"baz\"\n";
-	    final ScriptApplicator applicator = new ScriptApplicator(bytes(script));
-	    assertEquals(3, applicator.getSortedVariables().size());
-	    assertEquals("b", ((Variable)applicator.getSortedVariables().get(2)).getName());
-	    assertEquals(2, applicator.getSortedVariables(new String[]{"b"}).size());
-	    assertEquals(1, applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).size());
-	    assertEquals("c", ((Variable)applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).get(0)).getName());
-	}
-	
-	public void testDescription() throws Exception {
-	    final ScriptApplicator applicator = new ScriptApplicator(bytes(S_DESCRIPTION));
-	    final Variable foo = applicator.getVariable("foo");
-	    assertEquals("Description", foo.getDescription());
-	    final Variable bar = applicator.getVariable("bar");
-	    assertNull(bar.getDescription());
-	}
-	
-	public void testExportField() throws Exception {
+        final ScriptApplicator s_init_var = new ScriptApplicator(bytes(S_INIT_VAR));
+        final DicomObject do6_init_var = s_init_var.apply(f6);
+        assertEquals("var init", do6_init_var.getString(Tag.SeriesDescription));
+
+        final ScriptApplicator s_use_format = new ScriptApplicator(bytes(S_USE_FORMAT));
+        final DicomObject do4_use_format = s_use_format.apply(f4);
+        assertEquals("t1_mpr_1mm_p2_pos50_extended", do4_use_format.getString(Tag.SeriesDescription));
+
+        final ScriptApplicator s_use_replace = new ScriptApplicator(bytes(S_USE_REPLACE));
+        final DicomObject do4_use_replace = s_use_replace.apply(f4);
+        assertEquals("t1:mpr:1mm:p2:pos50", do4_use_replace.getString(Tag.SeriesDescription));
+    }
+
+    public void testGetSortedVariables() throws Exception {
+        final String script = "a := \"foo\"\nb := format[\"{}_{}\", a, c]\nc := \"baz\"\n";
+        final ScriptApplicator applicator = new ScriptApplicator(bytes(script));
+        assertEquals(3, applicator.getSortedVariables().size());
+        assertEquals("b", ((Variable)applicator.getSortedVariables().get(2)).getName());
+        assertEquals(2, applicator.getSortedVariables(new String[]{"b"}).size());
+        assertEquals(1, applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).size());
+        assertEquals("c", ((Variable)applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).get(0)).getName());
+    }
+
+    public void testDescription() throws Exception {
+        final ScriptApplicator applicator = new ScriptApplicator(bytes(S_DESCRIPTION));
+        final Variable foo = applicator.getVariable("foo");
+        assertEquals("Description", foo.getDescription());
+        final Variable bar = applicator.getVariable("bar");
+        assertNull(bar.getDescription());
+    }
+
+    public void testExportField() throws Exception {
         final ScriptApplicator applicator = new ScriptApplicator(bytes(S_EXPORT_FIELD));
         final Variable foo = applicator.getVariable("foo");
         assertEquals("baz:/my/export/path", foo.getExportField());
         final Variable bar = applicator.getVariable("bar");
         assertNull(bar.getExportField());   
-	}
+    }
+
+    public void testHidden() throws Exception {
+        final ScriptApplicator applicator = new ScriptApplicator(bytes(S_HIDDEN));
+        final Variable foo = applicator.getVariable("foo");
+        assertTrue(foo.isHidden());
+        final ScriptApplicator a2 = new ScriptApplicator(bytes(S_DESCRIPTION));
+        final Variable f2 = a2.getVariable("foo");
+        assertFalse(f2.isHidden());
+    }
 }
