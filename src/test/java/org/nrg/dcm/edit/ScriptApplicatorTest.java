@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009,2010 Washington University
+ * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -26,9 +26,9 @@ import junit.framework.TestCase;
  */
 public class ScriptApplicatorTest extends TestCase {
     private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm");
-    private static final File f5 = new File(sampleDir, "1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm");
-    private static final File f6 = new File(sampleDir, "1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm");
+    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
+    private static final File f5 = new File(sampleDir, "1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm.gz");
+    private static final File f6 = new File(sampleDir, "1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm.gz");
 
     private static final String ORIG_INSITUTION = "Hospital";
     private static final String NEW_INSTITUTION = "My Test Institution";

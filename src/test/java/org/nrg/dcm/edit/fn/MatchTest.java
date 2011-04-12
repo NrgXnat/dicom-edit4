@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010 Washington University
+ * Copyright (c) 2010,2011 Washington University
  */
 package org.nrg.dcm.edit.fn;
 
@@ -27,7 +27,7 @@ import junit.framework.TestCase;
  */
 public class MatchTest extends TestCase {
     private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm");
+    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
 
 
     /**
