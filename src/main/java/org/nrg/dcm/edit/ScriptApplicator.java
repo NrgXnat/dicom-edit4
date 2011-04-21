@@ -1,5 +1,5 @@
 /**
- * Copyright 2009,2010 Washington University
+ * Copyright 2009-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -33,7 +33,6 @@ import org.nrg.dcm.edit.fn.Match;
 import org.nrg.dcm.edit.fn.Replace;
 import org.nrg.dcm.edit.fn.Substring;
 import org.nrg.dcm.edit.gen.UIDGenerator;
-import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
 import org.nrg.io.FileMapper;
 import org.nrg.io.PresuffixFileMapper;
 import org.nrg.util.GraphUtils;
@@ -51,7 +50,7 @@ public final class ScriptApplicator {
     private final EditDCMTreeParser astParser;
 
     public ScriptApplicator(final InputStream script, final Map functions, final Map generators)
-    throws IOException,InvalidUIDRootException,ScriptEvaluationException {
+    throws IOException,ScriptEvaluationException {
         if (null == script) {
             statements = new StatementArrayList();
             astParser = null;
@@ -101,14 +100,14 @@ public final class ScriptApplicator {
     }
 
     public ScriptApplicator(final InputStream script, final Map functions)
-    throws IOException,InvalidUIDRootException,ScriptEvaluationException {
+    throws IOException,ScriptEvaluationException {
         this(script, functions, Collections.EMPTY_MAP);
 
 
     }
 
     public ScriptApplicator(final InputStream script)
-    throws IOException,InvalidUIDRootException,ScriptEvaluationException {
+    throws IOException,ScriptEvaluationException {
         this(script, Collections.EMPTY_MAP, Collections.EMPTY_MAP);
     }
 

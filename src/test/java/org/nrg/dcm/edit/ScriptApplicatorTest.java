@@ -10,7 +10,6 @@ import java.util.Arrays;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
-import org.nrg.dcm.edit.gen.util.InvalidUIDRootException;
 import org.nrg.dcm.io.DicomFileMapper;
 
 import junit.framework.TestCase;
