@@ -17,6 +17,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 import org.antlr.runtime.ANTLRInputStream;
 import org.antlr.runtime.CommonTokenStream;
@@ -116,7 +118,22 @@ public final class ScriptApplicator {
         astParser = null;
     }
 
-
+    public SortedSet getTags() {
+        final SortedSet tags = new TreeSet();
+        for (final Iterator vi = astParser.getVariables().values().iterator(); vi.hasNext(); ) {
+            final Variable v = (Variable)vi.next();
+            final Value iv = v.getInitialValue();
+            if (null != iv) {
+                tags.addAll(v.getInitialValue().getTags());
+            }
+        }
+        for (final Iterator si = statements.getStatements().iterator(); si.hasNext(); ) {
+            final Statement s = (Statement)si.next();
+            tags.add(Integer.valueOf(s.getOperation().getTag()));
+        }
+        return tags;
+    }
+    
     public Variable getVariable(final String label) {
         return astParser.getVariable(label);
     }
