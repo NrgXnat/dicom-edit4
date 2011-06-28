@@ -65,6 +65,7 @@
       <groupId>easymock</groupId>
       <artifactId>easymock</artifactId>
       <version>1.2_Java1.3</version>
+      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>dcm4che</groupId>
