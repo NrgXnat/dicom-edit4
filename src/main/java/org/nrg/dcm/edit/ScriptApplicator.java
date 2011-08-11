@@ -34,6 +34,7 @@ import org.nrg.dcm.edit.fn.Lowercase;
 import org.nrg.dcm.edit.fn.Match;
 import org.nrg.dcm.edit.fn.Replace;
 import org.nrg.dcm.edit.fn.Substring;
+import org.nrg.dcm.edit.fn.Uppercase;
 import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.io.FileMapper;
 import org.nrg.io.PresuffixFileMapper;
@@ -73,6 +74,7 @@ public final class ScriptApplicator {
                     astParser.setFunction(Substring.name, new Substring());
                     astParser.setFunction(Format.name, new Format());
                     astParser.setFunction(Lowercase.name, new Lowercase());
+                    astParser.setFunction(Uppercase.name, new Uppercase());
                     astParser.setFunction(GetURL.name, new GetURL());
                     astParser.setFunction(Replace.name, new Replace());
                     astParser.setFunction(Match.name, new Match());
@@ -88,7 +90,7 @@ public final class ScriptApplicator {
                         astParser.setGenerator((String)me.getKey(), (ValueGenerator)me.getValue());
                     }
                     if (!generators.containsKey(UIDGenerator.name)) {
-                        logger.trace("adding generator " + UIDGenerator.name);
+                        logger.trace("adding generator {}", UIDGenerator.name);
                         astParser.setGenerator(UIDGenerator.name, new UIDGenerator());
                     }
                     logger.trace("ready to parse");
@@ -104,8 +106,6 @@ public final class ScriptApplicator {
     public ScriptApplicator(final InputStream script, final Map functions)
     throws IOException,ScriptEvaluationException {
         this(script, functions, Collections.EMPTY_MAP);
-
-
     }
 
     public ScriptApplicator(final InputStream script)
@@ -133,7 +133,7 @@ public final class ScriptApplicator {
         }
         return tags;
     }
-    
+
     public Variable getVariable(final String label) {
         return astParser.getVariable(label);
     }
