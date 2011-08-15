@@ -1,20 +1,22 @@
 /**
- * Copyright (c) 2006-2010 Washington University
+ * Copyright (c) 2006-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
+import java.util.SortedSet;
+
 /**
- * Represents an action to be performed on a specific DICOM attribute
+ * Represents an action to be performed on specific DICOM attributes
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public interface Action {
     /**
-     * @return the tag of the affected attribute
+     * @return the tags of the affected attributes
      */
-    public int getTag();
+    SortedSet<Integer> getTags();
 
     /**
      * Performs the associated action.
      */
-    public void apply() throws ScriptEvaluationException;
+    void apply() throws ScriptEvaluationException;
 }

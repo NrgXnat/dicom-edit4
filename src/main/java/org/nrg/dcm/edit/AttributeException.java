@@ -1,14 +1,14 @@
 /*
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009,2011 Washington University
  */
 package org.nrg.dcm.edit;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public abstract class AttributeException extends Exception {
-    private final static long serialVersionUID = 1L;
-    
-    AttributeException(final String s) { super(s); }
+    private static final long serialVersionUID = -5568999633339020555L;
+
+    public AttributeException(final String s) { super(s); }
 }

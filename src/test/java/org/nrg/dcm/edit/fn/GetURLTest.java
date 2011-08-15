@@ -3,7 +3,6 @@ package org.nrg.dcm.edit.fn;
 import java.io.IOException;
 import java.net.URL;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 
 import junit.framework.TestCase;
@@ -12,13 +11,15 @@ import org.nrg.dcm.edit.ConstantValue;
 import org.nrg.dcm.edit.Value;
 import org.nrg.util.IHttpClient;
 
+import com.google.common.collect.Maps;
+
 public class GetURLTest extends TestCase {
 	private FakeGetURL function;
-	private Map context;
+	private Map<Integer,String> context;
 
 	protected void setUp() throws Exception {
 		function = new FakeGetURL();
-		context = new HashMap();
+		context = Maps.newHashMap();
 	}
 
 	public void testApply() throws Exception {

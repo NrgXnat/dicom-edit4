@@ -1,20 +1,21 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public interface Value {
-    Set getVariables();
-    Set getTags();
+    Set<Variable> getVariables();
+    SortedSet<Integer> getTags();
     String on(DicomObject o) throws ScriptEvaluationException;
-    String on(Map m) throws ScriptEvaluationException;
+    String on(Map<Integer,String> m) throws ScriptEvaluationException;
 }

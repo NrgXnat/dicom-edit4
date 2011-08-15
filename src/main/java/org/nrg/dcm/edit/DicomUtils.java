@@ -13,7 +13,6 @@ import java.net.URI;
 import java.net.URL;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
@@ -27,6 +26,9 @@ import org.dcm4che2.data.VR;
 import org.dcm4che2.io.DicomInputStream;
 import org.dcm4che2.io.StopTagInputHandler;
 import org.slf4j.LoggerFactory;
+
+import com.google.common.base.Joiner;
+import com.google.common.collect.ImmutableMap;
 
 
 /**
@@ -51,53 +53,32 @@ public final class DicomUtils {
         return join(new StringBuffer(), array, separator).toString();
     }
 
-    private static StringBuffer join(final StringBuffer sb, final Object[] array, final String separator) {
-        if (array.length > 0) {
-            sb.append(array[0]);
-            for (int i = 1; i < array.length; i++) {
-                sb.append(separator);
-                sb.append(array[i]);
-            }
-        }
-        return sb;
-    }
-
-    public static String join(final Object[] array, final String separator) {
-        return join(new StringBuffer(), array, separator).toString();
-    }
-
-
     private static interface Converter {
         String convert(DicomObject o, DicomElement e) throws AttributeVRMismatchException;
     }
 
-    private final static Map conversions = new HashMap();
-    static {
-        conversions.put(VR.SQ, new Converter() {
+    private final static Map<VR,Converter> conversions = 
+        ImmutableMap.of(VR.SQ, new Converter() {
             public String convert(final DicomObject o, final DicomElement e)
             throws AttributeVRMismatchException {
                 throw new AttributeVRMismatchException(e.tag(), e.vr());
             }
-        });
-
-        conversions.put(VR.UN, new Converter() {
+        },
+        VR.UN, new Converter() {
             public String convert(final DicomObject o, final DicomElement e) {
                 return e.getString(o.getSpecificCharacterSet(), false);
             }
-        });
-
-        conversions.put(VR.AT, new Converter() {
+        },
+        VR.AT, new Converter() {
             public String convert(final DicomObject o, final DicomElement e) {
                 return join(e.getInts(false), "\\");
             }
-        });
-
-        conversions.put(VR.OB, new Converter() {
+        },
+        VR.OB, new Converter() {
             public String convert(final DicomObject o, final DicomElement e) {
                 return VR.OB.toString(e.getBytes(), o.bigEndian(), o.getSpecificCharacterSet());
             }
         });
-    }
 
 
     public static String getString(final DicomObject o, final int tag)
@@ -111,7 +92,7 @@ public final class DicomUtils {
             // all other data types can be treated as simple strings, maybe with
             // multiple values separated by backslashes.  Join these.
             try {
-                return join(de.getStrings(o.getSpecificCharacterSet(), false), "\\");
+                return Joiner.on("\\").join(de.getStrings(o.getSpecificCharacterSet(), false));
             } catch (UnsupportedOperationException e) {
                 throw new AttributeVRMismatchException(tag, de.vr());
             }

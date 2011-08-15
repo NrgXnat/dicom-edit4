@@ -18,15 +18,6 @@ import junit.framework.TestCase;
  *
  */
 public class DicomUtilsTest extends TestCase {
-
-	/**
-	 * Test method for {@link org.nrg.dcm.edit.DicomUtils#join(java.lang.Object[], java.lang.String)}.
-	 */
-	public void testJoin() {
-		final Object[] items = {"a", Integer.valueOf(42), null, "b"};
-		assertEquals("a:42:null:b", DicomUtils.join(items, ":"));
-	}
-
 	/**
 	 * Test method for {@link org.nrg.dcm.edit.DicomUtils#getString(org.dcm4che2.data.DicomObject, int)}.
 	 */

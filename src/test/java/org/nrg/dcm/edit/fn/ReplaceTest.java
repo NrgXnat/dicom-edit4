@@ -6,6 +6,7 @@ package org.nrg.dcm.edit.fn;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
@@ -26,6 +27,7 @@ import junit.framework.TestCase;
 public class ReplaceTest extends TestCase {
     private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
     private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
+    private static final Map<Integer,String> context = Collections.emptyMap();
 
     private static final String orig_str = "fooxbarxbazxfooxfrob";
     private static final Value original = new ConstantValue(orig_str);
@@ -34,10 +36,10 @@ public class ReplaceTest extends TestCase {
         final ScriptFunction replace = new Replace();
         assertEquals("_xbarxbazx_xfrob", replace.apply(Arrays.asList(new Value[] {
                 original, new ConstantValue("foo"), new ConstantValue("_")
-        })).on(Collections.emptyMap()));
+        })).on(context));
         assertEquals(orig_str, replace.apply(Arrays.asList(new Value[] {
                 original, new ConstantValue("none"), new ConstantValue("_")
-        })).on(Collections.emptyMap()));
+        })).on(context));
 
         final DicomObject o4 = DicomUtils.read(f4);
         assertEquals("Sample*ID", replace.apply(Arrays.asList(new Value[] {

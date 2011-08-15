@@ -10,5 +10,6 @@ import java.util.Collection;
  *
  */
 public interface Reducer {
+    @Deprecated
     public Object reduce(final Collection source) throws Exception;
 }

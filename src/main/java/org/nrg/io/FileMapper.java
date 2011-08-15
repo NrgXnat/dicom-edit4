@@ -5,6 +5,7 @@ package org.nrg.io;
 
 import java.io.File;
 
+@Deprecated
 public interface FileMapper {
-    File map(File original);
+    File apply(File original);
 }

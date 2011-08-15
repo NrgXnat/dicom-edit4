@@ -3,12 +3,8 @@
   <modelVersion>4.0.0</modelVersion>
   <issueManagement>
   	<system>FogBugz</system>
-  	<url>http://nrg.wustl.edu/fogbugz</url>
+  	<url>http://bugs.nrg.wustl.edu</url>
   </issueManagement>
-  <ciManagement>
-  	<system>Hudson</system>
-  	<url>http://nrg.wustl.edu/hudson</url>
-  </ciManagement>
   <scm>
   	<url>http://hg.xnat.org/dicomedit</url>
   </scm>
@@ -23,8 +19,8 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>2.3.2</version>
         <configuration>
-          <source>1.4</source>
-          <target>1.4</target>
+          <source>1.5</source>
+          <target>1.5</target>
         </configuration>
       </plugin>
       <plugin>
@@ -44,7 +40,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>DicomEdit</artifactId>
   <packaging>jar</packaging>
-  <version>1.5.3</version>
+  <version>2.0.0b1</version>
   <name>DicomEdit</name>
   <description>Implementation of a language for modifying DICOM metadata</description>
   <url>http://nrg.wustl.edu</url>
@@ -122,6 +118,11 @@
 	    <artifactId>jmxri</artifactId>
 	  </exclusion>
 	</exclusions>     
+    </dependency>
+    <dependency>
+    	<groupId>com.google.guava</groupId>
+    	<artifactId>guava</artifactId>
+    	<version>r09</version>
     </dependency>
   </dependencies>
 </project>

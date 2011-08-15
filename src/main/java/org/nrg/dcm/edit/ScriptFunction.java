@@ -1,14 +1,14 @@
 /**
- * Copyright (c) 2010 Washington University
+ * Copyright (c) 2010,2011 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.util.List;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public interface ScriptFunction {
-	Value apply(List args) throws ScriptEvaluationException;
+    Value apply(List<Value> args) throws ScriptEvaluationException;
 }

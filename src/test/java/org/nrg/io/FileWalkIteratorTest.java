@@ -7,12 +7,13 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
 import junit.framework.TestCase;
+
+import com.google.common.collect.Sets;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -25,7 +26,7 @@ public class FileWalkIteratorTest extends TestCase {
      */
     public void testFileWalkIteratorFile() {
         final File root = new File(System.getProperty("test.root", System.getProperty("user.dir")));
-        final Iterator i = new FileWalkIterator(root, null);
+        final Iterator<File> i = new FileWalkIterator(root, null);
         i.hasNext();
     }
 
@@ -33,8 +34,8 @@ public class FileWalkIteratorTest extends TestCase {
      * Test method for {@link org.nrg.io.FileWalkIterator#FileWalkIterator(java.util.Iterator)}.
      */
     public void testFileWalkIteratorIterator() {
-        final Iterator ri = Arrays.asList(File.listRoots()).iterator();
-        final Iterator i = new FileWalkIterator(ri, null);
+        final Iterator<File> ri = Arrays.asList(File.listRoots()).iterator();
+        final Iterator<File> i = new FileWalkIterator(ri, null);
         i.hasNext();
     }
 
@@ -43,7 +44,7 @@ public class FileWalkIteratorTest extends TestCase {
      */
     public void testHasNext() {
         final File root = new File(System.getProperty("test.root", System.getProperty("user.dir")));
-        final Iterator i = new FileWalkIterator(root, null);
+        final Iterator<File> i = new FileWalkIterator(root, null);
         while (i.hasNext()) {
             assertTrue(i.hasNext());
             i.next();
@@ -64,18 +65,17 @@ public class FileWalkIteratorTest extends TestCase {
         d1.mkdir();
         final File f1 = new File(newDir, "f1");
         final File f2 = new File(d1, "f2");
-        final Set files = new HashSet();
+        final Set<File> files = Sets.newHashSet();
         files.add(f1);
         files.add(f2);
         try {
             makeTestFile(f1);
             makeTestFile(f2);
-            final Iterator i = new FileWalkIterator(newDir, null);
+            final Iterator<File> i = new FileWalkIterator(newDir, null);
             while (i.hasNext()) {
-                final File f = (File)i.next();
+                final File f = i.next();
                 assertTrue(f.isFile());
                 files.remove(f);
-                System.out.println("removing " + f);
             }
             assertTrue(files.isEmpty());
         } finally {
@@ -109,9 +109,9 @@ public class FileWalkIteratorTest extends TestCase {
             assertTrue(toDelete.isFile());
             assertTrue(toKeep.isFile());
             int nRemoved = 0;
-            final Iterator i = new FileWalkIterator(newDir, null);
+            final Iterator<File> i = new FileWalkIterator(newDir, null);
             while (i.hasNext()) {
-                final File f = (File)i.next();
+                final File f = i.next();
                 if (f.getName().equals(toDelete.getName())) {
                     i.remove();
                     nRemoved++;

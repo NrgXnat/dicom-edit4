@@ -10,6 +10,7 @@ import java.util.Iterator;
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
+@Deprecated
 public final class MapperIterator implements Iterator {
     private static final Object UNINITIALIZED = new Object();
     private static final Mapper unity = Mapper.Unity.getInstance();

@@ -4,18 +4,21 @@
 package org.nrg.dcm.io;
 
 import java.io.File;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
+
+import junit.framework.TestCase;
 
 import org.easymock.MockControl;
 import org.nrg.dcm.edit.Action;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.StatementList;
+import org.nrg.dcm.edit.AttributeMissingException;
+import org.nrg.dcm.edit.Operation;
+import org.nrg.dcm.edit.Statement;
 import org.nrg.io.FileWalkIterator;
 import org.nrg.util.EditProgressMonitor;
 
-import junit.framework.TestCase;
+import com.google.common.collect.Lists;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -26,20 +29,18 @@ public class BatchExporterTest extends TestCase {
     private static final int nExports = sampleDataDir.list().length;
     
     private MockControl exporterControl,
-    statementsControl,
     exportsIteratorControl,
-    exportsCollectionControl,
     progressMonitorControl,
-    actionControl;
-    private Iterator sampleDataIterator;
+    actionControl,
+    operationControl;
+    private Iterator<File> sampleDataIterator;
 
     protected void setUp() {
         exporterControl = MockControl.createControl(DicomObjectExporter.class);
-        statementsControl = MockControl.createControl(StatementList.class);
         exportsIteratorControl = MockControl.createControl(Iterator.class);
-        exportsCollectionControl = MockControl.createControl(Collection.class);
         progressMonitorControl = MockControl.createControl(EditProgressMonitor.class);
         actionControl = MockControl.createControl(Action.class);
+        operationControl = MockControl.createControl(Operation.class);
         
         sampleDataIterator = new FileWalkIterator(sampleDataDir, null);
     }
@@ -49,8 +50,8 @@ public class BatchExporterTest extends TestCase {
      */
     public void testBatchExporterDicomObjectExporterStatementListIterator() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        final Iterator exports = (Iterator) exportsIteratorControl.getMock();
+        final List<Statement> statements = Lists.newArrayList();
+        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         assertNotNull(be);
     }
@@ -60,8 +61,8 @@ public class BatchExporterTest extends TestCase {
      */
     public void testBatchExporterDicomObjectExporterStatementListCollection() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        final Collection exports = (Collection) exportsCollectionControl.getMock();
+        final List<Statement> statements = Lists.newArrayList();
+        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         assertNotNull(be);
     }
@@ -71,8 +72,8 @@ public class BatchExporterTest extends TestCase {
      */
     public void testSetProgressMonitor() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        final Iterator exports = (Iterator) exportsIteratorControl.getMock();
+        final List<Statement> statements = Lists.newArrayList();
+        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         final EditProgressMonitor pm = (EditProgressMonitor) progressMonitorControl.getMock();
         be.setProgressMonitor(pm, 0);
@@ -86,8 +87,8 @@ public class BatchExporterTest extends TestCase {
      */
     public void testIsPending() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        final Iterator exports = (Iterator) exportsIteratorControl.getMock();
+        final List<Statement> statements = Lists.newArrayList();
+        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         assertTrue(be.isPending());
         be.run();
@@ -99,8 +100,8 @@ public class BatchExporterTest extends TestCase {
      */
     public void testGetFailures() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        final Iterator exports = (Iterator) exportsIteratorControl.getMock();
+        final List<Statement> statements = Lists.newArrayList();
+        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         try {
             be.getFailures();
@@ -115,8 +116,8 @@ public class BatchExporterTest extends TestCase {
      */
     public void testGetProgress() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        final Iterator exports = (Iterator) exportsIteratorControl.getMock();
+        final List<Statement> statements = Lists.newArrayList();
+        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         final EditProgressMonitor pm = (EditProgressMonitor) progressMonitorControl.getMock();
         be.setProgressMonitor(pm, 0);
@@ -130,11 +131,11 @@ public class BatchExporterTest extends TestCase {
      */
     public void testRun() throws Exception {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        statements.getActions(null, null);
-        statementsControl.setMatcher(MockControl.ALWAYS_MATCHER);
-        statementsControl.setReturnValue(Collections.emptyList(), nExports);
-        statementsControl.replay();
+        final List<Statement> statements = Collections.emptyList();
+//        statements.getActions(null, null);
+//        statementsControl.setMatcher(MockControl.ALWAYS_MATCHER);
+//        statementsControl.setReturnValue(Collections.emptyList(), nExports);
+//        statementsControl.replay();
         
         final BatchExporter be = new BatchExporter(exporter, statements, sampleDataIterator);
         be.run();
@@ -153,11 +154,12 @@ public class BatchExporterTest extends TestCase {
         exporterControl.setVoidCallable();
         exporterControl.replay();
         
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        statements.getActions(null, null);
-        statementsControl.setMatcher(MockControl.ALWAYS_MATCHER);
-        statementsControl.setReturnValue(Collections.emptyList(), nExports);
-        statementsControl.replay();
+        final List<Statement> statements = Lists.newArrayList();
+//        final StatementList statements = (StatementList) statementsControl.getMock();
+//        statements.getActions(null, null);
+//        statementsControl.setMatcher(MockControl.ALWAYS_MATCHER);
+//        statementsControl.setReturnValue(Collections.emptyList(), nExports);
+//        statementsControl.replay();
 
         final BatchExporter be = new BatchExporter(exporter, statements, sampleDataIterator);
         be.run();
@@ -183,15 +185,17 @@ public class BatchExporterTest extends TestCase {
         actionControl.setVoidCallable(nWorking);
         actionControl.replay();
 
-        final StatementList statements = (StatementList) statementsControl.getMock();
-        statements.getActions(null, null);
-        statementsControl.setMatcher(MockControl.ALWAYS_MATCHER);
-        statementsControl.setReturnValue(Collections.singletonList(action), nWorking);
-        statementsControl.setDefaultThrowable(new ScriptEvaluationException("mock"));
-        statementsControl.replay();
+        final Operation operation = (Operation) operationControl.getMock();
+        operation.makeAction(null);
+        operationControl.setMatcher(MockControl.ALWAYS_MATCHER);
+        operationControl.setReturnValue(action, nWorking);
+        operationControl.setDefaultThrowable(new AttributeMissingException(0));
+        operationControl.replay();
         
+        final Statement statement = new Statement(null, operation);
+        final List<Statement> statements = Lists.newArrayList(statement);        
         final BatchExporter be = new BatchExporter(exporter, statements, sampleDataIterator);
         be.run();
-        assertTrue(nExports == be.getFailures().size() + nWorking);
+        assertEquals(nExports - nWorking, be.getFailures().size());
     }
 }

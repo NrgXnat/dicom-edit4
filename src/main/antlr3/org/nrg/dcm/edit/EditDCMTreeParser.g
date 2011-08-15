@@ -10,14 +10,16 @@ options {
 	
 	import java.io.IOException;
 	import java.util.Collections;
+	import java.util.ArrayList;
+	import java.util.List;
 	import java.util.Map;
 	import java.util.HashMap;
 	import java.util.TreeMap;
 }
 
 @members {
-	private final Map variables = new TreeMap();
-	private final Map functions = new HashMap();
+	private final Map<String,Variable> variables = new TreeMap<String,Variable>();
+	private final Map<String,ScriptFunction> functions = new HashMap<String,ScriptFunction>();
 	
   /**
    * Adapted from JSON interpreter string extractor by Richard Clark
@@ -107,7 +109,7 @@ options {
 		}
 	}
 	
-	public final Map getVariables() {
+	public final Map<String,Variable> getVariables() {
 		return Collections.unmodifiableMap(variables);
 	}
 	
@@ -145,7 +147,7 @@ options {
 	    System.out.println("empty script");
 	  } else {
 	    final EditDCMTreeParser treeParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
-	    final StatementList statements = treeParser.script();
+	    final List<Statement> statements = treeParser.script();
 	    
 	    System.out.println(statements);
 	    
@@ -171,9 +173,9 @@ options {
    **************************************************************************/
 }
 
-script returns [StatementList sl]
+script returns [List<Statement> sl]
 	@init {
-		$sl = new StatementArrayList();
+		$sl = new ArrayList<Statement>();
 	}
 	:	(s=statement { if (null != s) $sl.add(s); })*;
 

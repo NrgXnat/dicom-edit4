@@ -1,34 +1,35 @@
 /*
- * Copyright (c) 2006-2009 Washington University
+ * Copyright (c) 2006-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.util.Map;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
-import org.nrg.dcm.edit.AbstractAction;
+import com.google.common.collect.ImmutableSortedSet;
 
 /**
  * Null operation
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class NoOp extends AbstractOperation {
-    private final static String id = "NoOp";
-    
-    public NoOp(final int tag) { super(id, tag); }
+    private static final SortedSet<Integer> EMPTY = ImmutableSortedSet.of();
+    private static final String id = "NoOp";
 
-    public NoOp() { this(0); }
-    
+    public NoOp() { super(id); }
+
     public Action makeAction(DicomObject o) throws AttributeException {
-	return new AbstractAction(getTag()) {
-	    public void apply() {}
-	    public String toString() { return id; }
-	};
+        return new Action() {
+            public void apply() {}
+            public String toString() { return id; }
+            public SortedSet<Integer> getTags() { return EMPTY; }
+        };
     }
 
-    public String apply(Map vals) {
-	return (String)vals.get(new Integer(getTag()));
+    public String apply(Map<Integer,String> vals) {
+        return null;
     }
 
     /*
@@ -37,6 +38,9 @@ public class NoOp extends AbstractOperation {
      * @see java.lang.Object#equals(java.lang.Object)
      */
     public boolean equals(Object o) { return o instanceof NoOp; }
+
+    public SortedSet<Integer> getAffectedTags() { return EMPTY; }
+    public SortedSet<Integer> getRequiredTags() { return EMPTY; }
 
     /*
      * (non-Javadoc)

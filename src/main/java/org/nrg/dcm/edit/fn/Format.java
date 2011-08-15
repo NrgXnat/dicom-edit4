@@ -1,10 +1,8 @@
 /**
- * Copyright (c) 2010 Washington University
+ * Copyright (c) 2010,2011 Washington University
  */
 package org.nrg.dcm.edit.fn;
 
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.nrg.dcm.edit.MessageFormatValue;
@@ -13,23 +11,16 @@ import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class Format implements ScriptFunction {
-	public static final String name = "format";
-	
-	/* (non-Javadoc)
-	 * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
-	 */
-	public Value apply(final List args) throws ScriptEvaluationException {
-		final Iterator i = args.iterator();
-		final Value pattern = (Value)i.next();
-		final List elements = new ArrayList(args.size() - 1);
-		while (i.hasNext()) {
-			elements.add(i.next());
-		}
-		
-		return new MessageFormatValue(pattern, elements);
-	}
+    public static final String name = "format";
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
+     */
+    public Value apply(final List<Value> args) throws ScriptEvaluationException {
+        return new MessageFormatValue(args.get(0), args.subList(1, args.size()));
+    }
 }

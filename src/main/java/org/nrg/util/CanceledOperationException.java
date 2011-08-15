@@ -1,35 +1,36 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009,2011 Washington University
  */
 package org.nrg.util;
 
+import com.google.common.base.Objects;
+
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class CanceledOperationException extends Exception {
     private static final long serialVersionUID = 1L;
-    private Integer hashCode = null;
 
     /**
      * 
      */
     public CanceledOperationException() {
-	this("operation canceled by user");
+        this("operation canceled by user");
     }
 
     /**
      * @param message
      */
     public CanceledOperationException(final String message) {
-	super(message);
+        super(message);
     }
 
     /**
      * @param cause
      */
     public CanceledOperationException(final Throwable cause) {
-	super(cause);
+        super(cause);
     }
 
     /**
@@ -37,7 +38,7 @@ public final class CanceledOperationException extends Exception {
      * @param cause
      */
     public CanceledOperationException(final String message, final Throwable cause) {
-	super(message, cause);
+        super(message, cause);
     }
 
     /*
@@ -45,37 +46,21 @@ public final class CanceledOperationException extends Exception {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-	if (null == hashCode) {
-	    int result = 17;
-	    if (null != getMessage()) {
-		result = 37 * result + getMessage().hashCode();
-	    }
-	    if (null != getCause()) {
-		result = 37 * result + getCause().hashCode();
-	    }
-	    hashCode = new Integer(result);
-	}
-	return hashCode.intValue();
+        return Objects.hashCode(getMessage(), getCause());
     }
 
-    private static boolean equals(final Object o1, final Object o2) {
-	if (null == o1) {
-	    return null == o2;
-	} else {
-	    return o1.equals(o2);
-	}
-    }
 
     /*
      * (non-Javadoc)
      * @see java.lang.Object#equals(java.lang.Object)
      */
     public boolean equals(final Object o) {
-	if (o instanceof CanceledOperationException) {
-	    final Exception e = (Exception)o;
-	    return equals(getMessage(), e.getMessage()) && equals(getCause(), e.getCause());
-	} else {
-	    return false;
-	}
+        if (o instanceof CanceledOperationException) {
+            final Exception e = (Exception)o;
+            return Objects.equal(getMessage(), e.getMessage()) &&
+            Objects.equal(getCause(), e.getCause());
+        } else {
+            return false;
+        }
     }
 }

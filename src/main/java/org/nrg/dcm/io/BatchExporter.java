@@ -5,19 +5,21 @@ package org.nrg.dcm.io;
 
 import java.io.File;
 import java.net.URI;
-import java.util.Collection;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.DicomUtils;
-import org.nrg.dcm.edit.StatementList;
+import org.nrg.dcm.edit.Statement;
 import org.nrg.util.CanceledOperationException;
 import org.nrg.util.EditProgressMonitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -27,22 +29,22 @@ public final class BatchExporter implements Runnable {
     private static final Exception canceledException = new CanceledOperationException();
     private final Logger logger = LoggerFactory.getLogger(BatchExporter.class);
     private final DicomObjectExporter objectExporter;
-    private final StatementList statements;
-    private final Iterator toExport;
+    private final List<Statement> statements;
+    private final Iterator<?> toExport;
     private EditProgressMonitor pm = null;
     private int progress = -1;
-    private final Map failures = new LinkedHashMap();
+    private final Map<Object,Object> failures = Maps.newLinkedHashMap();
     private boolean isPending = true;
 
     public BatchExporter(final DicomObjectExporter objectExporter,
-            final StatementList statements, final Iterator toExport) {
+            final Iterable<Statement> statements, final Iterator<?> toExport) {
         this.objectExporter = objectExporter;
-        this.statements = statements;
+        this.statements = Lists.newArrayList(statements);
         this.toExport = toExport;
     }
 
     public BatchExporter(final DicomObjectExporter objectExporter,
-            final StatementList statements, final Collection toExport) {
+            final List<Statement> statements, final Iterable<?> toExport) {
         this(objectExporter, statements, toExport.iterator());
     }
 
@@ -62,7 +64,7 @@ public final class BatchExporter implements Runnable {
      * were exported successfully.
      * @return Map Object -> Exception mapping exportables to the cause of export failure
      */
-    public Map getFailures() {
+    public Map<?,?> getFailures() {
         if (isPending) {
             throw new IllegalStateException("export not yet complete");
         } else {
@@ -126,8 +128,8 @@ public final class BatchExporter implements Runnable {
             }
 
             try {
-                for (final Iterator ai = statements.getActions(f, o).iterator(); ai.hasNext(); ) {
-                    ((Action)ai.next()).apply();
+                for (final Action a : Statement.getActions(statements, f, o)) {
+                    a.apply();
                 }
             } catch (Throwable e) {
                 logger.debug("script application failed for " + t, e);

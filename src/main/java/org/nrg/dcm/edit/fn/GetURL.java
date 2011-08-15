@@ -7,54 +7,56 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
+import org.nrg.dcm.edit.Variable;
 import org.nrg.util.HttpClient;
 import org.nrg.util.IHttpClient;
 
+import com.google.common.collect.ImmutableSortedSet;
+
 public class GetURL implements ScriptFunction {
-	public static final String name = "getURL";
+    public static final String name = "getURL";
 
-	public Value apply(List args) throws ScriptEvaluationException {
-		final Value url = (Value) args.get(0);
-		return new Value() {
-			public Set getVariables() {
-				return Collections.EMPTY_SET;
-			}
+    public Value apply(List<Value> args) throws ScriptEvaluationException {
+        final Value url = (Value) args.get(0);
+        return new Value() {
+            public Set<Variable> getVariables() { return Collections.emptySet(); }
 
-			public Set getTags() {
-				return Collections.EMPTY_SET;
-			}
+            public SortedSet<Integer> getTags() {
+                return ImmutableSortedSet.of();
+            }
 
-			public String on(DicomObject o) throws ScriptEvaluationException {
-				return request(url.on(o));
-			}
+            public String on(DicomObject o) throws ScriptEvaluationException {
+                return request(url.on(o));
+            }
 
-			public String on(Map m) throws ScriptEvaluationException {
-				return request(url.on(m));
-			}
-		};
-	}
+            public String on(Map<Integer,String> m) throws ScriptEvaluationException {
+                return request(url.on(m));
+            }
+        };
+    }
 
-	private String request(final String url) throws ScriptEvaluationException {
-		try {
-			final String response = getHttpClient().request(new URL(url));
-			if (response == null) {
-				throw new ScriptEvaluationException("Empty response from external webservice, " + url);
-			}
-			return response.trim();
-		} catch (MalformedURLException e) {
-			throw new ScriptEvaluationException("Improper URL, " + url);
-		} catch (IOException e) {
-			throw new ScriptEvaluationException("Error connecting to external webservice, " + url, e);
-		}
-	}
+    private String request(final String url) throws ScriptEvaluationException {
+        try {
+            final String response = getHttpClient().request(new URL(url));
+            if (response == null) {
+                throw new ScriptEvaluationException("Empty response from external webservice, " + url);
+            }
+            return response.trim();
+        } catch (MalformedURLException e) {
+            throw new ScriptEvaluationException("Improper URL, " + url);
+        } catch (IOException e) {
+            throw new ScriptEvaluationException("Error connecting to external webservice, " + url, e);
+        }
+    }
 
-	// expose as protected so test case can override the implementation
-	protected IHttpClient getHttpClient() {
-		return new HttpClient();
-	}
+    // expose as protected so test case can override the implementation
+    protected IHttpClient getHttpClient() {
+        return new HttpClient();
+    }
 }

@@ -3,7 +3,7 @@
  */
 package org.nrg.dcm.edit.fn;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 
 import org.dcm4che2.data.DicomObject;
@@ -22,18 +22,18 @@ public class LowercaseTest extends TestCase {
     private static final Value vFOO = new ConstantValue("FOO");
     private static final Value vBar = new ConstantValue("Bar");
     private static final Value v1bAzbang = new ConstantValue("1bAz!");
-    
+
     /**
      * Test method for {@link org.nrg.dcm.edit.fn.Lowercase#apply(java.util.List)}.
      */
     public void testApplyNoArgs() {
         final Lowercase l = new Lowercase();
         try {
-            l.apply(Collections.emptyList());
+            l.apply(new ArrayList<Value>());
             fail("expected ScriptEvaluationException for empty arguments list");
         } catch (ScriptEvaluationException ok) {}
     }
-    
+
     /**
      * Test method for {@link org.nrg.dcm.edit.fn.Lowercase#apply(java.util.List)}.
      */

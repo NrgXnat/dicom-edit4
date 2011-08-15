@@ -1,66 +1,67 @@
 /**
- * Copyright (c) 2009 Washington University
+ * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public final class SubstringValue implements Value {
     private final Value base;
     private final int beginIndex, endIndex;
-    
+
     public SubstringValue(final Value base, final int beginIndex, final int endIndex) {
-	this.base = base;
-	this.beginIndex = beginIndex;
-	this.endIndex = endIndex;
+        this.base = base;
+        this.beginIndex = beginIndex;
+        this.endIndex = endIndex;
     }
-    
+
     public SubstringValue(final Value base, final Integer beginIndex, final Integer endIndex) {
-	this(base, beginIndex.intValue(), endIndex.intValue());
+        this(base, beginIndex.intValue(), endIndex.intValue());
     }
-    
+
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public Set getTags() { return base.getTags(); }
+    public SortedSet<Integer> getTags() { return base.getTags(); }
 
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getVariables()
      */
-    public Set getVariables() { return base.getVariables(); }
-    
-    
+    public Set<Variable> getVariables() { return base.getVariables(); }
+
+
     private String substring(final String s) {
-	if (null == s) {
-	    return null;
-	}
-	try {
-	    return s.substring(beginIndex, endIndex);
-	} catch (IndexOutOfBoundsException e) {
-	    return null;
-	}
+        if (null == s) {
+            return null;
+        }
+        try {
+            return s.substring(beginIndex, endIndex);
+        } catch (IndexOutOfBoundsException e) {
+            return null;
+        }
     }
-    
+
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
     public String on(final DicomObject o) throws ScriptEvaluationException {
-	return substring(base.on(o));
+        return substring(base.on(o));
     }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
-    public String on(final Map m) throws ScriptEvaluationException {
-	return substring(base.on(m));
+    public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
+        return substring(base.on(m));
     }
 }

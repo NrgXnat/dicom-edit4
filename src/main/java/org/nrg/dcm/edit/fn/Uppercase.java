@@ -6,11 +6,13 @@ package org.nrg.dcm.edit.fn;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
+import org.nrg.dcm.edit.Variable;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -22,15 +24,15 @@ public final class Uppercase implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(final List args) throws ScriptEvaluationException {
+    public Value apply(final List<Value> args) throws ScriptEvaluationException {
         final Value v;
         try {
-            v = (Value)args.get(0);
+            v = args.get(0);
         } catch (IndexOutOfBoundsException e) {
             throw new ScriptEvaluationException(name + " requires one argument");
         }
         return new Value() {
-            public String on(Map m) throws ScriptEvaluationException {
+            public String on(Map<Integer,String> m) throws ScriptEvaluationException {
                 return toUpper(v.on(m));
             }
 
@@ -38,9 +40,9 @@ public final class Uppercase implements ScriptFunction {
                 return toUpper(v.on(o));
             }
 
-            public Set getVariables() { return v.getVariables(); }
+            public Set<Variable> getVariables() { return v.getVariables(); }
 
-            public Set getTags() { return v.getTags(); }
+            public SortedSet<Integer> getTags() { return v.getTags(); }
         };
     }
 

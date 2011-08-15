@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010 Washington University
+ * Copyright (c) 2010,2011 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -8,19 +8,20 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 	protected abstract boolean isAvailable(String label) throws ScriptEvaluationException;
 	
-	private final Value getFormat(final List values) throws ScriptEvaluationException {
+	private final Value getFormat(final List<Value> values) throws ScriptEvaluationException {
 		try {
-			return (Value)values.get(0);
+			return values.get(0);
 		} catch (IndexOutOfBoundsException e) {
 			try {
 				throw new ScriptEvaluationException(this.getClass().getField("name").get(null)
@@ -40,11 +41,11 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 	/* (non-Javadoc)
 	 * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
 	 */
-	public Value apply(final List args) throws ScriptEvaluationException {
+	public Value apply(final List<Value> args) throws ScriptEvaluationException {
 		final Value format = getFormat(args);
 		return new Value() {
 			private NumberFormat buildFormatter(final int len) {
-				final StringBuffer sb = new StringBuffer();
+				final StringBuilder sb = new StringBuilder();
 				for (int i = 0; i < len; i++) {
 					sb.append("0");
 				}
@@ -69,17 +70,17 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 				}				
 			}
 			
-			public String on(final Map m) throws ScriptEvaluationException {
+			public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
 				return valueFor(format.on(m));
 			}
 			
-			public String on(DicomObject o) throws ScriptEvaluationException {
+			public String on(final DicomObject o) throws ScriptEvaluationException {
 				return valueFor(format.on(o));
 			}
 			
-			public Set getVariables() { return format.getVariables(); }
+			public Set<Variable> getVariables() { return format.getVariables(); }
 			
-			public Set getTags() { return format.getTags(); }
+			public SortedSet<Integer> getTags() { return format.getTags(); }
 		};
 	}
 

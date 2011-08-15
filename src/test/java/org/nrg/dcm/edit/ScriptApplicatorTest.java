@@ -7,6 +7,9 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
@@ -33,11 +36,20 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String NEW_INSTITUTION = "My Test Institution";
 
     private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
+    private static final Set S_ASSIGN_TAGS = Collections.singleton(Integer.valueOf(0x00080080));
     private static final String S_DELETE = "- (0010,0020)\n";
+    private static final Set S_DELETE_TAGS = Collections.singleton(Integer.valueOf(0x00100020));
 
     private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
         + "(0020,0011) = \"6\" : (0008,103E) := \"Series Six\"\n"
         + "(0020,0011) = \"4\" : - (0008,103E)\n";
+    private static final int[] S_COND_EQ_TAG_INTS = { 0x00200011, 0x0008103e };
+    private static final Set S_COND_EQ_TAGS = new TreeSet();
+    static {
+        for (int i = 0; i < S_COND_EQ_TAG_INTS.length; i++) {
+            S_COND_EQ_TAGS.add(Integer.valueOf(S_COND_EQ_TAG_INTS[i]));
+        }
+    }
 
     private static final String S_COND_RE = "(0020,0011) ~ \"[45]\" : (0008,103e) := \"Four or five: {0}\" (0020,0011)\n"
         + "(0020,0011) ~ \"[6-9]\" : (0008,103e) := \"Six through nine: {0}\" (0020,0011)\n";
@@ -91,12 +103,14 @@ public class ScriptApplicatorTest extends TestCase {
         final DicomObject do6 = (DicomObject)mapper.map(f6);
 
         final ScriptApplicator s_assign = new ScriptApplicator(bytes(S_ASSIGN));
+        assertEquals(S_ASSIGN_TAGS, s_assign.getTags());
         final DicomObject do6_assign = s_assign.apply(f6);
 
         assertEquals(ORIG_INSITUTION, do6.getString(Tag.InstitutionName));
         assertEquals(NEW_INSTITUTION, do6_assign.getString(Tag.InstitutionName));
 
         final ScriptApplicator s_delete = new ScriptApplicator(bytes(S_DELETE));
+        assertEquals(S_DELETE_TAGS, s_delete.getTags());
         final DicomObject do1_delete = s_delete.apply(f6);
 
         assertTrue(do6.contains(0x00100020));
@@ -104,6 +118,7 @@ public class ScriptApplicatorTest extends TestCase {
         assertFalse(do1_delete.contains(0x00100020));
 
         final ScriptApplicator s_cond_eq = new ScriptApplicator(bytes(S_COND_EQ));
+        assertEquals(S_COND_EQ_TAGS, s_cond_eq.getTags());
         final DicomObject do4_cond_eq = s_cond_eq.apply(f4);
         final DicomObject do5_cond_eq = s_cond_eq.apply(f5);
         final DicomObject do6_cond_eq = s_cond_eq.apply(f6);

@@ -7,6 +7,7 @@ package org.nrg.util;
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
+@Deprecated
 public interface Mapper {
     public Object map(final Object o) throws Exception;
     

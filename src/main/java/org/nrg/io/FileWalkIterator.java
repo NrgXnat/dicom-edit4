@@ -4,35 +4,35 @@
 package org.nrg.io;
 
 import java.io.File;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.List;
-import java.util.LinkedList;
 import java.util.NoSuchElementException;
+import java.util.Queue;
 
 import org.nrg.util.EditProgressMonitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import com.google.common.collect.Iterators;
+import com.google.common.collect.Lists;
 
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class FileWalkIterator implements Iterator {
+public class FileWalkIterator implements Iterator<File> {
     private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
-    private final static Iterator EMPTY_ITERATOR = Collections.EMPTY_LIST.iterator();
     private final static int PATHMAX = 2048;
+    private static final Iterator<File> EMPTY = Iterators.emptyIterator();
 
     private final Logger logger = LoggerFactory.getLogger(FileWalkIterator.class);
-    private final List files = new LinkedList(), dirs = new LinkedList();
-    private final Iterator input;
+    private final Queue<File> files = Lists.newLinkedList(), dirs = Lists.newLinkedList();
+    private final Iterator<File> input;
     private Object current = NEXT_NOT_CALLED;
     private int count, known;
     private final EditProgressMonitor progress;
 
-    public FileWalkIterator(final Iterator i, final EditProgressMonitor progress) {
+    public FileWalkIterator(final Iterator<File> i, final EditProgressMonitor progress) {
         this.progress = progress;
         input = i;
         count = 0;
@@ -43,14 +43,14 @@ public class FileWalkIterator implements Iterator {
     }
 
     public FileWalkIterator(final File root, final EditProgressMonitor progress) {
-        this(EMPTY_ITERATOR, progress);
+        this(EMPTY, progress);
         (root.isDirectory() ? dirs : files).add(root);
         if (null != progress) {
             progress.setMaximum(known = 1);
         }
     }
 
-    public FileWalkIterator(final Collection i, final EditProgressMonitor progress) {
+    public FileWalkIterator(final Iterable<File> i, final EditProgressMonitor progress) {
         this(i.iterator(), progress);
     }
 
@@ -58,7 +58,7 @@ public class FileWalkIterator implements Iterator {
         while (files.isEmpty()) {
             if (dirs.isEmpty()) {
                 if (input.hasNext()) {
-                    final File f = (File)input.next();
+                    final File f = input.next();
                     if (f.isDirectory()) {
                         dirs.add(f);
                     } else {
@@ -73,7 +73,7 @@ public class FileWalkIterator implements Iterator {
             assert files.isEmpty();
             assert !dirs.isEmpty();
 
-            final File d = (File)dirs.remove(0);
+            final File d = dirs.remove();
             final File[] contents = d.listFiles();
             if (null == contents) {
                 logger.info("directory {} returned null listing", d);
@@ -117,7 +117,7 @@ public class FileWalkIterator implements Iterator {
     /* (non-Javadoc)
      * @see java.util.Iterator#next()
      */
-    public Object next() {
+    public File next() {
         prepareQueue();
         if (files.isEmpty()) {
             throw new NoSuchElementException();
@@ -126,7 +126,7 @@ public class FileWalkIterator implements Iterator {
             if (null != progress) {
                 progress.setProgress(count);
             }
-            return current = files.remove(0);
+            return (File)(current = files.remove());
         }
     }
 
