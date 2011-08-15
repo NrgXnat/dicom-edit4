@@ -91,7 +91,7 @@ public class Statement {
         return ops;
     }
 
-    public static List<Operation> getOperations(final List<Statement> s, final File f)
+    public static List<Operation> getOperations(final Iterable<Statement> s, final File f)
     throws IOException,ScriptEvaluationException {
         return getOperations(s, f, null);
     }
