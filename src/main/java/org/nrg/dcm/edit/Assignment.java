@@ -4,6 +4,7 @@
 package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.SortedSet;
 
@@ -106,7 +107,13 @@ public class Assignment extends AbstractOperation {
         final StringBuffer sb = new StringBuffer(getName());
         sb.append(" ");
         sb.append(TagUtils.toString(tag));
-        sb.append(" := ").append(value);
+        String v;
+        try {
+            v = value.on(new HashMap<Integer,String>());
+        } catch (ScriptEvaluationException e) {
+            v = value.toString();
+        }
+        sb.append(" := ").append(v);
         return sb.toString();
     }
 }
