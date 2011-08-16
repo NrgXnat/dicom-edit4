@@ -22,7 +22,7 @@ public class Assignment extends AbstractOperation {
     private final Value value;
 
     public Assignment(final int tag, final Value value) {
-        super("Assign to " + TagUtils.toString(tag));
+        super("Assign");
         this.tag = tag;
         this.value = value;
     }
