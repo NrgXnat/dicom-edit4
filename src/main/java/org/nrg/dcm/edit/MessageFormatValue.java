@@ -81,7 +81,8 @@ public final class MessageFormatValue implements Value {
     public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
         final Object[] vals = new Object[values.size()];
         for (int i = 0; i < values.size(); i++) {
-            vals[i] = ((Value)values.get(i)).on(m);
+            final Value v = values.get(i);
+            vals[i] = v.on(m);
         }
         return MessageFormat.format(format.on(m), vals);
     }

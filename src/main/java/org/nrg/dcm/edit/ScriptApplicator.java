@@ -31,6 +31,7 @@ import org.nrg.dcm.edit.fn.Match;
 import org.nrg.dcm.edit.fn.Replace;
 import org.nrg.dcm.edit.fn.Substring;
 import org.nrg.dcm.edit.fn.Uppercase;
+import org.nrg.dcm.edit.fn.UrlEncode;
 import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.io.PresuffixFileMapper;
 import org.nrg.util.GraphUtils;
@@ -80,6 +81,7 @@ public final class ScriptApplicator {
                     astParser.setFunction(GetURL.name, new GetURL());
                     astParser.setFunction(Replace.name, new Replace());
                     astParser.setFunction(Match.name, new Match());
+                    astParser.setFunction(UrlEncode.name, new UrlEncode());
                     for (final Map.Entry<String,ScriptFunction> me : functions.entrySet()) {
                         logger.trace("adding function {}", me);
                         astParser.setFunction(me.getKey(), me.getValue());
@@ -95,7 +97,7 @@ public final class ScriptApplicator {
                     }
                     logger.trace("ready to parse");
                     statements = astParser.script();
-                    logger.trace(statements.toString());
+                    logger.trace("{}", statements);
                 }
             } catch (RecognitionException e) {
                 throw new ScriptEvaluationException("error parsing script", e);
