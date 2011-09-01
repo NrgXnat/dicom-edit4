@@ -11,9 +11,8 @@ import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
+import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.DicomUtils;
-import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
 import org.nrg.dcm.edit.IntegerValue;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
@@ -36,7 +35,7 @@ public class MatchTest extends TestCase {
      * @throws IOException 
      * @throws DicomObjectException 
      */
-    public void testApply() throws ScriptEvaluationException,DicomObjectException,IOException {
+    public void testApply() throws ScriptEvaluationException,IOException {
         final ScriptFunction match = new Match();
         assertEquals("v00", match.apply(Arrays.asList(new Value[] {
                 new ConstantValue("s01_v00_mr1"),

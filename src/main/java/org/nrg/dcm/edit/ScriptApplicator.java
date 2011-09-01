@@ -23,7 +23,7 @@ import org.antlr.runtime.tree.CommonTree;
 import org.antlr.runtime.tree.CommonTreeNodeStream;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
-import org.nrg.dcm.edit.DicomUtils.DicomObjectException;
+import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.fn.Format;
 import org.nrg.dcm.edit.fn.GetURL;
 import org.nrg.dcm.edit.fn.Lowercase;
@@ -192,7 +192,7 @@ public final class ScriptApplicator {
 
 
     public DicomObject apply(final File f)
-    throws IOException,AttributeException,DicomObjectException,ScriptEvaluationException {
+    throws IOException,AttributeException,ScriptEvaluationException {
         return apply(f, DicomUtils.read(f));
     }
 

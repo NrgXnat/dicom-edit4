@@ -10,8 +10,8 @@ import java.util.Map;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
+import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.DicomUtils;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.SingleTagValue;
