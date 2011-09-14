@@ -8,8 +8,9 @@ import java.io.IOException;
 import java.util.List;
 import java.util.SortedSet;
 
+import org.nrg.dcm.DicomUtils;
+
 import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.io.DicomInputStream;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -73,14 +74,7 @@ public class Statement {
         for (final Statement s : statements) {
             final Operation op = s.getOperation();
             if (null != op && s.isConstrained()) {
-                if (null == o) {
-                    final DicomInputStream in = new DicomInputStream(f);
-                    try {
-                        o = in.readDicomObject();
-                    } finally {
-                        in.close();
-                    }
-                }
+                o = DicomUtils.read(f);
                 if (s.matchesConstraint(f, o)) {
                     ops.add(op);
                 }

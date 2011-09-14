@@ -9,11 +9,13 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
-import java.util.TreeSet;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
-import org.nrg.dcm.io.DicomFileMapper;
+import org.nrg.dcm.DicomUtils;
+
+import com.google.common.base.Function;
+import com.google.common.collect.Sets;
 
 import junit.framework.TestCase;
 
@@ -36,15 +38,15 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String NEW_INSTITUTION = "My Test Institution";
 
     private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
-    private static final Set S_ASSIGN_TAGS = Collections.singleton(Integer.valueOf(0x00080080));
+    private static final Set<Integer> S_ASSIGN_TAGS = Collections.singleton(Integer.valueOf(0x00080080));
     private static final String S_DELETE = "- (0010,0020)\n";
-    private static final Set S_DELETE_TAGS = Collections.singleton(Integer.valueOf(0x00100020));
+    private static final Set<Integer> S_DELETE_TAGS = Collections.singleton(Integer.valueOf(0x00100020));
 
     private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
         + "(0020,0011) = \"6\" : (0008,103E) := \"Series Six\"\n"
         + "(0020,0011) = \"4\" : - (0008,103E)\n";
     private static final int[] S_COND_EQ_TAG_INTS = { 0x00200011, 0x0008103e };
-    private static final Set S_COND_EQ_TAGS = new TreeSet();
+    private static final Set<Integer> S_COND_EQ_TAGS = Sets.newTreeSet();
     static {
         for (int i = 0; i < S_COND_EQ_TAG_INTS.length; i++) {
             S_COND_EQ_TAGS.add(Integer.valueOf(S_COND_EQ_TAG_INTS[i]));
@@ -97,10 +99,18 @@ public class ScriptApplicatorTest extends TestCase {
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(java.io.File)}.
      */
     public void testApplyFile() throws Exception {
-        final DicomFileMapper mapper = DicomFileMapper.getInstance();
-        final DicomObject do4 = (DicomObject)mapper.map(f4);
-        //	final DicomObject do5 = (DicomObject)mapper.map(f5);
-        final DicomObject do6 = (DicomObject)mapper.map(f6);
+        final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
+            public DicomObject apply(final File f) {
+                try {
+                    return DicomUtils.read(f);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+        final DicomObject do4 = loader.apply(f4);
+        //	final DicomObject do5 = (DicomObject)loader.apply(f5);
+        final DicomObject do6 = (DicomObject)loader.apply(f6);
 
         final ScriptApplicator s_assign = new ScriptApplicator(bytes(S_ASSIGN));
         assertEquals(S_ASSIGN_TAGS, s_assign.getTags());
