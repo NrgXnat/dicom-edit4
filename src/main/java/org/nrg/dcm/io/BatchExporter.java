@@ -33,7 +33,7 @@ public final class BatchExporter implements Runnable {
     private final Iterator<?> toExport;
     private EditProgressMonitor pm = null;
     private int progress = -1;
-    private final Map<Object,Object> failures = Maps.newLinkedHashMap();
+    private final Map<Object,Throwable> failures = Maps.newLinkedHashMap();
     private boolean isPending = true;
 
     public BatchExporter(final DicomObjectExporter objectExporter,
@@ -64,7 +64,7 @@ public final class BatchExporter implements Runnable {
      * were exported successfully.
      * @return Map Object -> Exception mapping exportables to the cause of export failure
      */
-    public Map<?,?> getFailures() {
+    public Map<?,Throwable> getFailures() {
         if (isPending) {
             throw new IllegalStateException("export not yet complete");
         } else {
