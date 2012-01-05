@@ -2,15 +2,15 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <issueManagement>
-  	<system>FogBugz</system>
-  	<url>http://bugs.nrg.wustl.edu</url>
+    <system>JIRA</system>
+    <url>http://issues.xnat.org</url>
   </issueManagement>
   <scm>
-  	<url>http://hg.xnat.org/dicomedit</url>
+    <url>http://hg.xnat.org/dicomedit</url>
   </scm>
   <organization>
-  	<name>Washington University Neuroinformatics Research Group</name>
-  	<url>http://nrg.wustl.edu</url>
+    <name>Washington University Neuroinformatics Research Group</name>
+    <url>http://nrg.wustl.edu</url>
   </organization>
   <build>
     <plugins>
@@ -40,7 +40,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>DicomEdit</artifactId>
   <packaging>jar</packaging>
-  <version>2.0.0b7</version>
+  <version>2.0.0</version>
   <name>DicomEdit</name>
   <description>Implementation of a language for modifying DICOM metadata</description>
   <url>http://nrg.wustl.edu</url>
@@ -122,14 +122,12 @@
     <dependency>
     	<groupId>com.google.guava</groupId>
     	<artifactId>guava</artifactId>
-    	<version>10.0.1</version>
+    	<version>11.0</version>
     </dependency>
     <dependency>
     	<groupId>org.nrg</groupId>
     	<artifactId>DicomUtils</artifactId>
     	<version>1.2.0</version>
-    	<type>jar</type>
-    	<scope>compile</scope>
     </dependency>
   </dependencies>
 </project>
