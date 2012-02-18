@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2012 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -17,71 +17,74 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
-	protected abstract boolean isAvailable(String label) throws ScriptEvaluationException;
-	
-	private final Value getFormat(final List<Value> values) throws ScriptEvaluationException {
-		try {
-			return values.get(0);
-		} catch (IndexOutOfBoundsException e) {
-			try {
-				throw new ScriptEvaluationException(this.getClass().getField("name").get(null)
-						+ " requires format argument");
-			} catch (IllegalArgumentException e1) {
-				throw new RuntimeException(e1);
-			} catch (SecurityException e1) {
-				throw new RuntimeException(e1);
-			} catch (IllegalAccessException e1) {
-				throw new RuntimeException(e1);
-			} catch (NoSuchFieldException e1) {
-				throw new RuntimeException(e1);
-			}
+    protected abstract boolean isAvailable(String label) throws ScriptEvaluationException;
+    
+    private final Value getFormat(final List<Value> values)
+    throws ScriptEvaluationException {
+	try {
+	    return values.get(0);
+	} catch (IndexOutOfBoundsException e) {
+	    try {
+		throw new ScriptEvaluationException(this.getClass().getField("name").get(null)
+						    + " requires format argument");
+	    } catch (IllegalArgumentException e1) {
+		throw new RuntimeException(e1);
+	    } catch (SecurityException e1) {
+		throw new RuntimeException(e1);
+	    } catch (IllegalAccessException e1) {
+		throw new RuntimeException(e1);
+	    } catch (NoSuchFieldException e1) {
+		throw new RuntimeException(e1);
+	    }
+	}
+    }
+    
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
+     */
+    public Value apply(final List<Value> args) throws ScriptEvaluationException {
+	final Value format = getFormat(args);
+	return new Value() {
+	    private NumberFormat buildFormatter(final int len) {
+		final StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < len; i++) {
+		    sb.append("0");
 		}
-	}
-	
-	/* (non-Javadoc)
-	 * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
-	 */
-	public Value apply(final List<Value> args) throws ScriptEvaluationException {
-		final Value format = getFormat(args);
-		return new Value() {
-			private NumberFormat buildFormatter(final int len) {
-				final StringBuilder sb = new StringBuilder();
-				for (int i = 0; i < len; i++) {
-					sb.append("0");
-				}
-				return new DecimalFormat(sb.toString());
-			}
-
-			private String valueFor(final String format) throws ScriptEvaluationException {
-				final int offset = format.indexOf('#');
-				int end = offset;
-				while ('#' == format.charAt(end)) {
-					end++;
-				}
-				final NumberFormat nf = buildFormatter(end - offset);
-				
-				final StringBuffer sb = new StringBuffer(format);
-
-				for (int i = 0; true; i++) {
-					final String label = sb.replace(offset, end, nf.format(i)).toString();
-					if (isAvailable(label)) {
-						return label;
-					}
-				}				
-			}
-			
-			public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
-				return valueFor(format.on(m));
-			}
-			
-			public String on(final DicomObject o) throws ScriptEvaluationException {
-				return valueFor(format.on(o));
-			}
-			
-			public Set<Variable> getVariables() { return format.getVariables(); }
-			
-			public SortedSet<Integer> getTags() { return format.getTags(); }
-		};
-	}
-
+		return new DecimalFormat(sb.toString());
+	    }
+	    
+	    private String valueFor(final String format) throws ScriptEvaluationException {
+		final int offset = format.indexOf('#');
+		if (-1 == offset) {
+		    return "";
+		}
+		int end = offset;
+		while (end < format.length() && '#' == format.charAt(end)) {
+		    end++;
+		}
+		final NumberFormat nf = buildFormatter(end - offset);
+		
+		final StringBuffer sb = new StringBuffer(format);
+		
+		for (int i = 0; true; i++) {
+		    final String label = sb.replace(offset, end, nf.format(i)).toString();
+		    if (isAvailable(label)) {
+			return label;
+		    }
+		}				
+	    }
+	    
+	    public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
+		return valueFor(format.on(m));
+	    }
+	    
+	    public String on(final DicomObject o) throws ScriptEvaluationException {
+		return valueFor(format.on(o));
+	    }
+	    
+	    public Set<Variable> getVariables() { return format.getVariables(); }
+	    
+	    public SortedSet<Integer> getTags() { return format.getTags(); }
+	};
+    }
 }
