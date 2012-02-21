@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009-2011 Washington University
+ * Copyright (c) 2009-2012 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -40,14 +40,14 @@ public final class SubstringValue implements Value {
     public Set<Variable> getVariables() { return base.getVariables(); }
 
 
-    private String substring(final String s) {
+    private String substring(final String s) throws ScriptEvaluationException {
         if (null == s) {
             return null;
         }
         try {
             return s.substring(beginIndex, endIndex);
         } catch (IndexOutOfBoundsException e) {
-            return null;
+            throw new ScriptEvaluationException("index out of bounds", e);
         }
     }
 

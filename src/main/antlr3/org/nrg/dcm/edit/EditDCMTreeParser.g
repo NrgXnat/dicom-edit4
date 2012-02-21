@@ -294,10 +294,10 @@ value returns [Value v]
 	;
 
 condition returns [ConstraintMatch cm]
-	:	^(EQUALS TAG v=value) {
-			$cm = new ValueEqualsConstraint(decodeTag($TAG), v);
+	:	^(EQUALS v1=value v2=value) {
+			$cm = new ValueEqualsConstraint(v1, v2);
 		}
-	|	^(MATCHES TAG v=value) {
-			$cm = new ValueRegexConstraint(decodeTag($TAG), v);
+	|	^(MATCHES s=value p=value) {
+			$cm = new ValueRegexConstraint(s, p);
 		}
 	;

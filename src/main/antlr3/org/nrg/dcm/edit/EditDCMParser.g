@@ -16,7 +16,8 @@ tokens {
 	package org.nrg.dcm.edit;
 }
 	
-script	:	(NEWLINE!* statement)* NEWLINE!* EOF!;
+script	:	NEWLINE!* EOF!
+	|	NEWLINE!* statement (NEWLINE!+ statement)* NEWLINE!* EOF!;
 
 statement
 	:	action
@@ -54,6 +55,10 @@ description
 	|	EXPORT ID STRING   -> ^(EXPORT ID STRING)
 	;
 	
+value	:	STRING termlist -> ^(FORMAT STRING termlist)
+	|	term
+	;
+	
 term	:	STRING
 	|	NUMBER
 	|	TAG
@@ -65,11 +70,8 @@ termlist
 	:	term (COMMA! term)*
 	;
 	
-value 	:	term
-	|	STRING termlist -> ^(FORMAT STRING termlist)
-	;
-	
 condition
-	:	TAG EQUALS value -> ^(EQUALS TAG value)
-	|	TAG MATCHES value -> ^(MATCHES TAG value)
+options { backtrack = true; }
+	:	value EQUALS value -> ^(EQUALS value value)
+	|	value MATCHES value -> ^(MATCHES value value)
 	;

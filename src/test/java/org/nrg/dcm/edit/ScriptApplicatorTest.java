@@ -43,7 +43,7 @@ public class ScriptApplicatorTest extends TestCase {
     private static final Set<Integer> S_DELETE_TAGS = Collections.singleton(Integer.valueOf(0x00100020));
 
     private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
-        + "(0020,0011) = \"6\" : (0008,103E) := \"Series Six\"\n"
+        + "lowercase[(0020,0011)] = \"6\" : (0008,103E) := \"Series Six\"\n"
         + "(0020,0011) = \"4\" : - (0008,103E)\n";
     private static final int[] S_COND_EQ_TAG_INTS = { 0x00200011, 0x0008103e };
     private static final Set<Integer> S_COND_EQ_TAGS = Sets.newTreeSet();
