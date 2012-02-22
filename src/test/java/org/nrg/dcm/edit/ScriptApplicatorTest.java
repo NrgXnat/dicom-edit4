@@ -61,7 +61,7 @@ public class ScriptApplicatorTest extends TestCase {
 
     private static final String S_MULTILINE = "(0008,103e) :=\\\n\"foo\"\n";
 
-    private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n";
+    private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n(0008,103e) := \"bar\"\n";
 
     private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
 
@@ -160,7 +160,7 @@ public class ScriptApplicatorTest extends TestCase {
 
         final ScriptApplicator s_comment = new ScriptApplicator(bytes(S_COMMENT));
         final DicomObject do4_comment = s_comment.apply(f4);
-        assertEquals(do4.getString(Tag.SeriesDescription), do4_comment.getString(Tag.SeriesDescription));
+        assertEquals("bar", do4_comment.getString(Tag.SeriesDescription));
 
         final ScriptApplicator s_use_variable = new ScriptApplicator(bytes(S_USE_VARIABLE));
         final Variable studyDescVar = s_use_variable.getVariable("studyDescription");

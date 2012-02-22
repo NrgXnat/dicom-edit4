@@ -3,7 +3,7 @@
  */
 package org.nrg.dcm.edit;
 
-import java.util.Objects;
+import com.google.common.base.Objects;
 
 
 /**
@@ -20,7 +20,7 @@ final class ValueEqualsConstraint extends AbstractValueConstraint implements Con
      * @see org.nrg.dcm.edit.AbstractValueConstraint#matches(java.lang.String, java.lang.String)
      */
     protected boolean matches(final String left, final String right) {
-        return Objects.equals(left, right);
+        return Objects.equal(left, right);
     }
 
     /*

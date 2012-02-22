@@ -16,9 +16,13 @@ tokens {
 	package org.nrg.dcm.edit;
 }
 	
-script	:	NEWLINE!* EOF!
-	|	NEWLINE!* statement (NEWLINE!+ statement)* NEWLINE!* EOF!;
+script	:	separator!? EOF!
+	|	separator!? statement (separator! statement)* separator!? EOF!;
 
+separator 
+	:	(COMMENT? NEWLINE)+
+	;
+	
 statement
 	:	action
 	|	constraint action -> ^(CONSTRAINED action constraint)
