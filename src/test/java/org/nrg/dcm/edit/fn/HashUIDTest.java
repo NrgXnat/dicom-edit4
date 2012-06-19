@@ -95,4 +95,12 @@ public class HashUIDTest extends TestCase {
         assertFalse(uid2.equals(uid3));
         assertFalse(uid3.equals(uid1));
     }
+    
+    public void testApplyToNullValue() throws ScriptEvaluationException {
+        final Value v = new ConstantValue(null);
+        final Value uidv = new HashUID().apply(Arrays.asList(v));
+        assertNotNull(uidv);
+        final String uid = uidv.on(Collections.<Integer,String>emptyMap());
+        assertNull(uid);
+    }
 }

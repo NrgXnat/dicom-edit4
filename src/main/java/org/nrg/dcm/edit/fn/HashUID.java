@@ -17,6 +17,7 @@ import org.nrg.dcm.edit.Value;
 import org.nrg.dcm.edit.Variable;
 
 import com.fasterxml.uuid.Generators;
+import com.google.common.base.Strings;
 
 /**
  * Creates a one-way hash UID by first creating a Version 5 UUID (SHA-1 hash) from the provided string,
@@ -49,14 +50,15 @@ public final class HashUID implements ScriptFunction {
             public Set<Variable> getVariables() {
                 return sv.getVariables();
             }
-            
+
             public SortedSet<Integer> getTags() {
                 return sv.getTags();
             }
-            
+
             public String on(final DicomObject o) throws ScriptEvaluationException {
                 try {
-                    return toUID(toUUID(sv.on(o)));
+                    final String v = sv.on(o);
+                    return null == v ? null : toUID(toUUID(v));
                 } catch (ScriptEvaluationException e) {
                     throw e;
                 } catch (Throwable t) {
@@ -66,7 +68,8 @@ public final class HashUID implements ScriptFunction {
 
             public String on(Map<Integer,String> m) throws ScriptEvaluationException {
                 try {
-                    return toUID(toUUID(sv.on(m)));
+                    final String v = sv.on(m);
+                    return null == v ? null : toUID(toUUID(v));
                 } catch (ScriptEvaluationException e) {
                     throw e;
                 } catch (Throwable t) {
@@ -96,7 +99,7 @@ public final class HashUID implements ScriptFunction {
         for (int i = off, shift = 56; shift >= 0; i++, shift -= 8)
             bb[i] = (byte) (val >>> shift);
     }
- 
+
     /**
      * Generates a Version 5 UUID from the provided string
      * @param s source string
