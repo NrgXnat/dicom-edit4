@@ -26,6 +26,7 @@ import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.fn.Format;
 import org.nrg.dcm.edit.fn.GetURL;
+import org.nrg.dcm.edit.fn.HashUID;
 import org.nrg.dcm.edit.fn.Lowercase;
 import org.nrg.dcm.edit.fn.Match;
 import org.nrg.dcm.edit.fn.Replace;
@@ -82,6 +83,7 @@ public final class ScriptApplicator {
                     astParser.setFunction(Replace.name, new Replace());
                     astParser.setFunction(Match.name, new Match());
                     astParser.setFunction(UrlEncode.name, new UrlEncode());
+                    astParser.setFunction(HashUID.name, new HashUID());
                     for (final Map.Entry<String,ScriptFunction> me : functions.entrySet()) {
                         logger.trace("adding function {}", me);
                         astParser.setFunction(me.getKey(), me.getValue());
@@ -167,10 +169,8 @@ public final class ScriptApplicator {
         return getSortedVariables(Arrays.asList(excluding));
     }
 
-    private static final List<String> NO_STRINGS = Collections.emptyList();
-
     public List<Variable> getSortedVariables() {
-        return this.getSortedVariables(NO_STRINGS);
+        return this.getSortedVariables(Collections.<String>emptyList());
     }
 
     public List<Statement> getStatements() {
