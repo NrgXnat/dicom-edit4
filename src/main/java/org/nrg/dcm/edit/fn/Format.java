@@ -20,7 +20,7 @@ public final class Format implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(final List<Value> args) throws ScriptEvaluationException {
+    public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
         return new MessageFormatValue(args.get(0), args.subList(1, args.size()));
     }
 }

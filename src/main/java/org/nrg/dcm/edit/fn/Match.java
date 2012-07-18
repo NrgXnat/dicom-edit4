@@ -29,7 +29,7 @@ public final class Match implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(List<Value> args) throws ScriptEvaluationException {
+    public Value apply(List<? extends Value> args) throws ScriptEvaluationException {
         final Value value = args.get(0);
         final Value pattern = args.get(1);
         final int group = ((IntegerValue)args.get(2)).getValue();

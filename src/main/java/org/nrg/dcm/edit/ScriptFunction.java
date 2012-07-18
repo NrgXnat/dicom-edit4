@@ -10,5 +10,5 @@ import java.util.List;
  *
  */
 public interface ScriptFunction {
-    Value apply(List<Value> args) throws ScriptEvaluationException;
+    Value apply(List<? extends Value> args) throws ScriptEvaluationException;
 }

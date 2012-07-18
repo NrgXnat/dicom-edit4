@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009-2011 Washington University
+ * Copyright (c) 2009-2012 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -10,6 +10,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Set;
 
+import junit.framework.TestCase;
+
+import org.dcm4che2.data.BasicDicomObject;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.util.UIDUtils;
@@ -17,8 +20,6 @@ import org.nrg.dcm.DicomUtils;
 
 import com.google.common.base.Function;
 import com.google.common.collect.Sets;
-
-import junit.framework.TestCase;
 
 /**
  * The test scripts here are based on the script language documentation at:
@@ -75,7 +76,7 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_USE_FORMAT = "(0008,103e) := format[\"{0}_{1}\", (0008,103e), \"extended\"]\n";
 
     private static final String S_USE_REPLACE = "(0008,103e) := replace[(0008,103e), \"_\", \":\"]\n";
-    
+
     private static final String S_USE_HASHUID = "(0020,000d) := hashUID[(0020,000d)]\n";
 
     private static final String S_DESCRIPTION = "describe foo \"Description\"\nbar := foo\n";
@@ -83,6 +84,8 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_EXPORT_FIELD = "export foo \"baz:/my/export/path\"\nbar := foo\n";
 
     private static final String S_HIDDEN = "foo := \"bar\"\ndescribe foo hidden\n";
+
+    private static final String S_LOOKUP = "(0008,1030) := spreadsheet[\"src/test/resources/excel-spreadsheet.xlsx\", \"B\"]\n";
 
     private ByteArrayInputStream bytes(final String s) {
         return new ByteArrayInputStream(s.getBytes());
@@ -193,7 +196,7 @@ public class ScriptApplicatorTest extends TestCase {
         final ScriptApplicator s_use_replace = new ScriptApplicator(bytes(S_USE_REPLACE));
         final DicomObject do4_use_replace = s_use_replace.apply(f4);
         assertEquals("t1:mpr:1mm:p2:pos50", do4_use_replace.getString(Tag.SeriesDescription));
-        
+
         final ScriptApplicator s_use_hashUID = new ScriptApplicator(bytes(S_USE_HASHUID));
         final DicomObject do4_use_hashUID = s_use_hashUID.apply(f4);
         assertTrue(UIDUtils.isValidUID(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
@@ -233,5 +236,12 @@ public class ScriptApplicatorTest extends TestCase {
         final ScriptApplicator a2 = new ScriptApplicator(bytes(S_DESCRIPTION));
         final Variable f2 = a2.getVariable("foo");
         assertFalse(f2.isHidden());
+    }
+
+    public void testLookup() throws Exception {
+        final DicomObject o = new BasicDicomObject();
+        final ScriptApplicator applicator = new ScriptApplicator(bytes(S_LOOKUP));
+        applicator.apply(null, o);
+        assertEquals("Badger", o.getString(Tag.StudyDescription));
     }
 }

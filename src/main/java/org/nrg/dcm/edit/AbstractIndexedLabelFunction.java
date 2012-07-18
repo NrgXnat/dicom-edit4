@@ -19,7 +19,7 @@ import org.dcm4che2.data.DicomObject;
 public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
     protected abstract boolean isAvailable(String label) throws ScriptEvaluationException;
     
-    private final Value getFormat(final List<Value> values)
+    private final Value getFormat(final List<? extends Value> values)
     throws ScriptEvaluationException {
 	try {
 	    return values.get(0);
@@ -42,7 +42,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(final List<Value> args) throws ScriptEvaluationException {
+    public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
 	final Value format = getFormat(args);
 	return new Value() {
 	    private NumberFormat buildFormatter(final int len) {

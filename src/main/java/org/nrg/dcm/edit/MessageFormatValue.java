@@ -30,7 +30,7 @@ public final class MessageFormatValue implements Value {
     private final SortedSet<Integer> tags;
     private final Set<Variable> variables;
 
-    public MessageFormatValue(final Value format, final Iterable<Value> values) {
+    public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
         this.format = format;
         this.values = Lists.newArrayList(values);
 
@@ -45,7 +45,7 @@ public final class MessageFormatValue implements Value {
         this.variables = Collections.unmodifiableSet(vars);
     }
 
-    public MessageFormatValue(final String format, final Iterable<Value> values) {
+    public MessageFormatValue(final String format, final Iterable<? extends Value> values) {
         this(new ConstantValue(format), values);
     }
 

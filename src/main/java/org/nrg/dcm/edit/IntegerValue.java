@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2012 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -23,6 +23,11 @@ public final class IntegerValue implements Value {
     public IntegerValue(final String value) {
         sval = value;
         val = Integer.parseInt(value);
+    }
+    
+    public IntegerValue(final int value) {
+        sval = String.valueOf(value);
+        val = value;
     }
 
     /* (non-Javadoc)

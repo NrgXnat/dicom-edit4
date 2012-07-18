@@ -25,7 +25,7 @@ public final class Substring implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(final List<Value> args) throws ScriptEvaluationException {
+    public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
         final Value s = args.get(0);
         final int start;
         final int end;

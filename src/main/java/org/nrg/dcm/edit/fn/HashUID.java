@@ -17,7 +17,6 @@ import org.nrg.dcm.edit.Value;
 import org.nrg.dcm.edit.Variable;
 
 import com.fasterxml.uuid.Generators;
-import com.google.common.base.Strings;
 
 /**
  * Creates a one-way hash UID by first creating a Version 5 UUID (SHA-1 hash) from the provided string,
@@ -41,7 +40,7 @@ public final class HashUID implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(final List<Value> args) throws ScriptEvaluationException {
+    public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
         if (args.isEmpty()) {
             throw new ScriptEvaluationException("usage: hashUID[string-to-hash {, optional algorithm-name} ]");
         }

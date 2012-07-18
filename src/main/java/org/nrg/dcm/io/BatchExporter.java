@@ -150,11 +150,15 @@ public final class BatchExporter implements Runnable {
         }
 
         objectExporter.close();
+        if (null != pm) {
+            pm.close();
+        }
 
         logger.debug("Export completed");
         if (!failures.isEmpty()) {
             logger.debug("Failures: {}", failures);
         }
         isPending = false;
+        
     }
 }

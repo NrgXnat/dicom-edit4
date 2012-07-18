@@ -22,7 +22,7 @@ import com.google.common.collect.ImmutableSortedSet;
 public class GetURL implements ScriptFunction {
     public static final String name = "getURL";
 
-    public Value apply(List<Value> args) throws ScriptEvaluationException {
+    public Value apply(List<? extends Value> args) throws ScriptEvaluationException {
         final Value url = (Value) args.get(0);
         return new Value() {
             public Set<Variable> getVariables() { return Collections.emptySet(); }

@@ -11,7 +11,7 @@ package org.nrg.dcm.edit;
 public abstract class AbstractOperation implements Operation {
     private final String name;
 
-    AbstractOperation(final String name) {
+    protected AbstractOperation(final String name) {
         this.name = name;
     }
 
