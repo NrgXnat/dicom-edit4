@@ -30,7 +30,6 @@ import org.nrg.dcm.edit.fn.HashUID;
 import org.nrg.dcm.edit.fn.Lowercase;
 import org.nrg.dcm.edit.fn.Match;
 import org.nrg.dcm.edit.fn.Replace;
-import org.nrg.dcm.edit.fn.SpreadsheetLookup;
 import org.nrg.dcm.edit.fn.Substring;
 import org.nrg.dcm.edit.fn.Uppercase;
 import org.nrg.dcm.edit.fn.UrlEncode;
@@ -85,7 +84,6 @@ public final class ScriptApplicator {
                     astParser.setFunction(Match.name, new Match());
                     astParser.setFunction(UrlEncode.name, new UrlEncode());
                     astParser.setFunction(HashUID.name, new HashUID());
-                    astParser.setFunction(SpreadsheetLookup.name, new SpreadsheetLookup());
                     for (final Map.Entry<String,ScriptFunction> me : functions.entrySet()) {
                         logger.trace("adding function {}", me);
                         astParser.setFunction(me.getKey(), me.getValue());

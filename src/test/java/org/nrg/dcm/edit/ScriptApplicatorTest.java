@@ -12,7 +12,6 @@ import java.util.Set;
 
 import junit.framework.TestCase;
 
-import org.dcm4che2.data.BasicDicomObject;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.util.UIDUtils;
@@ -84,8 +83,6 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_EXPORT_FIELD = "export foo \"baz:/my/export/path\"\nbar := foo\n";
 
     private static final String S_HIDDEN = "foo := \"bar\"\ndescribe foo hidden\n";
-
-    private static final String S_LOOKUP = "(0008,1030) := spreadsheet[\"src/test/resources/excel-spreadsheet.xlsx\", \"B\"]\n";
 
     private ByteArrayInputStream bytes(final String s) {
         return new ByteArrayInputStream(s.getBytes());
@@ -236,12 +233,5 @@ public class ScriptApplicatorTest extends TestCase {
         final ScriptApplicator a2 = new ScriptApplicator(bytes(S_DESCRIPTION));
         final Variable f2 = a2.getVariable("foo");
         assertFalse(f2.isHidden());
-    }
-
-    public void testLookup() throws Exception {
-        final DicomObject o = new BasicDicomObject();
-        final ScriptApplicator applicator = new ScriptApplicator(bytes(S_LOOKUP));
-        applicator.apply(null, o);
-        assertEquals("Badger", o.getString(Tag.StudyDescription));
     }
 }
