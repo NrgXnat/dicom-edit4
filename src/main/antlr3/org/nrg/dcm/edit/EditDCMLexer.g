@@ -51,6 +51,9 @@ NUMBER	:	'0' | ('-'? '1'..'9' DIGIT*);
 
 TAG	:	LPAREN HEXWORD COMMA HEXWORD RPAREN;
 
+TAGPATTERN
+	:	LPAREN HEXPATWORD COMMA HEXPATWORD RPAREN;
+
 fragment LPAREN	:	'(';
 
 fragment RPAREN	:	')';
@@ -60,8 +63,14 @@ fragment DIGIT	:	('0'..'9');
 fragment HEXWORD
 	:	HEXDIGIT HEXDIGIT HEXDIGIT HEXDIGIT;
 
-fragment
-HEXDIGIT : ('0'..'9'|'a'..'f'|'A'..'F') ;
+fragment HEXDIGIT : ('0'..'9'|'a'..'f'|'A'..'F') ;
+
+fragment HEXPATWORD
+	:	HEXPATTERN HEXPATTERN HEXPATTERN HEXPATTERN;
+	
+fragment HEXPATTERN 
+	:	'X' | '@' | '#' | HEXDIGIT;
+
 
 fragment
 ESC_SEQ

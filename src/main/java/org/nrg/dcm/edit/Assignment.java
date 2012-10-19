@@ -12,20 +12,24 @@ import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.util.TagUtils;
 
 import com.google.common.base.Objects;
-import com.google.common.collect.ImmutableSortedSet;
+import com.google.common.collect.Sets;
 
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class Assignment extends AbstractOperation {
-    private final int tag;
+    private final TagPattern pattern;
     private final Value value;
 
+    public Assignment(final TagPattern tagpat, final Value value) {
+	super("Assign");
+	this.pattern = tagpat;
+	this.value = value;
+    }
+    
     public Assignment(final int tag, final Value value) {
-        super("Assign");
-        this.tag = tag;
-        this.value = value;
+	this(new TagPattern(tag), value);
     }
 
     public Assignment(final Integer tag, final Value value) {
@@ -36,14 +40,24 @@ public class Assignment extends AbstractOperation {
         this(tag, new ConstantValue(svalue));
     }
 
-    public SortedSet<Integer> getAffectedTags() {
-        return ImmutableSortedSet.of(tag);
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#affects(int)
+     */
+    public boolean affects(final int tag) {
+	return pattern.apply(tag);
     }
-
-    public SortedSet<Integer> getRequiredTags() {
-        return value.getTags();
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#getTopTag()
+     */
+    public int getTopTag() {
+	final SortedSet<Integer> tags = Sets.newTreeSet(value.getTags());
+	tags.add(pattern.getTopTag());
+	return tags.last();
     }
-
+    
     /*
      * (non-Javadoc)
      * @see java.lang.Object#equals(java.lang.Object)
@@ -51,7 +65,7 @@ public class Assignment extends AbstractOperation {
     public boolean equals(Object o) {
         if (o instanceof Assignment) {
             final Assignment oa = (Assignment)o;
-            return tag == oa.tag && value.equals(oa.value);
+            return pattern.equals(oa.pattern) && value.equals(oa.value);
         } else {
             return false;
         }
@@ -62,31 +76,31 @@ public class Assignment extends AbstractOperation {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        return Objects.hashCode(Integer.valueOf(tag), value);
+        return Objects.hashCode(pattern, value);
     }
 
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
-    public Action makeAction(final DicomObject o) throws AttributeException {
-        return new Action() {
-            public void apply() throws ScriptEvaluationException {
-                try {
-                    o.putString(new int[]{tag}, o.vrOf(tag), value.on(o));
-                } catch (UnsupportedOperationException e) {
-                    throw new ScriptEvaluationException("Unable to set attribute "
-                            + TagUtils.toString(tag) + " to \"" + value.on(o) + "\"", e);
-                }
-            }
+    public Action makeAction(final DicomObject o) throws ScriptEvaluationException {
+	final String v = value.on(o);
+	return new Action() {
+	    public void apply() throws ScriptEvaluationException {
+		for (final int tag : pattern.apply(o)) {
+		    try {
+			o.putString(new int[]{tag}, o.vrOf(tag), v);
 
-            public SortedSet<Integer> getTags() {
-                return ImmutableSortedSet.of(tag);
-            }
+		    } catch (UnsupportedOperationException e) {
+			throw new ScriptEvaluationException("Unable to set attribute "
+				+ TagUtils.toString(tag) + " to \"" + v + "\"", e);
+		    }
+		}
 
+	    }
             public String toString() {
                 return MessageFormat.format("{0}: {1} := {2}",
-                        new Object[]{getName(), TagUtils.toString(tag), value});
+                        new Object[]{getName(), pattern, v});
             }
         };
     }
@@ -106,7 +120,7 @@ public class Assignment extends AbstractOperation {
     public String toString() {
         final StringBuffer sb = new StringBuffer(getName());
         sb.append(" ");
-        sb.append(TagUtils.toString(tag));
+        sb.append(pattern);
         String v;
         try {
             v = value.on(new HashMap<Integer,String>());

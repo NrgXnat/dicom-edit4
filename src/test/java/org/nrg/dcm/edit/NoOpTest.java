@@ -23,7 +23,6 @@ public class NoOpTest extends TestCase {
     public void testMakeAction() throws AttributeException,ScriptEvaluationException {
         final Operation noop = new NoOp();
         final Action noa = noop.makeAction(new BasicDicomObject());
-        assertTrue(noa.getTags().isEmpty());
         noa.apply();    // TODO: make this a mock and verify zero interactions
     }
 
@@ -33,21 +32,5 @@ public class NoOpTest extends TestCase {
     public void testApply() throws ScriptEvaluationException {
         final Operation noop = new NoOp();
         assertEquals(null, noop.apply(Collections.singletonMap(Tag.StudyInstanceUID, "1.2.3.4")));
-    }
-
-    /**
-     * Test method for {@link org.nrg.dcm.edit.NoOp#getAffectedTags()}.
-     */
-    public void testGetAffectedTags() {
-        final Operation noop = new NoOp();
-        assertTrue(noop.getAffectedTags().isEmpty());
-    }
-
-    /**
-     * Test method for {@link org.nrg.dcm.edit.NoOp#getRequiredTags()}.
-     */
-    public void testGetRequiredTags() {
-        final Operation noop = new NoOp();
-        assertTrue(noop.getRequiredTags().isEmpty());
     }
 }

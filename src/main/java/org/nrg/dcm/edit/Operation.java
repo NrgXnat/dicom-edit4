@@ -5,7 +5,6 @@
 package org.nrg.dcm.edit;
 
 import java.util.Map;
-import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
@@ -21,7 +20,7 @@ public interface Operation {
      * @return
      * @throws AttributeException
      */
-    Action makeAction(DicomObject o) throws AttributeException;
+    Action makeAction(DicomObject o) throws AttributeException,ScriptEvaluationException;
 
     /**
      * Compute the value that results from applying this Operation to
@@ -32,17 +31,13 @@ public interface Operation {
      */
     String apply(Map<Integer,String> vals) throws ScriptEvaluationException;
 
+    boolean affects(int tag);
+    
     /**
-     * Retrieves all tags that might be modified by this operation
+     * Maximum tag value potentially required for or modified by this operation.
      * @return
      */
-    SortedSet<Integer> getAffectedTags();
-
-    /**
-     * Retrieves all tags used in constructing a value for this operation.
-     * @return
-     */
-    SortedSet<Integer> getRequiredTags();
+    int getTopTag();
 
     /**
      * Returns the name of this operation

@@ -5,6 +5,7 @@ package org.nrg.dcm.io;
 
 import java.io.File;
 import java.net.URI;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +41,7 @@ public final class BatchExporter implements Runnable {
             final Iterable<Statement> statements, final Iterator<?> toExport) {
         this.objectExporter = objectExporter;
         this.statements = Lists.newArrayList(statements);
+        Collections.reverse(this.statements);
         this.toExport = toExport;
     }
 

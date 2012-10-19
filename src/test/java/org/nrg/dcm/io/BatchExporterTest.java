@@ -51,7 +51,8 @@ public class BatchExporterTest extends TestCase {
     public void testBatchExporterDicomObjectExporterStatementListIterator() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
         final List<Statement> statements = Lists.newArrayList();
-        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
+        @SuppressWarnings("unchecked")
+	final Iterator<File> exports = (Iterator<File>) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         assertNotNull(be);
     }
@@ -62,7 +63,8 @@ public class BatchExporterTest extends TestCase {
     public void testBatchExporterDicomObjectExporterStatementListCollection() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
         final List<Statement> statements = Lists.newArrayList();
-        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
+        @SuppressWarnings("unchecked")
+	final Iterator<File> exports = (Iterator<File>) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         assertNotNull(be);
     }
@@ -73,7 +75,8 @@ public class BatchExporterTest extends TestCase {
     public void testSetProgressMonitor() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
         final List<Statement> statements = Lists.newArrayList();
-        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
+        @SuppressWarnings("unchecked")
+	final Iterator<File> exports = (Iterator<File>) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         final EditProgressMonitor pm = (EditProgressMonitor) progressMonitorControl.getMock();
         be.setProgressMonitor(pm, 0);
@@ -88,7 +91,8 @@ public class BatchExporterTest extends TestCase {
     public void testIsPending() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
         final List<Statement> statements = Lists.newArrayList();
-        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
+        @SuppressWarnings("unchecked")
+	final Iterator<File> exports = (Iterator<File>) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         assertTrue(be.isPending());
         be.run();
@@ -101,7 +105,8 @@ public class BatchExporterTest extends TestCase {
     public void testGetFailures() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
         final List<Statement> statements = Lists.newArrayList();
-        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
+        @SuppressWarnings("unchecked")
+	final Iterator<File> exports = (Iterator<File>) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         try {
             be.getFailures();
@@ -117,7 +122,8 @@ public class BatchExporterTest extends TestCase {
     public void testGetProgress() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
         final List<Statement> statements = Lists.newArrayList();
-        final Iterator<File> exports = (Iterator) exportsIteratorControl.getMock();
+        @SuppressWarnings("unchecked")
+	final Iterator<File> exports = (Iterator<File>) exportsIteratorControl.getMock();
         final BatchExporter be = new BatchExporter(exporter, statements, exports);
         final EditProgressMonitor pm = (EditProgressMonitor) progressMonitorControl.getMock();
         be.setProgressMonitor(pm, 0);

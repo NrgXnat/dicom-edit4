@@ -86,13 +86,23 @@ options {
     return sb.toString();
   }
 	
-	private static int decodeTag(final CommonTree token) {
-		final StringBuffer hex = new StringBuffer("0x");
-		final String text = token.getText();
-		hex.append(text.substring(1, 5));
-		hex.append(text.substring(6, 10));
-		return Integer.decode(hex.toString()).intValue();
-	}
+  private static TagPattern tagPattern(final CommonTree token) throws RecognitionException {
+    try {
+      return new TagPattern(token.getText().substring(1,10));
+    } catch (ScriptEvaluationException e) {
+      throw new RuntimeException("invalid tag pattern " + token.getText(), e);
+    }
+  }
+	
+  private static int tagLiteral(final CommonTree token) {
+    final StringBuffer hex = new StringBuffer("0x");
+    final String text = token.getText();
+    hex.append(text.substring(1, 5));
+    hex.append(text.substring(6, 10));
+    return Integer.decode(hex.toString()).intValue();
+  }
+        
+
 	
 	private Variable getVariable(final CommonTree token) {
 		return getVariable(token.getText());
@@ -210,13 +220,12 @@ action returns [Operation op]
 	;
 
 assignment returns [Operation operation]
-	:	^(ASSIGN TAG value) {
-			$operation = new Assignment(decodeTag($TAG), $value.v);
+	:	^(ASSIGN lvalue value) {
+			$operation = new Assignment($lvalue.tp, $value.v);
 		}
 	|	^(NEW TAG ID termlist) {
-			final int tag = decodeTag($TAG);
-			$operation = new Assignment(tag,
-				new GeneratedValue(scope, tag, $ID.getText(), $termlist.tl));
+			$operation = new Assignment(tagPattern($TAG),
+				new GeneratedValue(scope, tagLiteral($TAG), $ID.getText(), $termlist.tl));
 		}
 	;
 	
@@ -228,8 +237,8 @@ constraint returns [List conditions]
 	;
 
 deletion returns [Deletion deletion]
-	:	^(DELETE TAG) {
-			$deletion = new Deletion(decodeTag($TAG));
+	:	^(DELETE lvalue) {
+			$deletion = new Deletion($lvalue.tp);
 		}
 	;
 
@@ -267,7 +276,7 @@ echo returns [Echo echo]
 term returns [Value v]
 	:	STRING	{ $v = new ConstantValue(extractString($STRING)); }
 	|	NUMBER	{ $v = new IntegerValue($NUMBER.getText()); }
-	|	TAG		{ $v = new SingleTagValue(decodeTag($TAG)); }
+	|	TAG		{ $v = new SingleTagValue(tagLiteral($TAG)); }
 	|	ID		{ $v = new VariableValue(getVariable($ID)); }
 	|	^(FUNCTION ID termlist)	{
 	   		try {
@@ -284,6 +293,11 @@ termlist returns [List tl]
 		tl = new ArrayList();
 	}
 	:	(t=term { tl.add(t); })*
+	;
+	
+lvalue returns [TagPattern tp] :
+		t=TAG { $tp = tagPattern($TAG); }
+	|	t=TAGPATTERN { $tp = tagPattern($TAGPATTERN); }
 	;
 	
 value returns [Value v]

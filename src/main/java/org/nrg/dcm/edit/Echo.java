@@ -8,15 +8,11 @@ import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
 
-import com.google.common.collect.ImmutableSortedSet;
-
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public final class Echo implements Operation {
-    private static final SortedSet<Integer> EMPTY = ImmutableSortedSet.of();
-
     private final Value v;
 
     public Echo(final String message) {
@@ -27,6 +23,12 @@ public final class Echo implements Operation {
         this.v = v;
     }
 
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#affects(int)
+     */
+    public boolean affects(final int _) { return false; }
+    
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
@@ -42,21 +44,23 @@ public final class Echo implements Operation {
         return new Action() {
             public void apply() { System.out.print(message); }
             public String toString() { return getName() + ": " + message; }
-            public SortedSet<Integer> getTags() { return EMPTY; }
         };
     }
 
     /*
      * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#getTopTag()
+     */
+    public int getTopTag() {
+        final SortedSet<Integer> tags = v.getTags();
+        return tags.isEmpty() ? 0 : tags.last();
+    }
+    
+    /*
+     * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
      */
     public String apply(final Map<Integer,String> vals) { return null; }
-
-    public SortedSet<Integer> getAffectedTags() { return EMPTY; }
-
-    public SortedSet<Integer> getRequiredTags() { 
-        return v.getTags();
-    }
 
     /*
      * (non-Javadoc)

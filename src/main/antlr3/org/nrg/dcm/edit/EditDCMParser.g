@@ -35,9 +35,11 @@ action	:	assignment | deletion | echo;
 constraint
 	:	(condition CONSTRAINS!)+
 	;
+	
+lvalue	:	TAG | TAGPATTERN;
 		
 assignment
-	:	TAG ASSIGN value -> ^(ASSIGN TAG value)
+	:	lvalue ASSIGN value -> ^(ASSIGN lvalue value)
 	|	TAG ASSIGN NEW ID -> ^(NEW TAG ID)
 	|	TAG ASSIGN NEW ID LEFT termlist RIGHT -> ^(NEW TAG ID termlist)
 	;
@@ -46,7 +48,7 @@ echo	:	ECHO value -> ^(ECHO value)
 	|	ECHO
 	;
 
-deletion:	DELETE TAG -> ^(DELETE TAG)
+deletion:	DELETE lvalue -> ^(DELETE lvalue)
 	;
 
 initialization

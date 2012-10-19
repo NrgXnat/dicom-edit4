@@ -122,21 +122,14 @@ public final class ScriptApplicator {
         astParser = null;
     }
 
-    public SortedSet<Integer> getTags() {
+    public int getTopTag() {
         final SortedSet<Integer> tags = Sets.newTreeSet();
-        for (final Variable v : astParser.getVariables().values()) {
-            final Value iv = v.getInitialValue();
-            if (null != iv) {
-                tags.addAll(v.getInitialValue().getTags());
-            }
-        }
         for (final Statement s : statements) {
-            tags.addAll(s.getAffectedTags());
-            tags.addAll(s.getRequiredTags());
+            tags.add(s.getTopTag());
         }
-        return tags;
+        return tags.last();
     }
-
+    
     public Variable getVariable(final String label) {
         return astParser.getVariable(label);
     }

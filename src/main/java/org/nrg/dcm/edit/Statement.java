@@ -8,9 +8,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.SortedSet;
 
-import org.nrg.dcm.DicomUtils;
-
 import org.dcm4che2.data.DicomObject;
+import org.nrg.dcm.DicomUtils;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
@@ -33,6 +32,15 @@ public class Statement {
         this.c = c;
     }
 
+    public int getTopTag() {
+       final SortedSet<Integer> tags = Sets.newTreeSet();
+       if (null != c) {
+           tags.addAll(c.getTags());
+       }
+       tags.add(op.getTopTag());
+       return tags.last();
+    }
+    
     public boolean isConstrained() { return null != c; }
 
     public boolean matchesConstraint(final File f, final DicomObject o)
@@ -106,17 +114,5 @@ public class Statement {
             }
         }
         return actions;     
-    }
-
-    public SortedSet<Integer> getAffectedTags() {
-        return op.getAffectedTags();
-    }
-
-    public SortedSet<Integer> getRequiredTags() {
-        final SortedSet<Integer> tags = Sets.newTreeSet(op.getRequiredTags());
-        if (null != c) {
-            tags.addAll(c.getTags());
-        }
-        return tags;
     }
 }

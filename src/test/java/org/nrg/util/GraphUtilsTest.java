@@ -18,6 +18,7 @@ import junit.framework.TestCase;
  * @author Kevin A. Archie <karchie@npg.wustl.edu>
  *
  */
+@SuppressWarnings({ "rawtypes", "unchecked" })
 public class GraphUtilsTest extends TestCase {
     private final List asMutableList(final Object[] a) {
 	return new ArrayList(Arrays.asList(a));

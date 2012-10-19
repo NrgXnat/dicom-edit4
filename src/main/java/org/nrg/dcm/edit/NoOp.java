@@ -4,18 +4,14 @@
 package org.nrg.dcm.edit;
 
 import java.util.Map;
-import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
-
-import com.google.common.collect.ImmutableSortedSet;
 
 /**
  * Null operation
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class NoOp extends AbstractOperation {
-    private static final SortedSet<Integer> EMPTY = ImmutableSortedSet.of();
     private static final String id = "NoOp";
 
     public NoOp() { super(id); }
@@ -24,10 +20,15 @@ public class NoOp extends AbstractOperation {
         return new Action() {
             public void apply() {}
             public String toString() { return id; }
-            public SortedSet<Integer> getTags() { return EMPTY; }
         };
     }
 
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#affects(int)
+     */
+    public boolean affects(final int _) { return false; }
+    
     public String apply(Map<Integer,String> vals) {
         return null;
     }
@@ -39,8 +40,11 @@ public class NoOp extends AbstractOperation {
      */
     public boolean equals(Object o) { return o instanceof NoOp; }
 
-    public SortedSet<Integer> getAffectedTags() { return EMPTY; }
-    public SortedSet<Integer> getRequiredTags() { return EMPTY; }
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#getTopTag()
+     */
+    public int getTopTag() { return 0; }
 
     /*
      * (non-Javadoc)
