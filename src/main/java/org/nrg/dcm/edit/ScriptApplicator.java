@@ -1,5 +1,5 @@
 /**
- * Copyright 2009-2011 Washington University
+ * Copyright 2009-2012 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -59,7 +59,7 @@ public final class ScriptApplicator {
             final Map<String,ValueGenerator> generators)
     throws IOException,ScriptEvaluationException {
         if (null == script) {
-            statements = Lists.newArrayList();
+            statements = Collections.emptyList();
             astParser = null;
         } else {
             try {
@@ -118,12 +118,13 @@ public final class ScriptApplicator {
     }
 
     public ScriptApplicator() {
-        statements = Lists.newArrayList();
+        statements = Collections.emptyList();
         astParser = null;
     }
 
     public int getTopTag() {
         final SortedSet<Integer> tags = Sets.newTreeSet();
+        tags.add(0);
         for (final Statement s : statements) {
             tags.add(s.getTopTag());
         }
@@ -131,16 +132,16 @@ public final class ScriptApplicator {
     }
     
     public Variable getVariable(final String label) {
-        return astParser.getVariable(label);
+        return null == astParser ? null : astParser.getVariable(label);
     }
 
     public Map<String,Variable> getVariables() {
-        return astParser.getVariables();
+        return null == astParser ? Collections.<String,Variable>emptyMap() : astParser.getVariables();
     }
 
     public List<Variable> getSortedVariables(final Collection<String> excluding) {
         final Map<Variable,Collection<Variable>> graph = Maps.newLinkedHashMap();
-        for (final Variable v : astParser.getVariables().values()) {
+        for (final Variable v : getVariables().values()) {
             if (!excluding.contains(v.getName())) {
                 final Value iv = v.getInitialValue();
                 final Collection<Variable> dependencies = Lists.newArrayList();
@@ -190,11 +191,15 @@ public final class ScriptApplicator {
     }
 
     public void setGenerator(final String label, final ValueGenerator generator) {
-        astParser.setGenerator(label, generator);
+        if (null != astParser) {
+            astParser.setGenerator(label, generator);
+        }
     }
 
     public void setFunction(final String label, final ScriptFunction function) {
-        astParser.setFunction(label, function);
+        if (null != astParser) {
+            astParser.setFunction(label, function);
+        }
     }
 
 
@@ -203,7 +208,7 @@ public final class ScriptApplicator {
      */
     public static void main(final String args[]) throws Exception {
         final InputStream in;
-        if (0 == args.length || "".equals(args[0])) {
+        if (0 == args.length || "-".equals(args[0])) {
             in = System.in;
         } else {
             in = new FileInputStream(args[0]);
