@@ -69,14 +69,15 @@ public class Assignment extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
-    public Action makeAction(final DicomObject o) throws AttributeException {
+    public Action makeAction(final DicomObject o) throws ScriptEvaluationException {
+        final String v = value.on(o);
         return new Action() {
             public void apply() throws ScriptEvaluationException {
                 try {
-                    o.putString(new int[]{tag}, o.vrOf(tag), value.on(o));
+                    o.putString(new int[]{tag}, o.vrOf(tag), v);
                 } catch (UnsupportedOperationException e) {
                     throw new ScriptEvaluationException("Unable to set attribute "
-                            + TagUtils.toString(tag) + " to \"" + value.on(o) + "\"", e);
+                            + TagUtils.toString(tag) + " to \"" + v + "\"", e);
                 }
             }
 

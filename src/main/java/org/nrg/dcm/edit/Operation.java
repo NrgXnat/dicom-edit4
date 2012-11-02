@@ -21,7 +21,7 @@ public interface Operation {
      * @return
      * @throws AttributeException
      */
-    Action makeAction(DicomObject o) throws AttributeException;
+    Action makeAction(DicomObject o) throws AttributeException,ScriptEvaluationException;
 
     /**
      * Compute the value that results from applying this Operation to
