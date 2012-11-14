@@ -9,7 +9,10 @@ import java.util.Map;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.dcm4che2.util.TagUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.Sets;
@@ -19,17 +22,18 @@ import com.google.common.collect.Sets;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class Assignment extends AbstractOperation {
+    private final Logger logger = LoggerFactory.getLogger(Assignment.class);
     private final TagPattern pattern;
     private final Value value;
 
     public Assignment(final TagPattern tagpat, final Value value) {
-	super("Assign");
-	this.pattern = tagpat;
-	this.value = value;
+        super("Assign");
+        this.pattern = tagpat;
+        this.value = value;
     }
-    
+
     public Assignment(final int tag, final Value value) {
-	this(new TagPattern(tag), value);
+        this(new TagPattern(tag), value);
     }
 
     public Assignment(final Integer tag, final Value value) {
@@ -45,19 +49,19 @@ public class Assignment extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#affects(int)
      */
     public boolean affects(final int tag) {
-	return pattern.apply(tag);
+        return pattern.apply(tag);
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
     public int getTopTag() {
-	final SortedSet<Integer> tags = Sets.newTreeSet(value.getTags());
-	tags.add(pattern.getTopTag());
-	return tags.last();
+        final SortedSet<Integer> tags = Sets.newTreeSet(value.getTags());
+        tags.add(pattern.getTopTag());
+        return tags.last();
     }
-    
+
     /*
      * (non-Javadoc)
      * @see java.lang.Object#equals(java.lang.Object)
@@ -84,20 +88,25 @@ public class Assignment extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
     public Action makeAction(final DicomObject o) throws ScriptEvaluationException {
-	final String v = value.on(o);
-	return new Action() {
-	    public void apply() throws ScriptEvaluationException {
-		for (final int tag : pattern.apply(o)) {
-		    try {
-			o.putString(new int[]{tag}, o.vrOf(tag), v);
+        final String v = value.on(o);
+        return new Action() {
+            public void apply() throws ScriptEvaluationException {
+                for (final int tag : pattern.apply(o)) {
+                    VR vr = o.vrOf(tag);
+                    if (VR.UN.equals(vr)) {
+                        logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tag));
+                        vr = VR.LO;
+                    }
+                    try {
+                        o.putString(new int[]{tag}, vr, v);
 
-		    } catch (UnsupportedOperationException e) {
-			throw new ScriptEvaluationException("Unable to set attribute "
-				+ TagUtils.toString(tag) + " to \"" + v + "\"", e);
-		    }
-		}
+                    } catch (UnsupportedOperationException e) {
+                        throw new ScriptEvaluationException("Unable to set attribute "
+                                + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + v + "\"", e);
+                    }
+                }
 
-	    }
+            }
             public String toString() {
                 return MessageFormat.format("{0}: {1} := {2}",
                         new Object[]{getName(), pattern, v});

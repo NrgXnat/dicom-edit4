@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2012 Radiologics, Inc.
+ * Copyright (c) 2012 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -12,7 +12,6 @@ import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 
 import com.google.common.base.Function;
-import com.google.common.base.Predicate;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 
@@ -20,7 +19,7 @@ import com.google.common.collect.Lists;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class TagPattern implements Predicate<Integer>,Function<DicomObject,Iterable<Integer>> {
+public class TagPattern implements Function<DicomObject,Iterable<Integer>> {
     public static final Character ANY_DIGIT = Character.valueOf('X');
     public static final Character EVEN_DIGIT = Character.valueOf('@');
     public static final Character ODD_DIGIT = Character.valueOf('#');
@@ -133,13 +132,14 @@ public class TagPattern implements Predicate<Integer>,Function<DicomObject,Itera
      * @see com.google.common.base.Predicate#apply(java.lang.Object)
      */
     public boolean apply(@Nullable Integer tag) {
-	if (null == tag) {
-	    return false;
-	}
-	final long t = tag & 0xffffffffL;
-	return (t & exactMask) == exactPart
-		&& matchesMod2(t, evenMask, 0)
-		&& matchesMod2(t, oddMask, 1);
+        if (null == tag) {
+            return false;
+        }
+
+        final long t = tag & 0xffffffffL;
+        return (t & exactMask) == exactPart
+                && matchesMod2(t, evenMask, 0)
+                && matchesMod2(t, oddMask, 1);
     }
     
     /**
