@@ -3,7 +3,7 @@
 // Copyright (c) 2012 Washington University
 // Author: Kevin A. Archie <karchie@wustl.edu>
 // NOTE: requires DicomEdit v3.0.0 or later
-(0012,0064) := "YES"                 // Patient Identity Removed
+(0012,0062) := "YES"                 // Patient Identity Removed
 (0008,0050) ~ ".+" : (0008,0050) := ""  // Accession Number
 -(0018,4000)                         // Acquisition Comments
 -(0040,0555)                         // Acquisition Context Sequence
