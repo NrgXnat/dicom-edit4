@@ -136,8 +136,18 @@ public final class DicomUtils {
         } else if (null == time) {
             return date;
         } else {
-            // Both date and time are local time; don't include the offset from GMT twice.
-            return new Date(date.getTime() + time.getTime() + TIME_ZONE.getOffset(date.getTime()));
+        	if(TIME_ZONE.inDaylightTime(date)) {
+        		Calendar localTime = Calendar.getInstance(TIME_ZONE);
+        		localTime.setTime(date);
+        		
+        		Calendar fixTime = Calendar.getInstance();
+        		fixTime.setTime(time);
+        		localTime.set(Calendar.HOUR_OF_DAY, fixTime.get(Calendar.HOUR_OF_DAY));
+        		localTime.set(Calendar.MINUTE, fixTime.get(Calendar.MINUTE));
+        		return new Date(localTime.getTimeInMillis());
+        	} else {
+        		return new Date(date.getTime() + time.getTime() + TIME_ZONE.getOffset(date.getTime()));
+        	}
         }
     }
 }
