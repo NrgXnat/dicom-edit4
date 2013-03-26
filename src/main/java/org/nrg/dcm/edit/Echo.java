@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2006-2011 Washington University
+ * Copyright (c) 2006-2013 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -28,7 +28,7 @@ public final class Echo implements Operation {
      * @see org.nrg.dcm.edit.Operation#affects(int)
      */
     public boolean affects(final int _) { return false; }
-    
+
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
@@ -40,7 +40,6 @@ public final class Echo implements Operation {
             m = "[uninterpretable: " + v + "]";
         }
         final String message = m;
-
         return new Action() {
             public void apply() { System.out.print(message); }
             public String toString() { return getName() + ": " + message; }
@@ -55,12 +54,21 @@ public final class Echo implements Operation {
         final SortedSet<Integer> tags = v.getTags();
         return tags.isEmpty() ? 0 : tags.last();
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
      */
-    public String apply(final Map<Integer,String> vals) { return null; }
+    public String apply(final Map<Integer,String> vals) {
+        String m;
+        try {
+            m = v.on(vals);
+        } catch (ScriptEvaluationException e) {
+            m = "[uninterpretable: " + v + "]";
+        }
+        System.out.print(m);
+        return null;
+    }
 
     /*
      * (non-Javadoc)

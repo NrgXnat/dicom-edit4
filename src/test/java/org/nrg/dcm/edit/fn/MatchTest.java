@@ -62,4 +62,13 @@ public class MatchTest extends TestCase {
                 new IntegerValue("1")
         })).on(o4));
     }
+    
+    public void testApplyNullValue() throws ScriptEvaluationException,IOException {
+        final ScriptFunction match = new Match();
+        assertNull(match.apply(Arrays.asList(new Value[] {
+                new ConstantValue(null),
+                new ConstantValue(".*_(v[0-9]+)_.*"),
+                new IntegerValue("0")
+        })).on(context));
+    }
 }
