@@ -72,8 +72,15 @@ public final class Match implements ScriptFunction {
         };
     }
 
-    private static String evaluate(final String value, final String pattern, final int group) {
-        final Matcher m = Pattern.compile(pattern).matcher(value);
-        return m.matches() ? m.group(group) : null;
+    private static String evaluate(final String value, final String pattern, final int group)
+            throws ScriptEvaluationException {
+        if (null == pattern) {
+            throw new ScriptEvaluationException("match pattern is null");
+        } else if (null == value) {
+            return null;
+        } else {
+            final Matcher m = Pattern.compile(pattern).matcher(value);
+            return m.matches() ? m.group(group) : null;
+        }
     }
 }

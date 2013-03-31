@@ -50,7 +50,16 @@ public final class Echo implements Operation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
      */
-    public String apply(final Map<Integer,String> vals) { return null; }
+    public String apply(final Map<Integer,String> vals) {
+        String m;
+        try {
+            m = v.on(vals);
+        } catch (ScriptEvaluationException e) {
+            m = "[uninterpretable: " + v + "]";
+        }
+        System.out.print(m);
+        return null;
+    }
 
     public SortedSet<Integer> getAffectedTags() { return EMPTY; }
 
