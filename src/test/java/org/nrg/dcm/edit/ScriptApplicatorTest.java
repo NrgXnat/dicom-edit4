@@ -12,6 +12,7 @@ import java.util.Set;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
+import org.dcm4che2.util.UIDUtils;
 import org.nrg.dcm.DicomUtils;
 
 import com.google.common.base.Function;
@@ -74,6 +75,8 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_USE_FORMAT = "(0008,103e) := format[\"{0}_{1}\", (0008,103e), \"extended\"]\n";
 
     private static final String S_USE_REPLACE = "(0008,103e) := replace[(0008,103e), \"_\", \":\"]\n";
+    
+    private static final String S_USE_HASHUID = "(0020,000d) := hashUID[(0020,000d)]\n";
 
     private static final String S_DESCRIPTION = "describe foo \"Description\"\nbar := foo\n";
 
@@ -110,7 +113,7 @@ public class ScriptApplicatorTest extends TestCase {
         };
         final DicomObject do4 = loader.apply(f4);
         //	final DicomObject do5 = (DicomObject)loader.apply(f5);
-        final DicomObject do6 = (DicomObject)loader.apply(f6);
+        final DicomObject do6 = loader.apply(f6);
 
         final ScriptApplicator s_assign = new ScriptApplicator(bytes(S_ASSIGN));
         assertEquals(S_ASSIGN_TAGS, s_assign.getTags());
@@ -190,6 +193,11 @@ public class ScriptApplicatorTest extends TestCase {
         final ScriptApplicator s_use_replace = new ScriptApplicator(bytes(S_USE_REPLACE));
         final DicomObject do4_use_replace = s_use_replace.apply(f4);
         assertEquals("t1:mpr:1mm:p2:pos50", do4_use_replace.getString(Tag.SeriesDescription));
+        
+        final ScriptApplicator s_use_hashUID = new ScriptApplicator(bytes(S_USE_HASHUID));
+        final DicomObject do4_use_hashUID = s_use_hashUID.apply(f4);
+        assertTrue(UIDUtils.isValidUID(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
+        assertFalse(do4.getString(Tag.StudyInstanceUID).equals(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
     }
 
     public void testGetSortedVariables() throws Exception {
