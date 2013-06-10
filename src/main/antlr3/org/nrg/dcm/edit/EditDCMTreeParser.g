@@ -118,6 +118,42 @@ options {
 			return v;
 		}
 	}
+
+	/**
+	 * Unify the provided variable with matching variables in this environment.
+	 * If a similarly-named variable already exists in this environment, replace
+	 * that one with the provided v and return v. Otherwise, do not add v to the
+	 * environment and return null.
+	 * If v has no initial value set, but the previous variable does, v's initial
+	 * value is set to that of the previous variable.
+	 * @param v Variable that should replace any similarly-named variables in
+	 *           this parser's environment.
+	 * @return v if a similarly-named variable already existed here, null otherwise
+	 */
+	public Variable unify(final Variable v) {
+		final String cname = v.getName().toLowerCase();
+		final Variable vold = variables.get(cname);
+		if (null == vold) {
+			return null;
+		} else {
+			variables.put(cname, v);
+			if (null == v.getInitialValue()) {
+				try {
+					v.setInitialValue(vold.getInitialValue());
+				} catch (MultipleInitializationException e) {
+					// really shouldn't happen
+					throw new RuntimeException(e);
+				}
+			}
+			for (final Variable var : variables.values()) {
+				final Value iv = var.getInitialValue();
+				if (null != iv) {
+					iv.replace(v);
+				}
+			}
+			return v;
+		}
+	}
 	
 	public final Map<String,Variable> getVariables() {
 		return Collections.unmodifiableMap(variables);
@@ -145,7 +181,7 @@ options {
 	}
 	
 	/**************************************************************************
-	 * TODO: temp for testing only
+	 * testing only
 	 **************************************************************************/
 	private static void process(final ANTLRStringStream input) throws RecognitionException {
 	  final EditDCMLexer lexer = new EditDCMLexer(input);
@@ -179,7 +215,7 @@ options {
   }
   
   /**************************************************************************
-   * TODO: temp for testing only
+   * testing only
    **************************************************************************/
 }
 

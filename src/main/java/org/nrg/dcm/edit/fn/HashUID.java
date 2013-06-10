@@ -75,6 +75,10 @@ public final class HashUID implements ScriptFunction {
                     throw new ScriptEvaluationException(t);
                 }
             }
+            
+            public void replace(final Variable v) {
+                sv.replace(v);
+            }
         };
     }
 

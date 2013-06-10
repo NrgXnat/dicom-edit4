@@ -61,13 +61,13 @@ public class ScriptApplicatorTest extends TestCase {
 
     private static final String S_COMMENT = "// (0008,103e) := \"foo\"\n(0008,103e) := \"bar\"\n";
 
-    private static final String S_USE_VARIABLE = "(0008,103e) := studyDescription\n";
+    private static final String S_USE_VAR = "(0008,103e) := studyDescription\n";
 
     private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring[(0008,0020),2,8]\n";
 
     private static final String S_NEW_UID = "(0020,000E) := new UID";
 
-    private static final String S_INIT_VAR = "studyDescription := \"var init\"\n(0008,103e) := studyDescription\n";
+    private static final String S_INIT_VAR = "studyDescription := \"var init\"\n";
 
     private static final String S_USE_FORMAT = "(0008,103e) := format[\"{0}_{1}\", (0008,103e), \"extended\"]\n";
 
@@ -80,6 +80,21 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_EXPORT_FIELD = "export foo \"baz:/my/export/path\"\nbar := foo\n";
 
     private static final String S_HIDDEN = "foo := \"bar\"\ndescribe foo hidden\n";
+    
+    private static final String S_INIT_VAR_FROM_TAG = "patientID := (0010,0020)\n";
+    
+    private static final String S_USE_FORMAT_FROM_VAR = "(0008,1030) := format[\"{0}_{1}\", (0008,1030), patientID]\n";
+ 
+    private static final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
+        public DicomObject apply(final File f) {
+            try {
+                return DicomUtils.read(f);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    };
+
 
     private ByteArrayInputStream bytes(final String s) {
         return new ByteArrayInputStream(s.getBytes());
@@ -99,15 +114,6 @@ public class ScriptApplicatorTest extends TestCase {
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(java.io.File)}.
      */
     public void testApplyFile() throws Exception {
-        final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
-            public DicomObject apply(final File f) {
-                try {
-                    return DicomUtils.read(f);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        };
         final DicomObject do4 = loader.apply(f4);
         //	final DicomObject do5 = (DicomObject)loader.apply(f5);
         final DicomObject do6 = loader.apply(f6);
@@ -159,7 +165,7 @@ public class ScriptApplicatorTest extends TestCase {
         final DicomObject do4_comment = s_comment.apply(f4);
         assertEquals("bar", do4_comment.getString(Tag.SeriesDescription));
 
-        final ScriptApplicator s_use_variable = new ScriptApplicator(bytes(S_USE_VARIABLE));
+        final ScriptApplicator s_use_variable = new ScriptApplicator(bytes(S_USE_VAR));
         final Variable studyDescVar = s_use_variable.getVariable("studyDescription");
         studyDescVar.setValue("my study");
         final DicomObject do5_use_variable = s_use_variable.apply(f5);
@@ -176,7 +182,7 @@ public class ScriptApplicatorTest extends TestCase {
         assertEquals(do4.getString(Tag.StudyInstanceUID), do4_new_uid.getString(Tag.StudyInstanceUID));
         assertFalse(do4.getString(Tag.SeriesInstanceUID).equals(do4_new_uid.getString(Tag.SeriesInstanceUID)));
 
-        final ScriptApplicator s_init_var = new ScriptApplicator(bytes(S_INIT_VAR));
+        final ScriptApplicator s_init_var = new ScriptApplicator(bytes(S_INIT_VAR + S_USE_VAR));
         final DicomObject do6_init_var = s_init_var.apply(f6);
         assertEquals("var init", do6_init_var.getString(Tag.SeriesDescription));
 
@@ -227,5 +233,30 @@ public class ScriptApplicatorTest extends TestCase {
         final ScriptApplicator a2 = new ScriptApplicator(bytes(S_DESCRIPTION));
         final Variable f2 = a2.getVariable("foo");
         assertFalse(f2.isHidden());
+    }
+    
+    public void testUnify() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_INIT_VAR));
+        final ScriptApplicator a2 = new ScriptApplicator(bytes(S_USE_VAR));
+        final Variable a1StudyDesc = a1.getVariable("studyDescription");
+        final Variable a2StudyDesc = a2.getVariable("studyDescription");
+        assertNotSame(a2StudyDesc, a1StudyDesc);
+        assertNull(a2StudyDesc.getInitialValue());
+        a2.unify(a1StudyDesc);
+        assertSame(a1.getVariable("studyDescription"), a2.getVariable("studyDescription"));
+    }
+    
+    public void testUnifyNestedValues() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_INIT_VAR_FROM_TAG));
+        final ScriptApplicator a2 = new ScriptApplicator(bytes(S_USE_FORMAT_FROM_VAR));
+        
+        final DicomObject do4 = loader.apply(f4);
+        assertEquals("head^DHead", do4.getString(Tag.StudyDescription));
+        assertEquals("head^DHead_null", a2.apply(f4).getString(Tag.StudyDescription));
+        
+        for (final Variable v : a1.getVariables().values()) {
+            a2.unify(v);
+        }
+        assertEquals("head^DHead_Sample ID", a2.apply(f4).getString(Tag.StudyDescription));
     }
 }

@@ -55,6 +55,12 @@ public class Deletion extends AbstractOperation {
     
     /*
      * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable _) {}
+    
+    /*
+     * (non-Javadoc)
      * @see java.lang.Object#toString()
      */
     public String toString() {

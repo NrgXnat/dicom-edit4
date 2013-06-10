@@ -50,6 +50,12 @@ public final class ConstantValue implements Value {
 
     /*
      * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable _) {}
+    
+    /*
+     * (non-Javadoc)
      * @see java.lang.Object#toString()
      */
     public String toString() {

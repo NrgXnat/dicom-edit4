@@ -55,4 +55,10 @@ public final class IntegerValue implements Value {
     }
 
     public int getValue() { return val; }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable _) {}
 }

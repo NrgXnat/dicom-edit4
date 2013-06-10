@@ -72,6 +72,14 @@ public final class Echo implements Operation {
 
     /*
      * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable var) {
+        v.replace(var);
+    }
+    
+    /*
+     * (non-Javadoc)
      * @see java.lang.Object#toString()
      */
     public String toString() { return v.toString(); }

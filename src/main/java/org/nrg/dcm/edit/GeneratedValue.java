@@ -75,4 +75,14 @@ public class GeneratedValue implements Value {
         }
         return scope.getValue(label, tag, m.get(tag), values);
     }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable var) {
+        for (final Value val : params) {
+            val.replace(var);
+        }
+    }
 }

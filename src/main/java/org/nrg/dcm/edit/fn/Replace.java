@@ -77,6 +77,16 @@ public final class Replace implements ScriptFunction {
                 tags.addAll(post.getTags());
                 return tags;
             }
+            
+            /*
+             * (non-Javadoc)
+             * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+             */
+            public void replace(final Variable v) {
+                original.replace(v);
+                pre.replace(v);
+                post.replace(v);
+            }
         };
     }
 }

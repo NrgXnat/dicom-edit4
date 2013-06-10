@@ -38,6 +38,10 @@ public class GetURL implements ScriptFunction {
             public String on(Map<Integer,String> m) throws ScriptEvaluationException {
                 return request(url.on(m));
             }
+            
+            public void replace(final Variable v) {
+                url.replace(v);
+            }
         };
     }
 

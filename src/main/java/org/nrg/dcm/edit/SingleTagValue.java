@@ -61,6 +61,12 @@ public final class SingleTagValue implements Value {
     public String on(final Map<Integer,String> m) {
         return m.get(tag);
     }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable _) {}
 
     /*
      * (non-Javadoc)

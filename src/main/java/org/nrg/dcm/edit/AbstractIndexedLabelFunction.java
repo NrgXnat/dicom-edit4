@@ -82,6 +82,10 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 		return valueFor(format.on(o));
 	    }
 	    
+	    public void replace(final Variable v) {
+	        format.replace(v);
+	    }
+	    
 	    public Set<Variable> getVariables() { return format.getVariables(); }
 	    
 	    public SortedSet<Integer> getTags() { return format.getTags(); }

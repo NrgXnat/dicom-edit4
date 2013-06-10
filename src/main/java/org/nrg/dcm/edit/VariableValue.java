@@ -21,7 +21,7 @@ import com.google.common.collect.ImmutableSortedSet;
 public final class VariableValue implements Value {
     private final Logger logger = LoggerFactory.getLogger(VariableValue.class);
     private final SortedSet<Integer> EMPTY = ImmutableSortedSet.of();
-    private final Variable variable;
+    private Variable variable;
 
     public VariableValue(final Variable variable) {
         this.variable = variable;
@@ -70,6 +70,16 @@ public final class VariableValue implements Value {
         }
     }
 
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable v) {
+        if (v.equals(variable)) {
+            variable = v;
+        }
+    }
+    
     /*
      * (non-Javadoc)
      * @see java.lang.Object#toString()

@@ -69,6 +69,15 @@ public final class Match implements ScriptFunction {
             public String on(Map<Integer,String> m) throws ScriptEvaluationException {
                 return evaluate(value.on(m), pattern.on(m), group);
             }
+            
+            /*
+             * (non-Javadoc)
+             * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+             */
+            public void replace(final Variable var) {
+                value.replace(var);
+                pattern.replace(var);
+            }
         };
     }
 

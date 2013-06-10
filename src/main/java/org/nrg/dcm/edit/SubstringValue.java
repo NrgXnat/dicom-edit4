@@ -14,7 +14,7 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public final class SubstringValue implements Value {
-    private final Value base;
+    private Value base;
     private final int beginIndex, endIndex;
 
     public SubstringValue(final Value base, final int beginIndex, final int endIndex) {
@@ -63,5 +63,13 @@ public final class SubstringValue implements Value {
      */
     public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
         return substring(base.on(m));
+    }
+    
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable v) {
+        base.replace(v);
     }
 }

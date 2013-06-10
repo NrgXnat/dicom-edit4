@@ -43,6 +43,10 @@ public final class Lowercase implements ScriptFunction {
             public Set<Variable> getVariables() { return v.getVariables(); }
 
             public SortedSet<Integer> getTags() { return v.getTags(); }
+            
+            public void replace(final Variable var) {
+                v.replace(var);
+            }
         };
     }
 

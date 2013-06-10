@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2006-2011 Washington University
+ * Copyright (c) 2006-2013 Washington University
  */
 
 package org.nrg.dcm.edit;
@@ -44,4 +44,11 @@ public interface Operation {
      * @return String name of this operation
      */
     String getName();
+    
+    /**
+     * Uses the provided Variable v to replace any similarly-named Variables
+     * inside this Operation; this is for value unification across scripts.
+     * @param v
+     */
+    void replace(Variable v);
 }

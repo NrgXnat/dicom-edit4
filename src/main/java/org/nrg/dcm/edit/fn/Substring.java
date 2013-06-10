@@ -44,6 +44,9 @@ public final class Substring implements ScriptFunction {
             public String on(Map<Integer,String> m) throws ScriptEvaluationException {
                 return s.on(m).substring(start, end);
             }
+            public void replace(final Variable v) {
+                s.replace(v);
+            }
         };
     }
 }

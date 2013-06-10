@@ -202,10 +202,28 @@ public final class ScriptApplicator {
         }
     }
 
-
     /**
-     * @param args
+     * Unify the provided variable with matching variables in this environment.
+     * If a similarly-named variable already exists in this environment, replace
+     * that one with the provided v and return v. Otherwise, do not add v to the
+     * environment and return null.
+     * If v has no initial value set, but the previous variable does, v's initial
+     * value is set to that of the previous variable.
+     * @param v Variable that should replace any similarly-named variables in
+     *           this parser's environment.
+     * @return v if a similarly-named variable already existed here, null otherwise
      */
+    public Variable unify(final Variable v) {
+        final Variable vn = astParser.unify(v);
+        for (final Statement s : statements) {
+            final Operation o = s.getOperation();
+            if (null != o) {
+                o.replace(v);
+            }
+        }
+        return vn;
+    }
+
     public static void main(final String args[]) throws Exception {
         final InputStream in;
         if (0 == args.length || "-".equals(args[0])) {

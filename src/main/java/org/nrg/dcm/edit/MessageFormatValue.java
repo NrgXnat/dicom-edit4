@@ -36,13 +36,12 @@ public final class MessageFormatValue implements Value {
 
         // Sort out the dependencies
         final Set<Integer> tags = Sets.newLinkedHashSet();
-        final Set<Variable> vars = Sets.newLinkedHashSet();
+        variables = Sets.newLinkedHashSet();
         for (final Value value : values) {
             tags.addAll(value.getTags());
-            vars.addAll(value.getVariables());
+            variables.addAll(value.getVariables());
         }
         this.tags = ImmutableSortedSet.copyOf(tags);
-        this.variables = Collections.unmodifiableSet(vars);
     }
 
     public MessageFormatValue(final String format, final Iterable<? extends Value> values) {
@@ -87,6 +86,17 @@ public final class MessageFormatValue implements Value {
         return MessageFormat.format(format.on(m), vals);
     }
 
+    public void replace(final Variable var) {
+        format.replace(var);
+        for (final Value val : values) {
+            val.replace(var);
+        }
+        if (variables.contains(var)) {
+            variables.remove(var);
+            variables.add(var);
+        }
+    }
+    
     /*
      * (non-Javadoc)
      * @see java.lang.Object#equals(java.lang.Object)

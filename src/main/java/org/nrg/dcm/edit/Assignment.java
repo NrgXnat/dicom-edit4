@@ -116,6 +116,14 @@ public class Assignment extends AbstractOperation {
 
     /*
      * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable v) {
+        value.replace(v);
+    }
+    
+    /*
+     * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
      */
     public String apply(final Map<Integer,String> vals) throws ScriptEvaluationException {

@@ -48,6 +48,12 @@ public class NoOp extends AbstractOperation {
 
     /*
      * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
+     */
+    public void replace(final Variable _) {}
+    
+    /*
+     * (non-Javadoc)
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() { return 41; }
