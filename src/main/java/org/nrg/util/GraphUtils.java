@@ -58,12 +58,15 @@ public final class GraphUtils {
         final Set<X> resolved = Sets.newLinkedHashSet();
         for (final Iterator<Map.Entry<X,Collection<X>>> mei = graph.entrySet().iterator(); mei.hasNext(); ) {
             final Map.Entry<X,Collection<X>> me = mei.next();
-            if (me.getValue().isEmpty()) {
-                resolved.add(me.getKey());
+            final X node = me.getKey();
+            final Collection<X> edges = me.getValue();
+            edges.remove(node); // ignore edges from a node to itself
+            if (edges.isEmpty()) {
+                resolved.add(node);
                 mei.remove();
             }
         }
-
+        
         final List<X> sorted = new ArrayList<X>(graph.size());
         while (!resolved.isEmpty()) {
             // Move one element (x) from the resolved bin to the final sorted list.
