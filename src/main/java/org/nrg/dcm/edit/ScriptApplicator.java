@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
@@ -155,6 +156,18 @@ public final class ScriptApplicator {
                 graph.put(v, dependencies);
             }
         }
+        
+        // Don't let externally- but not internally-defined variables get
+        // in the way of our dependency resolution.
+        for (final Collection<Variable> dependencies : graph.values()) {
+            for (final Iterator<Variable> i = dependencies.iterator(); i.hasNext(); ) {
+                if (!graph.containsKey(i.next())) {
+                    i.remove();
+                }
+            }
+        }
+        
+        logger.trace("sorting variable dependencies: {}", graph);
         return GraphUtils.topologicalSort(graph);
     }
 
