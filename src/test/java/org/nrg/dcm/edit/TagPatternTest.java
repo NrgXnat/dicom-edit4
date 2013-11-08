@@ -34,6 +34,8 @@ public class TagPatternTest extends TestCase {
 	assertTrue(tp1.apply(0x00010001));
 	assertFalse(tp1.apply(0x00000000));
 	assertFalse(tp1.apply(0x00000001));
+    assertTrue(tp1.apply(0x00190010));
+    assertFalse(tp1.apply(0x00080005));
 	
 	final TagPattern tp2 = new TagPattern("001@,XXXX");
 	assertTrue(tp2.apply(0x00101234));
@@ -81,5 +83,8 @@ public class TagPatternTest extends TestCase {
 	assertEquals(0x001000f0, tp3.getTopTag());	
 	final TagPattern tp4 = new TagPattern("00X0,00#0");	// any+even tag
 	assertEquals(0x00f000f0, tp4.getTopTag());
+	final TagPattern tp5 = new TagPattern("XXX#,XXXX"); // private tag
+	final int top = tp5.getTopTag();
+	assertEquals(0xffffffff, top);
     }
 }

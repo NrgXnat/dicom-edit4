@@ -84,6 +84,8 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_INIT_VAR_FROM_TAG = "patientID := (0010,0020)\n";
     
     private static final String S_USE_FORMAT_FROM_VAR = "(0008,1030) := format[\"{0}_{1}\", (0008,1030), patientID]\n";
+    
+    private static final String S_REMOVE_PRIVATE = "-(XXX#,XXXX)\n";
  
     private static final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
         public DicomObject apply(final File f) {
@@ -258,5 +260,21 @@ public class ScriptApplicatorTest extends TestCase {
             a2.unify(v);
         }
         assertEquals("head^DHead_Sample ID", a2.apply(f4).getString(Tag.StudyDescription));
+    }
+    
+    public void testRemovePrivate() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_REMOVE_PRIVATE));
+        final DicomObject do4 = loader.apply(f4);
+        assertTrue(do4.contains(0x00185100));
+        assertTrue(do4.contains(0x00190010));
+        assertTrue(do4.contains(0x00191008));
+        assertTrue(do4.contains(0x00191009));
+        assertTrue(do4.contains(0x00290010));
+        final DicomObject do4a = a1.apply(f4);
+        assertTrue(do4a.contains(0x00185100));
+        assertFalse(do4a.contains(0x00190010));
+        assertFalse(do4a.contains(0x00191008));
+        assertFalse(do4a.contains(0x00191009));
+        assertFalse(do4a.contains(0x00290010));
     }
 }

@@ -25,7 +25,7 @@ public class TagPattern implements Function<DicomObject,Iterable<Integer>> {
     public static final Character ODD_DIGIT = Character.valueOf('#');
     public static final ImmutableSet<Character> HEX_DIGITS = ImmutableSet.of('0','1','2','3','4','5','6','7','8','9','a','A','b','B','c','C','d','D','e','E','f','F');
 
-    private static final long MASK_ALL = 0xffffffffL, MAX_EVEN = 0xeeeeeeee, MAX_ODD = 0xffffffff;
+    private static final long MASK_ALL = 0xffffffffL, MAX_EVEN = 0xeeeeeeeeL, MAX_ODD = 0xffffffffL;
     
     private static boolean matchesMod2(long v, long mask, final int mod2) {
 	while (mask != 0) {
