@@ -29,8 +29,8 @@ class SimpleConstraintMatch implements ConstraintMatch {
         this(tag.intValue(), pattern);
     }
 
-    public SortedSet<Integer> getTags() {
-        return ImmutableSortedSet.of(tag);
+    public SortedSet<Long> getTags() {
+        return ImmutableSortedSet.of(0xffffffffL & tag);
     }
 
     final String getPattern() { return pattern; }

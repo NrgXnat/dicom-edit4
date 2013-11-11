@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2006-2011 Washington University
+ * Copyright (c) 2006-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -56,8 +56,8 @@ public class Assignment extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
-    public int getTopTag() {
-        final SortedSet<Integer> tags = Sets.newTreeSet(value.getTags());
+    public long getTopTag() {
+        final SortedSet<Long> tags = Sets.newTreeSet(value.getTags());
         tags.add(pattern.getTopTag());
         return tags.last();
     }
@@ -91,7 +91,8 @@ public class Assignment extends AbstractOperation {
         final String v = value.on(o);
         return new Action() {
             public void apply() throws ScriptEvaluationException {
-                for (final int tag : pattern.apply(o)) {
+                for (final long ltag : pattern.apply(o)) {
+                    final int tag = (int)ltag;
                     VR vr = o.vrOf(tag);
                     if (VR.UN.equals(vr)) {
                         logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tag));
@@ -99,7 +100,6 @@ public class Assignment extends AbstractOperation {
                     }
                     try {
                         o.putString(new int[]{tag}, vr, v);
-
                     } catch (UnsupportedOperationException e) {
                         throw new ScriptEvaluationException("Unable to set attribute "
                                 + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + v + "\"", e);

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010-2012 Washington University
+ * Copyright (c) 2010-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -33,7 +33,7 @@ public final class IntegerValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() { return ImmutableSortedSet.of(); }
+    public SortedSet<Long> getTags() { return ImmutableSortedSet.of(); }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getVariables()

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2006-2012 Washington University
+ * Copyright (c) 2006-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -23,8 +23,8 @@ abstract class AbstractValueConstraint implements ConstraintMatch {
 
     abstract protected boolean matches(String pattern, String value) throws ScriptEvaluationException;
 
-    public SortedSet<Integer> getTags() {
-        final ImmutableSortedSet.Builder<Integer> tags = ImmutableSortedSet.naturalOrder();
+    public SortedSet<Long> getTags() {
+        final ImmutableSortedSet.Builder<Long> tags = ImmutableSortedSet.naturalOrder();
         tags.addAll(left.getTags());
         tags.addAll(right.getTags());
         return tags.build();

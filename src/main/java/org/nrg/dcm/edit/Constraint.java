@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2006-2011 Washington University
+ * Copyright (c) 2006-2013 Washington University
  */
 package org.nrg.dcm.edit;
 
@@ -45,7 +45,7 @@ public class Constraint {
         return files.isEmpty() || files.contains(f);
     }
 
-    public SortedSet<Integer> getTags() {
+    public SortedSet<Long> getTags() {
         return m.getTags();
     }
 

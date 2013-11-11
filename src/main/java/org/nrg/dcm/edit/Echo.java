@@ -50,8 +50,8 @@ public final class Echo implements Operation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
-    public int getTopTag() {
-        final SortedSet<Integer> tags = v.getTags();
+    public long getTopTag() {
+        final SortedSet<Long> tags = v.getTags();
         return tags.isEmpty() ? 0 : tags.last();
     }
 

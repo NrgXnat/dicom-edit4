@@ -37,7 +37,7 @@ public interface Operation {
      * Maximum tag value potentially required for or modified by this operation.
      * @return
      */
-    int getTopTag();
+    long getTopTag();
 
     /**
      * Returns the name of this operation

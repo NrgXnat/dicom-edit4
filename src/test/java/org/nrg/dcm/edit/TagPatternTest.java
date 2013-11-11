@@ -59,17 +59,17 @@ public class TagPatternTest extends TestCase {
     public void testApplyDicomObject() throws ScriptEvaluationException,IOException {
 	final DicomObject o = DicomUtils.read(f4);
 	final TagPattern tp1 = new TagPattern("0010,0020");	// extant tag
-	assertEquals(Lists.newArrayList(Integer.valueOf(0x00100020)), tp1.apply(o));
+	assertEquals(Lists.newArrayList(Long.valueOf(0x00100020)), tp1.apply(o));
 	
 	final TagPattern tp2 = new TagPattern("0010,0028");	// nonexistent tag
-	assertEquals(Lists.newArrayList(Integer.valueOf(0x00100028)), tp2.apply(o));
+	assertEquals(Lists.newArrayList(Long.valueOf(0x00100028)), tp2.apply(o));
 	
 	final TagPattern tp3 = new TagPattern("0010,00@0");	// a few even tags
-	assertEquals(Lists.newArrayList(Integer.valueOf(0x00100020), Integer.valueOf(0x00100040)),
+	assertEquals(Lists.newArrayList(Long.valueOf(0x00100020), Long.valueOf(0x00100040)),
 		tp3.apply(o));
 	
 	final TagPattern tp4 = new TagPattern("0010,00#0");	// a few odd tags
-	assertEquals(Lists.newArrayList(Integer.valueOf(0x00100010), Integer.valueOf(0x00100030)),
+	assertEquals(Lists.newArrayList(Long.valueOf(0x00100010), Long.valueOf(0x00100030)),
 		tp4.apply(o));
 
     }
@@ -84,7 +84,7 @@ public class TagPatternTest extends TestCase {
 	final TagPattern tp4 = new TagPattern("00X0,00#0");	// any+even tag
 	assertEquals(0x00f000f0, tp4.getTopTag());
 	final TagPattern tp5 = new TagPattern("XXX#,XXXX"); // private tag
-	final int top = tp5.getTopTag();
-	assertEquals(0xffffffff, top);
+	final long top = tp5.getTopTag();
+	assertEquals(0xffffffffL, top);
     }
 }

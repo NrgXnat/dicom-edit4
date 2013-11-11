@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009-2011 Washington University
+ * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -18,7 +18,7 @@ import com.google.common.collect.ImmutableSortedSet;
  *
  */
 public final class SingleTagValue implements Value {
-    private final int tag;
+    private final long tag;
 
     public SingleTagValue(final int tag) {
         this.tag = tag;
@@ -30,7 +30,7 @@ public final class SingleTagValue implements Value {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() {
+    public SortedSet<Long> getTags() {
         return ImmutableSortedSet.of(tag);
     }
 
@@ -48,7 +48,7 @@ public final class SingleTagValue implements Value {
     public String on(final DicomObject o)
     throws ScriptEvaluationException {
         try {
-            return DicomUtils.getString(o, tag);
+            return DicomUtils.getString(o, (int)tag);
         } catch (AttributeVRMismatchException e) {
             throw new ScriptEvaluationException(e);
         }
@@ -59,7 +59,7 @@ public final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map<Integer,String> m) {
-        return m.get(tag);
+        return m.get(Long.valueOf(tag).intValue());
     }
     
     /*
@@ -81,7 +81,7 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        return tag;
+        return (int)tag;
     }
 
     /*
@@ -89,6 +89,6 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-        return "value-of" + TagUtils.toString(tag);
+        return "value-of" + TagUtils.toString((int)tag);
     }
 }

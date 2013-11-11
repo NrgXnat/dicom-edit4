@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2012 Washington University
+ * Copyright (c) 2012-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit.fn;
 
@@ -50,7 +50,7 @@ public final class HashUID implements ScriptFunction {
                 return sv.getVariables();
             }
 
-            public SortedSet<Integer> getTags() {
+            public SortedSet<Long> getTags() {
                 return sv.getTags();
             }
 

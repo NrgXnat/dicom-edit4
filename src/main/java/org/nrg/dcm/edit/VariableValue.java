@@ -19,8 +19,8 @@ import com.google.common.collect.ImmutableSortedSet;
  *
  */
 public final class VariableValue implements Value {
+    private static final SortedSet<Long> EMPTY = ImmutableSortedSet.of();
     private final Logger logger = LoggerFactory.getLogger(VariableValue.class);
-    private final SortedSet<Integer> EMPTY = ImmutableSortedSet.of();
     private Variable variable;
 
     public VariableValue(final Variable variable) {
@@ -31,7 +31,7 @@ public final class VariableValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() { return EMPTY; }
+    public SortedSet<Long> getTags() { return EMPTY; }
 
     /*
      * (non-Javadoc)

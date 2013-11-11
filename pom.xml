@@ -40,7 +40,7 @@
   <groupId>org.nrg</groupId>
   <artifactId>DicomEdit</artifactId>
   <packaging>jar</packaging>
-  <version>3.1.0</version>
+  <version>4.0.0</version>
   <name>DicomEdit</name>
   <description>Language for modifying DICOM metadata</description>
   <url>http://nrg.wustl.edu</url>
@@ -82,7 +82,7 @@
     <dependency>
       <groupId>org.json</groupId>
       <artifactId>json</artifactId>
-      <version>20090211</version>
+      <version>20131018</version>
     </dependency>
     <dependency>
     	<groupId>org.slf4j</groupId>
@@ -128,7 +128,7 @@
     <dependency>
     	<groupId>com.google.guava</groupId>
     	<artifactId>guava</artifactId>
-    	<version>12.0</version>
+    	<version>15.0</version>
     </dependency>
     <dependency>
     	<groupId>org.nrg</groupId>

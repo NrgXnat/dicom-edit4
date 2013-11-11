@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2006-2011 Washington University
+ * Copyright (c) 2006-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -29,7 +29,11 @@ public class NoOp extends AbstractOperation {
      */
     public boolean affects(final int _) { return false; }
     
-    public String apply(Map<Integer,String> vals) {
+    /*
+     * (non-Javadoc)
+     * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
+     */
+    public String apply(Map<Integer,String> _) {
         return null;
     }
 
@@ -44,7 +48,7 @@ public class NoOp extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
-    public int getTopTag() { return 0; }
+    public long getTopTag() { return 0; }
 
     /*
      * (non-Javadoc)

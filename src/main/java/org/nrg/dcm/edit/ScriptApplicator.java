@@ -1,5 +1,5 @@
 /**
- * Copyright 2009-2012 Washington University
+ * Copyright 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -124,12 +124,12 @@ public final class ScriptApplicator {
     }
 
     public int getTopTag() {
-        final SortedSet<Integer> tags = Sets.newTreeSet();
-        tags.add(0);
+        final SortedSet<Long> tags = Sets.newTreeSet();
+        tags.add(0L);
         for (final Statement s : statements) {
             tags.add(s.getTopTag());
         }
-        return tags.last();
+        return tags.last().intValue();
     }
     
     public Variable getVariable(final String label) {

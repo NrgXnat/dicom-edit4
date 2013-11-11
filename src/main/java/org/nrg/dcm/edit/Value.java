@@ -16,7 +16,7 @@ import org.dcm4che2.data.DicomObject;
 public interface Value {
     Set<Variable> getVariables();
     void replace(Variable v);
-    SortedSet<Integer> getTags();
+    SortedSet<Long> getTags();
     String on(DicomObject o) throws ScriptEvaluationException;
     String on(Map<Integer,String> m) throws ScriptEvaluationException;
 }

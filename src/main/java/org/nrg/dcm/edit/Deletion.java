@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009,2011 Washington University
+ * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -15,10 +15,10 @@ public class Deletion extends AbstractOperation {
     private final TagPattern pattern;
 
     public Deletion(final TagPattern pattern) {
-	super("Delete");
-	this.pattern = pattern;
+        super("Delete");
+        this.pattern = pattern;
     }
-    
+
     public Deletion(final int tag) {
         this(new TagPattern(tag));
     }
@@ -28,18 +28,18 @@ public class Deletion extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#affects(int)
      */
     public boolean affects(final int tag) {
-	return pattern.apply(tag);
+        return pattern.apply(tag);
     }
-    
+
     public Action makeAction(final DicomObject o) throws AttributeException {
         return new Action() {
             public void apply() {
-        	for (final int tag : pattern.apply(o)) {
-        	    o.remove(tag);
-        	}
+                for (final long tag : pattern.apply(o)) {
+                    o.remove((int)tag);
+                }
             }
 
-             public String toString() {
+            public String toString() {
                 return getName() + " " + pattern;
             }
         };
@@ -51,14 +51,14 @@ public class Deletion extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
-    public int getTopTag() { return pattern.getTopTag(); }
-    
+    public long getTopTag() { return pattern.getTopTag(); }
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
      */
     public void replace(final Variable _) {}
-    
+
     /*
      * (non-Javadoc)
      * @see java.lang.Object#toString()

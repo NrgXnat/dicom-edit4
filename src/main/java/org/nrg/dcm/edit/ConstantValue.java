@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009,2011 Washington University
+ * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -26,7 +26,7 @@ public final class ConstantValue implements Value {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() { return ImmutableSortedSet.of(); }
+    public SortedSet<Long> getTags() { return ImmutableSortedSet.of(); }
 
     /*
      * (non-Javadoc)

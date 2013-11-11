@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009-2012 Washington University
+ * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -31,7 +31,7 @@ public final class SubstringValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() { return base.getTags(); }
+    public SortedSet<Long> getTags() { return base.getTags(); }
 
     /*
      * (non-Javadoc)

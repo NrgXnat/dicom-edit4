@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit.fn;
 
@@ -70,8 +70,8 @@ public final class Replace implements ScriptFunction {
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#getTags()
              */
-            public SortedSet<Integer> getTags() {
-                final SortedSet<Integer> tags = Sets.newTreeSet();
+            public SortedSet<Long> getTags() {
+                final SortedSet<Long> tags = Sets.newTreeSet();
                 tags.addAll(original.getTags());
                 tags.addAll(pre.getTags());
                 tags.addAll(post.getTags());

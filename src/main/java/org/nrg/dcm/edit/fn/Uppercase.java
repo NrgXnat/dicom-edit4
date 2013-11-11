@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit.fn;
 
@@ -42,7 +42,7 @@ public final class Uppercase implements ScriptFunction {
 
             public Set<Variable> getVariables() { return v.getVariables(); }
 
-            public SortedSet<Integer> getTags() { return v.getTags(); }
+            public SortedSet<Long> getTags() { return v.getTags(); }
             
             public void replace(final Variable var) {
                 v.replace(var);

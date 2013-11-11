@@ -1,10 +1,9 @@
 /**
- * Copyright (c) 2009-2011 Washington University
+ * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -27,7 +26,7 @@ public final class MessageFormatValue implements Value {
     private final Logger logger = LoggerFactory.getLogger(MessageFormatValue.class);
     private final Value format;
     private final List<Value> values;
-    private final SortedSet<Integer> tags;
+    private final SortedSet<Long> tags;
     private final Set<Variable> variables;
 
     public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
@@ -35,7 +34,7 @@ public final class MessageFormatValue implements Value {
         this.values = Lists.newArrayList(values);
 
         // Sort out the dependencies
-        final Set<Integer> tags = Sets.newLinkedHashSet();
+        final Set<Long> tags = Sets.newLinkedHashSet();
         variables = Sets.newLinkedHashSet();
         for (final Value value : values) {
             tags.addAll(value.getTags());
@@ -52,7 +51,7 @@ public final class MessageFormatValue implements Value {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() { return tags; }
+    public SortedSet<Long> getTags() { return tags; }
 
     /*
      * (non-Javadoc)

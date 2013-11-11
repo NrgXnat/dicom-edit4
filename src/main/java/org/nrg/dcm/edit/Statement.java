@@ -32,8 +32,8 @@ public class Statement {
         this.c = c;
     }
 
-    public int getTopTag() {
-       final SortedSet<Integer> tags = Sets.newTreeSet();
+    public long getTopTag() {
+       final SortedSet<Long> tags = Sets.newTreeSet();
        if (null != c) {
            tags.addAll(c.getTags());
        }

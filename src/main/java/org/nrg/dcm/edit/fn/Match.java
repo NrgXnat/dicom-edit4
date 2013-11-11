@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010,2011 Washington University
+ * Copyright (c) 2010-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit.fn;
 
@@ -48,8 +48,8 @@ public final class Match implements ScriptFunction {
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#getTags()
              */
-            public SortedSet<Integer> getTags() {
-                final SortedSet<Integer> ts = Sets.newTreeSet(value.getTags());
+            public SortedSet<Long> getTags() {
+                final SortedSet<Long> ts = Sets.newTreeSet(value.getTags());
                 ts.addAll(pattern.getTags());
                 return ts;
             }
@@ -69,7 +69,7 @@ public final class Match implements ScriptFunction {
             public String on(Map<Integer,String> m) throws ScriptEvaluationException {
                 return evaluate(value.on(m), pattern.on(m), group);
             }
-            
+
             /*
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)

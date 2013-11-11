@@ -28,8 +28,8 @@ public class ConstraintConjunction implements ConstraintMatch {
         this.predicates = Lists.newArrayList(predicates);
     }
 
-    public SortedSet<Integer> getTags() {
-        final SortedSet<Integer> tags = Sets.newTreeSet();
+    public SortedSet<Long> getTags() {
+        final SortedSet<Long> tags = Sets.newTreeSet();
         for (final ConstraintMatch p : predicates) {
             tags.addAll(p.getTags());   
         }

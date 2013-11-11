@@ -28,7 +28,7 @@ public class SubstringValueTest extends TestCase {
     public void testGetTags() {
         final Value v1 = new SingleTagValue(Tag.PatientName);
         final Value ss1 = new SubstringValue(v1, 0, 1);
-        assertEquals(ImmutableSortedSet.of(Tag.PatientName), ss1.getTags());
+        assertEquals(ImmutableSortedSet.of(0xffffffffL & Tag.PatientName), ss1.getTags());
     }
 
     /**

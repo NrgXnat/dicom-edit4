@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2010-2012 Washington University
+ * Copyright (c) 2010-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -88,7 +88,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 	    
 	    public Set<Variable> getVariables() { return format.getVariables(); }
 	    
-	    public SortedSet<Integer> getTags() { return format.getTags(); }
+	    public SortedSet<Long> getTags() { return format.getTags(); }
 	};
     }
 }

@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2009,2011 Washington University
+ * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
@@ -35,8 +35,8 @@ public class GeneratedValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() {
-        final SortedSet<Integer> tags = Sets.newTreeSet();
+    public SortedSet<Long> getTags() {
+        final SortedSet<Long> tags = Sets.newTreeSet();
         for (final Value param : params) {
             tags.addAll(param.getTags());
         }

@@ -27,7 +27,7 @@ public class GetURL implements ScriptFunction {
         return new Value() {
             public Set<Variable> getVariables() { return Collections.emptySet(); }
 
-            public SortedSet<Integer> getTags() {
+            public SortedSet<Long> getTags() {
                 return ImmutableSortedSet.of();
             }
 

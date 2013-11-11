@@ -12,6 +12,6 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 interface ConstraintMatch {
-    SortedSet<Integer> getTags();
+    SortedSet<Long> getTags();
     boolean matches(DicomObject o) throws ScriptEvaluationException;
 }
