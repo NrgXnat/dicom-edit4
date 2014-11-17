@@ -13,6 +13,7 @@ import junit.framework.TestCase;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
+import org.dcm4che2.data.VR;
 import org.dcm4che2.util.UIDUtils;
 import org.nrg.dcm.DicomUtils;
 
@@ -86,6 +87,10 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_USE_FORMAT_FROM_VAR = "(0008,1030) := format[\"{0}_{1}\", (0008,1030), patientID]\n";
     
     private static final String S_REMOVE_PRIVATE = "-(XXX#,XXXX)\n";
+    
+    private static final String S_RETAIN_SOME_PRIVATE = "(0029,0010) = \"SIEMENS CSA HEADER\" : (0029,0010) := (0029,0010)\n"
+            + "(0029,0010) = \"SIEMENS CSA HEADER\" : (0029,1010) := (0029,1010)\n"
+            + "-(XXX#,XXXX)\n";
  
     private static final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
         public DicomObject apply(final File f) {
@@ -276,5 +281,31 @@ public class ScriptApplicatorTest extends TestCase {
         assertFalse(do4a.contains(0x00191008));
         assertFalse(do4a.contains(0x00191009));
         assertFalse(do4a.contains(0x00290010));
+    }
+    
+    public void testRetainPrivate() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_RETAIN_SOME_PRIVATE));
+        final DicomObject do4 = loader.apply(f4);
+        assertTrue(do4.contains(0x00185100));
+        assertTrue(do4.contains(0x00190010));
+        assertTrue(do4.contains(0x00290010));
+        assertEquals(VR.LO, do4.get(0x00290010).vr());
+        assertTrue(do4.contains(0x00291008));
+        assertTrue(do4.contains(0x00291010));
+        assertEquals(VR.OB, do4.get(0x00291010).vr());
+        final String creator = do4.getString(0x00290010);
+        final byte[] obcontent = do4.getBytes(0x00291010);
+        assertTrue(do4.contains(0x00291160));
+        final DicomObject do4a = a1.apply(f4);
+        assertTrue(do4a.contains(0x00185100));
+        assertFalse(do4a.contains(0x00190010));
+        assertTrue(do4a.contains(0x00290010));
+        assertEquals(VR.LO, do4a.get(0x00290010).vr());
+        assertEquals(creator, do4a.getString(0x00290010));
+        assertFalse(do4a.contains(0x00291008));
+        assertTrue(do4a.contains(0x00291010));
+        assertEquals(VR.OB, do4a.get(0x00291010).vr());
+        assertTrue(Arrays.equals(obcontent, do4a.getBytes(0x00291010)));
+        assertFalse(do4a.contains(0x00291160));
     }
 }
