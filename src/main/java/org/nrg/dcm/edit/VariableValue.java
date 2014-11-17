@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -88,5 +89,32 @@ public final class VariableValue implements Value {
         final StringBuffer sb = new StringBuffer(super.toString());
         sb.append("(").append(variable).append(")");
         return sb.toString();
+    }
+
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vr()
+     */
+    public VR vr() {
+        final Value initial = variable.getInitialValue();
+        return null == initial ? VR.UN : initial.vr();
+    }
+
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vrOn(org.dcm4che2.data.DicomObject)
+     */
+    public VR vrOn(final DicomObject o) throws ScriptEvaluationException {
+        final Value initial = variable.getInitialValue();
+        return null == initial ? VR.UN : initial.vrOn(o);
+    }
+
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#bytesOn(org.dcm4che2.data.DicomObject)
+     */
+    public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+        final String s = on(o);
+        return null == s ? null : s.getBytes();
     }
 }

@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
@@ -86,6 +87,17 @@ public final class Replace implements ScriptFunction {
                 original.replace(v);
                 pre.replace(v);
                 post.replace(v);
+            }
+
+            public VR vr() { return original.vr(); }
+
+            public VR vrOn(final DicomObject o) throws ScriptEvaluationException {
+                return original.vrOn(o);
+            }
+
+            public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+                final String s = on(o);
+                return null == s ? null : s.getBytes();
             }
         };
     }

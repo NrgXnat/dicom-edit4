@@ -34,13 +34,13 @@
             </goals>
           </execution>
 	</executions>
-      </plugin>
+    </plugin>
     </plugins>
   </build>
   <groupId>org.nrg</groupId>
   <artifactId>DicomEdit</artifactId>
   <packaging>jar</packaging>
-  <version>4.0.0</version>
+  <version>4.1.0</version>
   <name>DicomEdit</name>
   <description>Language for modifying DICOM metadata</description>
   <url>http://nrg.wustl.edu</url>

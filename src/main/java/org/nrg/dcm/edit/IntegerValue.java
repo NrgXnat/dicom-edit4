@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 
 import com.google.common.collect.ImmutableSortedSet;
 
@@ -61,4 +62,22 @@ public final class IntegerValue implements Value {
      * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
      */
     public void replace(final Variable _) {}
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vr()
+     */
+    public VR vr() { return VR.IS; }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vrOn(org.dcm4che2.data.DicomObject)
+     */
+    public VR vrOn(final DicomObject _) { return VR.IS; }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#bytesOn(org.dcm4che2.data.DicomObject)
+     */
+    public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+        final String s = on(o);
+        return null == s ? null : s.getBytes();
+    }
 }

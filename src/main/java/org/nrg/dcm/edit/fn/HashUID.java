@@ -11,6 +11,7 @@ import java.util.SortedSet;
 import java.util.UUID;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
@@ -78,6 +79,15 @@ public final class HashUID implements ScriptFunction {
             
             public void replace(final Variable v) {
                 sv.replace(v);
+            }
+
+            public VR vr() { return VR.UI; }
+
+            public VR vrOn(final DicomObject _) { return VR.UI; }
+
+            public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+                final String s = on(o);
+                return null == s ? null : s.getBytes();
             }
         };
     }

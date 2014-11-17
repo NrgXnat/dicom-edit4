@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.nrg.dcm.edit.IntegerValue;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
@@ -46,6 +47,14 @@ public final class Substring implements ScriptFunction {
             }
             public void replace(final Variable v) {
                 s.replace(v);
+            }
+            public VR vr() { return s.vr(); }
+            public VR vrOn(final DicomObject o) throws ScriptEvaluationException {
+                return s.vrOn(o);
+            }
+            public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+                final String s = on(o);
+                return null == s ? null : s.getBytes();
             }
         };
     }

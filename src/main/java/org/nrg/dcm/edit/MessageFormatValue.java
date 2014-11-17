@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +29,7 @@ public final class MessageFormatValue implements Value {
     private final List<Value> values;
     private final SortedSet<Long> tags;
     private final Set<Variable> variables;
+    private final VR vr;
 
     public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
         this.format = format;
@@ -36,11 +38,16 @@ public final class MessageFormatValue implements Value {
         // Sort out the dependencies
         final Set<Long> tags = Sets.newLinkedHashSet();
         variables = Sets.newLinkedHashSet();
+        VR vr = VR.UN;
         for (final Value value : values) {
+            if (!VR.UN.equals(vr)) {
+                vr = value.vr();
+            }
             tags.addAll(value.getTags());
             variables.addAll(value.getVariables());
         }
         this.tags = ImmutableSortedSet.copyOf(tags);
+        this.vr = vr;
     }
 
     public MessageFormatValue(final String format, final Iterable<? extends Value> values) {
@@ -129,5 +136,23 @@ public final class MessageFormatValue implements Value {
         }
         sb.append(")");
         return sb.toString();
+    }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vr()
+     */
+    public VR vr() { return vr; }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vrOn(org.dcm4che2.data.DicomObject)
+     */
+    public VR vrOn(DicomObject _) { return vr; }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#bytesOn(org.dcm4che2.data.DicomObject)
+     */
+    public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+        final String s = on(o);
+        return null == s ? null : s.getBytes();
     }
 }

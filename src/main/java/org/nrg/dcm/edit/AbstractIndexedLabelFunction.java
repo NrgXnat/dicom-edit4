@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -89,6 +90,15 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
 	    public Set<Variable> getVariables() { return format.getVariables(); }
 	    
 	    public SortedSet<Long> getTags() { return format.getTags(); }
+
+        public VR vr() { return VR.UN; }
+
+        public VR vrOn(final DicomObject _) { return VR.UN; }
+
+        public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+            final String s = on(o);
+            return null == s ? null : s.getBytes();
+        }
 	};
     }
 }

@@ -11,6 +11,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.nrg.dcm.edit.IntegerValue;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
@@ -77,6 +78,17 @@ public final class Match implements ScriptFunction {
             public void replace(final Variable var) {
                 value.replace(var);
                 pattern.replace(var);
+            }
+
+            public VR vr() { return value.vr(); }
+
+            public VR vrOn(final DicomObject o) throws ScriptEvaluationException {
+                return value.vrOn(o);
+            }
+
+            public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+                final String s = on(o);
+                return null == s ? null : s.getBytes();
             }
         };
     }

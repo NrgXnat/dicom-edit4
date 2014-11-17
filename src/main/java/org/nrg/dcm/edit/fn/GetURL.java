@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.SortedSet;
 
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
@@ -41,6 +42,15 @@ public class GetURL implements ScriptFunction {
             
             public void replace(final Variable v) {
                 url.replace(v);
+            }
+
+            public VR vr() { return VR.UN; }
+
+            public VR vrOn(final DicomObject _) { return VR.UN; }
+
+            public byte[] bytesOn(final DicomObject o) throws ScriptEvaluationException {
+                final String s = on(o);
+                return null == s ? null : s.getBytes();
             }
         };
     }

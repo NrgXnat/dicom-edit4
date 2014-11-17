@@ -8,7 +8,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 
+import org.dcm4che2.data.BasicDicomObject;
+import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.VR;
 import org.dcm4che2.util.TagUtils;
 
 import com.google.common.collect.ImmutableSortedSet;
@@ -18,13 +21,18 @@ import com.google.common.collect.ImmutableSortedSet;
  *
  */
 public final class SingleTagValue implements Value {
+    private static final DicomObject templo = new BasicDicomObject();
     private final long tag;
+    private final VR vr;
 
-    public SingleTagValue(final int tag) {
+    public SingleTagValue(final int tag, final VR vr) {
         this.tag = tag;
+        this.vr = vr;
     }
-
-    public SingleTagValue(final Integer tag) { this(tag.intValue()); }
+    
+    public SingleTagValue(final int tag) {
+        this(tag, templo.vrOf(tag));
+    }
 
     /*
      * (non-Javadoc)
@@ -90,5 +98,31 @@ public final class SingleTagValue implements Value {
      */
     public String toString() {
         return "value-of" + TagUtils.toString((int)tag);
+    }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vr()
+     */
+    public VR vr() { return vr; }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#vrOn(org.dcm4che2.data.DicomObject)
+     */
+    public VR vrOn(final DicomObject o) {
+        final VR dictvr = o.vrOf((int)tag);
+        if (VR.UN.equals(dictvr) && o.contains((int)tag)) {
+            // tag doesn't appear in dictionary, so try for a matching element in the source object
+            final DicomElement e = o.get((int)tag);
+            return e.vr();
+        } else {
+            return dictvr;
+        }
+    }
+
+    /* (non-Javadoc)
+     * @see org.nrg.dcm.edit.Value#bytesOn(org.dcm4che2.data.DicomObject)
+     */
+    public byte[] bytesOn(final DicomObject o) {
+        return o.getBytes((int)tag);
     }
 }
