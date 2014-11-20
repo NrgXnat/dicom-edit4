@@ -34,8 +34,8 @@ public class Deletion extends AbstractOperation {
     public Action makeAction(final DicomObject o) throws AttributeException {
         return new Action() {
             public void apply() {
-                for (final long tag : pattern.apply(o)) {
-                    o.remove((int)tag);
+                for (final int[] tag : pattern.apply(o)) {
+                    o.remove(tag);
                 }
             }
 

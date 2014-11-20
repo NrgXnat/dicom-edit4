@@ -1,8 +1,9 @@
 /**
- * Copyright (c) 2009-2013 Washington University School of Medicine
+ * Copyright (c) 2009-2014 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
@@ -22,24 +23,31 @@ import com.google.common.collect.ImmutableSortedSet;
  */
 public final class SingleTagValue implements Value {
     private static final DicomObject templo = new BasicDicomObject();
-    private final long tag;
+    private final int[] tagpath;
     private final VR vr;
 
-    public SingleTagValue(final int tag, final VR vr) {
-        this.tag = tag;
-        this.vr = vr;
+    public SingleTagValue(final VR vr, final int...tagpath) {
+    	if (0 == tagpath.length % 2) {
+    		throw new IllegalArgumentException("tagpath must have odd number of components");
+    	}
+    	this.vr = vr;
+    	this.tagpath = Arrays.copyOf(tagpath, tagpath.length);
     }
     
-    public SingleTagValue(final int tag) {
-        this(tag, templo.vrOf(tag));
+    public SingleTagValue(final int...tagpath) {
+        this(templo.vrOf(tag(tagpath)), tagpath);
     }
 
+    private static int tag(final int[] tagpath) {
+    	return tagpath[tagpath.length-1];
+    }
+    
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
     public SortedSet<Long> getTags() {
-        return ImmutableSortedSet.of(tag);
+        return ImmutableSortedSet.of((long)tagpath[0]);
     }
 
     /*
@@ -56,7 +64,7 @@ public final class SingleTagValue implements Value {
     public String on(final DicomObject o)
     throws ScriptEvaluationException {
         try {
-            return DicomUtils.getString(o, (int)tag);
+            return DicomUtils.getString(o, tagpath);
         } catch (AttributeVRMismatchException e) {
             throw new ScriptEvaluationException(e);
         }
@@ -67,7 +75,11 @@ public final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map<Integer,String> m) {
-        return m.get(Long.valueOf(tag).intValue());
+    	if (1 == tagpath.length) {
+    		return m.get(tagpath[0]);
+    	} else {
+    		return null;
+    	}
     }
     
     /*
@@ -81,7 +93,7 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#equals(java.lang.Object)
      */
     public boolean equals(final Object o) {
-        return o instanceof SingleTagValue && tag == ((SingleTagValue)o).tag;
+        return o instanceof SingleTagValue && tagpath.equals(((SingleTagValue)o).tagpath);
     }
 
     /*
@@ -89,7 +101,7 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        return (int)tag;
+    	return Arrays.hashCode(tagpath);
     }
 
     /*
@@ -97,7 +109,14 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-        return "value-of" + TagUtils.toString((int)tag);
+    	final StringBuilder sb = new StringBuilder("value-of");
+    	for (int i = 0; i < tagpath.length; i+=2) {
+    		sb.append(TagUtils.toString(tagpath[i]));
+    		if (i+1 < tagpath.length) {
+    			sb.append(tagpath[i+1]);
+    		}
+    	}
+        return sb.toString();
     }
 
     /* (non-Javadoc)
@@ -109,12 +128,11 @@ public final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#vrOn(org.dcm4che2.data.DicomObject)
      */
     public VR vrOn(final DicomObject o) {
-        final VR dictvr = o.vrOf((int)tag);
-        if (VR.UN.equals(dictvr) && o.contains((int)tag)) {
-            // tag doesn't appear in dictionary, so try for a matching element in the source object
-            final DicomElement e = o.get((int)tag);
-            return e.vr();
-        } else {
+        final VR dictvr = o.vrOf(tag(tagpath));
+        if (VR.UN.equals(dictvr)) {
+        	final DicomElement e = o.get(tagpath);
+        	return null == e ? VR.UN : e.vr();
+         } else {
             return dictvr;
         }
     }
@@ -123,6 +141,6 @@ public final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#bytesOn(org.dcm4che2.data.DicomObject)
      */
     public byte[] bytesOn(final DicomObject o) {
-        return o.getBytes((int)tag);
+        return o.getBytes(tagpath);
     }
 }

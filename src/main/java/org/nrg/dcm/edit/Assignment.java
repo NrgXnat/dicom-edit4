@@ -6,6 +6,7 @@ package org.nrg.dcm.edit;
 import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
 
@@ -16,7 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Objects;
-import com.google.common.base.Strings;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 
 
@@ -85,6 +86,55 @@ public class Assignment extends AbstractOperation {
         return Objects.hashCode(pattern, value);
     }
 
+    private abstract class TagAssignment {
+    	final int[] tag;
+    	final VR vr;
+    	
+    	TagAssignment(final int[] tag, final VR vr) {
+    		this.tag = tag;
+    		this.vr = vr;
+    	}
+    	
+    	public abstract void applyTo(DicomObject o) throws ScriptEvaluationException;
+    }
+    
+    private class TagBytesAssignment extends TagAssignment {
+    	final byte[] bytes;
+    	
+    	TagBytesAssignment(final int[] tag, final VR vr, final byte[] bytes) {
+    		super(tag, vr);
+    		this.bytes = bytes;
+    	}
+    	
+    	public void applyTo(final DicomObject o) throws ScriptEvaluationException {
+            try {
+                o.putBytes(tag, vr, bytes);
+            } catch (UnsupportedOperationException e) {
+                throw new ScriptEvaluationException("Unable to set attribute "
+                        + TagUtils.toString(tag[tag.length-1]) + " (VR " + vr + ") to binary content", e);
+            }    		
+    	}
+    }
+    
+    private class TagStringAssignment extends TagAssignment {
+    	final String s;
+    	
+    	TagStringAssignment(final int[] tag, final VR vr, final String s) {
+    		super(tag, vr);
+    		this.s = s;
+    	}
+
+    	public void applyTo(final DicomObject o) throws ScriptEvaluationException {
+            try {
+                o.putString(tag, vr, s);
+            } catch (UnsupportedOperationException e) {
+                throw new ScriptEvaluationException("Unable to set attribute "
+                        + TagUtils.toString(tag[tag.length-1]) + " (VR " + vr + ") to \"" + s + "\"", e);
+            }
+    	}
+    
+    }
+    
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
@@ -100,34 +150,33 @@ public class Assignment extends AbstractOperation {
             vbytes = null;
             vstr = value.on(o);
         }
+        
+        // Assignment is tricky with tag patterns. It's not enough just to compute
+        // the rvalue on the premodification object; we need to determine the lvalues
+        // premodification too.
+        final List<TagAssignment> assigns = Lists.newArrayList();
+        for (final int[] tag : pattern.apply(o)) {
+            VR vr = o.vrOf(tag[tag.length-1]);
+            if (VR.UN.equals(vr)) { // try the source value VR
+                logger.debug("using source VR {} for nonstandard tag {}", ovr, TagUtils.toString(tag[tag.length-1]));
+                vr = ovr;
+            }
+        	if (null != vbytes) {
+        		assigns.add(new TagBytesAssignment(tag, vr, vbytes));
+        	} else if (null != vstr) {
+        		assigns.add(new TagStringAssignment(tag, vr, vstr));
+        	} else {
+        		logger.debug("skipping null value assignment for {}", TagUtils.toString(tag[tag.length-1]));
+        	}
+        }
+        
         return new Action() {
             public void apply() throws ScriptEvaluationException {
-                for (final long ltag : pattern.apply(o)) {
-                    final int tag = (int)ltag;
-                    VR vr = o.vrOf(tag);
-                    if (VR.UN.equals(vr)) { // try the source value VR
-                        logger.debug("using source VR {} for nonstandard tag {}", ovr, TagUtils.toString(tag));
-                        vr = ovr;
-                    }
-                    if (null != vbytes) {
-                        try {
-                            o.putBytes(tag, vr, vbytes);
-                        } catch (UnsupportedOperationException e) {
-                            throw new ScriptEvaluationException("Unable to set attribute "
-                                    + TagUtils.toString(tag) + " (VR " + vr + ") to binary content", e);
-                        }
-                    } else if (null != vstr) {
-                        try {
-                            o.putString(new int[]{tag}, vr, vstr);
-                        } catch (UnsupportedOperationException e) {
-                            throw new ScriptEvaluationException("Unable to set attribute "
-                                    + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + vstr + "\"", e);
-                        }
-                    } else {
-                        logger.debug("skipping null value assignment for {}", TagUtils.toString(tag));
-                    }
-                }
+            	for (final TagAssignment a : assigns) {
+            		a.applyTo(o);
+            	}
             }
+            
             public String toString() {
                 return MessageFormat.format("{0}: {1} := {2}",
                         new Object[]{getName(), pattern, null == vstr ? Arrays.toString(vbytes) : vstr});

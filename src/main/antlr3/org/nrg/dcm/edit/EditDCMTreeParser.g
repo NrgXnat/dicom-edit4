@@ -88,7 +88,7 @@ options {
 	
   private static TagPattern tagPattern(final CommonTree token) throws RecognitionException {
     try {
-      return new TagPattern(token.getText().substring(1,10));
+      return new TagPattern(token.getText());
     } catch (ScriptEvaluationException e) {
       throw new RuntimeException("invalid tag pattern " + token.getText(), e);
     }

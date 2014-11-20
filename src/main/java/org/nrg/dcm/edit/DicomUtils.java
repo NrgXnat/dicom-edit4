@@ -69,9 +69,9 @@ public final class DicomUtils {
         });
 
 
-    public static String getString(final DicomObject o, final int tag)
+    public static String getString(final DicomObject o, final int...tagpath)
     throws AttributeVRMismatchException {
-        final DicomElement de = o.get(tag);
+        final DicomElement de = o.get(tagpath);
         if (null == de) {
             return null;
         }
@@ -82,7 +82,7 @@ public final class DicomUtils {
             try {
                 return Joiner.on("\\").join(de.getStrings(o.getSpecificCharacterSet(), false));
             } catch (UnsupportedOperationException e) {
-                throw new AttributeVRMismatchException(tag, de.vr());
+                throw new AttributeVRMismatchException(tagpath[tagpath.length-1], de.vr());
             }
         } else {
             return converter.convert(o, de);
