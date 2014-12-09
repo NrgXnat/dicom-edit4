@@ -12,15 +12,15 @@ import org.dcm4che2.data.DicomObject;
  *
  */
 public class Deletion extends AbstractOperation {
-    private final TagPattern pattern;
+    private final ElementMatcher pattern;
 
-    public Deletion(final TagPattern pattern) {
+    public Deletion(final ElementMatcher pattern) {
         super("Delete");
         this.pattern = pattern;
     }
 
     public Deletion(final int tag) {
-        this(new TagPattern(tag));
+        this(new ExactTag(tag));
     }
 
     /*

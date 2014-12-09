@@ -26,17 +26,17 @@ import com.google.common.collect.Sets;
  */
 public class Assignment extends AbstractOperation {
     private final Logger logger = LoggerFactory.getLogger(Assignment.class);
-    private final TagPattern pattern;
+    private final ElementMatcher pattern;
     private final Value value;
 
-    public Assignment(final TagPattern tagpat, final Value value) {
+    public Assignment(final ElementMatcher tagpat, final Value value) {
         super("Assign");
         this.pattern = tagpat;
         this.value = value;
     }
 
     public Assignment(final int tag, final Value value) {
-        this(new TagPattern(tag), value);
+        this(new ExactTag(tag), value);
     }
 
     public Assignment(final Integer tag, final Value value) {
@@ -87,54 +87,55 @@ public class Assignment extends AbstractOperation {
     }
 
     private abstract class TagAssignment {
-    	final int[] tag;
-    	final VR vr;
-    	
-    	TagAssignment(final int[] tag, final VR vr) {
-    		this.tag = tag;
-    		this.vr = vr;
-    	}
-    	
-    	public abstract void applyTo(DicomObject o) throws ScriptEvaluationException;
+        final int[] tag;
+        final VR vr;
+
+        TagAssignment(final int[] tag, final VR vr) {
+            this.tag = tag;
+            this.vr = vr;
+        }
+
+        public abstract void applyTo(DicomObject o) throws ScriptEvaluationException;
     }
-    
+
+    // TODO: (maybe) push through SQ that have been removed
     private class TagBytesAssignment extends TagAssignment {
-    	final byte[] bytes;
-    	
-    	TagBytesAssignment(final int[] tag, final VR vr, final byte[] bytes) {
-    		super(tag, vr);
-    		this.bytes = bytes;
-    	}
-    	
-    	public void applyTo(final DicomObject o) throws ScriptEvaluationException {
+        final byte[] bytes;
+
+        TagBytesAssignment(final int[] tag, final VR vr, final byte[] bytes) {
+            super(tag, vr);
+            this.bytes = bytes;
+        }
+
+        public void applyTo(final DicomObject o) throws ScriptEvaluationException {
             try {
                 o.putBytes(tag, vr, bytes);
             } catch (UnsupportedOperationException e) {
                 throw new ScriptEvaluationException("Unable to set attribute "
                         + TagUtils.toString(tag[tag.length-1]) + " (VR " + vr + ") to binary content", e);
             }    		
-    	}
+        }
     }
-    
-    private class TagStringAssignment extends TagAssignment {
-    	final String s;
-    	
-    	TagStringAssignment(final int[] tag, final VR vr, final String s) {
-    		super(tag, vr);
-    		this.s = s;
-    	}
 
-    	public void applyTo(final DicomObject o) throws ScriptEvaluationException {
+    private class TagStringAssignment extends TagAssignment {
+        final String s;
+
+        TagStringAssignment(final int[] tag, final VR vr, final String s) {
+            super(tag, vr);
+            this.s = s;
+        }
+
+        public void applyTo(final DicomObject o) throws ScriptEvaluationException {
             try {
                 o.putString(tag, vr, s);
             } catch (UnsupportedOperationException e) {
                 throw new ScriptEvaluationException("Unable to set attribute "
                         + TagUtils.toString(tag[tag.length-1]) + " (VR " + vr + ") to \"" + s + "\"", e);
             }
-    	}
-    
+        }
+
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
@@ -150,7 +151,7 @@ public class Assignment extends AbstractOperation {
             vbytes = null;
             vstr = value.on(o);
         }
-        
+
         // Assignment is tricky with tag patterns. It's not enough just to compute
         // the rvalue on the premodification object; we need to determine the lvalues
         // premodification too.
@@ -161,22 +162,22 @@ public class Assignment extends AbstractOperation {
                 logger.debug("using source VR {} for nonstandard tag {}", ovr, TagUtils.toString(tag[tag.length-1]));
                 vr = ovr;
             }
-        	if (null != vbytes) {
-        		assigns.add(new TagBytesAssignment(tag, vr, vbytes));
-        	} else if (null != vstr) {
-        		assigns.add(new TagStringAssignment(tag, vr, vstr));
-        	} else {
-        		logger.debug("skipping null value assignment for {}", TagUtils.toString(tag[tag.length-1]));
-        	}
+            if (null != vbytes) {
+                assigns.add(new TagBytesAssignment(tag, vr, vbytes));
+            } else if (null != vstr) {
+                assigns.add(new TagStringAssignment(tag, vr, vstr));
+            } else {
+                logger.debug("skipping null value assignment for {}", TagUtils.toString(tag[tag.length-1]));
+            }
         }
-        
+
         return new Action() {
             public void apply() throws ScriptEvaluationException {
-            	for (final TagAssignment a : assigns) {
-            		a.applyTo(o);
-            	}
+                for (final TagAssignment a : assigns) {
+                    a.applyTo(o);
+                }
             }
-            
+
             public String toString() {
                 return MessageFormat.format("{0}: {1} := {2}",
                         new Object[]{getName(), pattern, null == vstr ? Arrays.toString(vbytes) : vstr});
@@ -191,7 +192,7 @@ public class Assignment extends AbstractOperation {
     public void replace(final Variable v) {
         value.replace(v);
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)

@@ -17,26 +17,58 @@ tokens {
 }
 	
 script	:	separator!? EOF!
-	|	separator!? statement (separator! statement)* separator!? EOF!;
+	|	separator!? statement (separator! statement)* separator!? EOF!
+	;
 
 separator 
 	:	(COMMENT? NEWLINE)+
 	;
 	
 statement
+options { backtrack = true; }
 	:	action
 	|	constraint action -> ^(CONSTRAINED action constraint)
 	|	initialization
 	|	description
 	;
 
-action	:	assignment | deletion | echo;
+action
+	:	assignment
+	|	deletion
+	|	echo;
 
 constraint
 	:	(condition CONSTRAINS!)+
 	;
-	
-lvalue	:	TAG | TAGPATTERN;
+
+index
+	:	LEFT {"X".equals(input.LT(1).getText())}? ID RIGHT
+	|	LEFT {Integer.valueOf(input.LT(1).getText())>=0}? NUMBER RIGHT
+	;
+
+tagpath
+	:	TAG (index TAG)*
+	;
+
+tagpattern
+	:	TAG
+	|	TAGPATTERN
+	;
+
+tagpatternpath
+	:	(TAG index)* TAGPATTERN (index tagpattern)*
+	;
+    
+nestabletag
+	:	NESTABLE TAG
+	;
+    
+lvalue
+options { backtrack=true; }
+	:	tagpath
+	|	tagpatternpath
+	|	nestabletag
+	;
 		
 assignment
 	:	lvalue ASSIGN value -> ^(ASSIGN lvalue value)
@@ -67,8 +99,8 @@ value	:	STRING termlist -> ^(FORMAT STRING termlist)
 	
 term	:	STRING
 	|	NUMBER
-	|	TAG
-	|	ID LEFT termlist RIGHT -> ^(FUNCTION ID termlist)
+	|	tagpath
+	|	(ID LEFT termlist RIGHT)=> ID LEFT termlist RIGHT -> ^(FUNCTION ID termlist)
 	|	ID
 	;
 	

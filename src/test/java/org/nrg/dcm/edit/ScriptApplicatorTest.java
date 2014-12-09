@@ -66,7 +66,7 @@ public class ScriptApplicatorTest extends TestCase {
 
     private static final String S_USE_SUBSTR = "(0010,0020) := \"{0}_{1}\" (0010,0020), substring[(0008,0020),2,8]\n";
 
-    private static final String S_NEW_UID = "(0020,000E) := new UID";
+    private static final String S_NEW_UID = "(0020,000E) := new UID\n";
 
     private static final String S_INIT_VAR = "studyDescription := \"var init\"\n";
 
@@ -91,6 +91,12 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String S_RETAIN_SOME_PRIVATE = "(0029,0010) = \"SIEMENS CSA HEADER\" : (0029,0010) := (0029,0010)\n"
             + "(0029,0010) = \"SIEMENS CSA HEADER\" : (0029,1010) := (0029,1010)\n"
             + "-(XXX#,XXXX)\n";
+    
+    private static final String S_REMOVE_SINGIDX_NESTED = "-(0008,1140)[1](0008,1155)\n";
+    
+    private static final String S_REMOVE_MULTIDX_NESTED = "-(0008,1140)[X](0008,1155)\n";
+    
+    private static final String S_REMOVE_NESTED = "-*(0008,1155)\n"; // "-*(0008,1155)\n";
  
     private static final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
         public DicomObject apply(final File f) {
@@ -130,13 +136,7 @@ public class ScriptApplicatorTest extends TestCase {
 
         assertEquals(ORIG_INSITUTION, do6.getString(Tag.InstitutionName));
         assertEquals(NEW_INSTITUTION, do6_assign.getString(Tag.InstitutionName));
-
-        final ScriptApplicator s_delete = new ScriptApplicator(bytes(S_DELETE));
-        final DicomObject do1_delete = s_delete.apply(f6);
-
-        assertTrue(do6.contains(0x00100020));
         assertTrue(do6_assign.contains(0x00100020));
-        assertFalse(do1_delete.contains(0x00100020));
 
         final ScriptApplicator s_cond_eq = new ScriptApplicator(bytes(S_COND_EQ));
         final DicomObject do4_cond_eq = s_cond_eq.apply(f4);
@@ -205,6 +205,14 @@ public class ScriptApplicatorTest extends TestCase {
         final DicomObject do4_use_hashUID = s_use_hashUID.apply(f4);
         assertTrue(UIDUtils.isValidUID(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
         assertFalse(do4.getString(Tag.StudyInstanceUID).equals(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
+    }
+    
+    public void testDeleteSingleTag() throws Exception {
+        final DicomObject do6 = loader.apply(f6);
+        assertTrue(do6.contains(0x00100020));
+        final ScriptApplicator s_delete = new ScriptApplicator(bytes(S_DELETE));
+        final DicomObject do1_delete = s_delete.apply(f6);
+        assertFalse(do1_delete.contains(0x00100020));        
     }
 
     public void testGetSortedVariables() throws Exception {
@@ -308,4 +316,50 @@ public class ScriptApplicatorTest extends TestCase {
         assertTrue(Arrays.equals(obcontent, do4a.getBytes(0x00291010)));
         assertFalse(do4a.contains(0x00291160));
     }
+    
+    public void testRemoveNestedByIndex() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_REMOVE_SINGIDX_NESTED));
+        final DicomObject do4 = loader.apply(f4);
+        assertNotNull(do4.get(new int[]{0x00081140,0,0x00081155}));
+        assertNotNull(do4.get(new int[]{0x00081140,1,0x00081155}));
+        assertNotNull(do4.get(new int[]{0x00081140,2,0x00081155}));
+        assertNull(do4.get(new int[]{0x00081140,3,0x00081155}));
+        final DicomObject do4a = a1.apply(f4);
+        assertNotNull(do4a.get(new int[]{0x00081140,0,0x00081155})); // SQ item 0 untouched
+        assertNotNull(do4a.get(new int[]{0x00081140,0,0x00081150})); // SQ item 1 still present
+        assertNull(do4a.get(new int[]{0x00081140,1,0x00081155}));   // but matching elements removed
+        assertNotNull(do4a.get(new int[]{0x00081140,2,0x00081155})); // SQ item 2 untouched
+        assertNull(do4a.get(new int[]{0x00081140,3,0x00081155}));
+     }
+    
+    public void testRemoveMultIndex() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_REMOVE_MULTIDX_NESTED));
+        final DicomObject do4 = loader.apply(f4);
+        assertNotNull(do4.get(new int[]{0x00081140,0,0x00081155}));
+        assertNotNull(do4.get(new int[]{0x00081140,1,0x00081155}));
+        assertNotNull(do4.get(new int[]{0x00081140,2,0x00081155}));
+        assertNull(do4.get(new int[]{0x00081140,3,0x00081155}));
+        final DicomObject do4a = a1.apply(f4);
+        assertNotNull(do4a.get(new int[]{0x00081140,0,0x00081150})); // SQ item 0 still present
+        assertNull(do4a.get(new int[]{0x00081140,0,0x00081155}));   // but matching elements removed
+        assertNull(do4a.get(new int[]{0x00081140,1,0x00081155}));
+        assertNull(do4a.get(new int[]{0x00081140,2,0x00081155}));
+        assertNull(do4a.get(new int[]{0x00081140,3,0x00081155}));
+     }
+    
+    public void testRemoveNested() throws Exception {
+        final ScriptApplicator a1 = new ScriptApplicator(bytes(S_REMOVE_NESTED));
+        final DicomObject do4 = loader.apply(f4);
+        assertNotNull(do4.get(new int[]{0x00081140,0,0x00081155}));
+        assertNotNull(do4.get(new int[]{0x00081140,1,0x00081155}));
+        assertNotNull(do4.get(new int[]{0x00081140,2,0x00081155}));
+        assertNull(do4.get(new int[]{0x00081140,3,0x00081155}));
+        final DicomObject do4a = a1.apply(f4);
+        assertNotNull(do4a.get(new int[]{0x00081140,0,0x00081150})); // SQ item 0 still present
+        assertNull(do4a.get(new int[]{0x00081140,0,0x00081155}));   // but matching elements removed
+        assertNull(do4a.get(new int[]{0x00081140,1,0x00081155}));
+        assertNull(do4a.get(new int[]{0x00081140,2,0x00081155}));
+        assertNull(do4a.get(new int[]{0x00081140,3,0x00081155}));
+     }
+
 }

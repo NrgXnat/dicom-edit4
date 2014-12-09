@@ -95,18 +95,17 @@ options {
   }
 	
   private static int tagLiteral(final CommonTree token) {
-    final StringBuffer hex = new StringBuffer("0x");
-    final String text = token.getText();
-    hex.append(text.substring(1, 5));
-    hex.append(text.substring(6, 10));
+    final StringBuilder hex = new StringBuilder(token.getText());
+    hex.deleteCharAt(0);    	// open paren
+    hex.deleteCharAt(4);        // g/e separating comma
+    hex.deleteCharAt(8);        // close paren
+    hex.insert(0, "0x");
     return Integer.decode(hex.toString()).intValue();
   }
-        
-
-	
-	private Variable getVariable(final CommonTree token) {
-		return getVariable(token.getText());
-	}
+    	
+  private Variable getVariable(final CommonTree token) {
+    return getVariable(token.getText());
+  }
 		
 	public Variable getVariable(final String label) {
 		final String canonical = label.toLowerCase();
@@ -179,7 +178,7 @@ options {
 			return f.apply(termlist);
     		}
 	}
-	
+		
 	/**************************************************************************
 	 * testing only
 	 **************************************************************************/
@@ -217,6 +216,28 @@ options {
   /**************************************************************************
    * testing only
    **************************************************************************/
+   /*
+   public String getErrorMessage(RecognitionException e,
+String[] tokenNames)
+{
+List stack = getRuleInvocationStack(e, this.getClass().getName());
+String msg = null;
+if ( e instanceof NoViableAltException ) {
+NoViableAltException nvae = (NoViableAltException)e;
+msg = " no viable alt; token="+e.token+
+" (decision="+nvae.decisionNumber+
+" state "+nvae.stateNumber+")"+
+" decision=<<"+nvae.grammarDecisionDescription+">>";
+}
+else {
+msg = super.getErrorMessage(e, tokenNames);
+}
+return stack+" "+msg;
+}
+public String getTokenErrorDisplay(Token t) {
+return t.toString();
+}
+*/
 }
 
 script returns [List<Statement> sl]
@@ -330,10 +351,54 @@ termlist returns [List tl]
 	}
 	:	(t=term { tl.add(t); })*
 	;
+
+index returns [String s]
+	:	LEFT ID RIGHT { $s = $ID.text; }
+	|	LEFT NUMBER RIGHT { $s = $NUMBER.text; }
+	;
 	
-lvalue returns [TagPattern tp] :
-		t=TAG { $tp = tagPattern($TAG); }
-	|	t=TAGPATTERN { $tp = tagPattern($TAGPATTERN); }
+tagpath returns [List tpl]
+	@init {
+		tpl = new ArrayList();
+	}
+	:	t0=TAG {$tpl.add(tagLiteral($t0));} (i=index {$tpl.add($i.s);} ti=TAG {$tpl.add(tagLiteral($ti)); })*
+    ;
+    
+tagpattern returns [String s]
+	:	TAG { $s = $TAG.text; }
+	|	TAGPATTERN { $s = $TAGPATTERN.text; }
+	;
+	
+tagpatternpath returns [List tpl]
+	@init {
+		$tpl = new ArrayList();
+	}
+	:   (TAG {$tpl.add($TAG.text);} i0=index {$tpl.add($i0.s);})*
+			t1=TAGPATTERN {$tpl.add($t1.text);}
+		(ii=index {$tpl.add($ii.s);} ti=tagpattern {$tpl.add($ti.s);})*
+	;
+	
+nestabletag returns [ElementMatcher tag]
+	:	NESTABLE t=TAG { $tag = new NestableTag(tagLiteral($t)); }
+	;
+        
+lvalue returns [ElementMatcher tp]
+options { backtrack = true; }
+	:	tagpath {
+			try {
+				$tp = TagPattern.fromTagPathComponents($tagpath.tpl);
+			} catch (ScriptEvaluationException e) {
+				throw new RecognitionException();
+			}
+		}
+	|   tagpatternpath { 
+			try {
+				$tp = new TagPattern($tagpatternpath.tpl);
+			} catch (ScriptEvaluationException e) {
+				throw new RecognitionException();
+			}
+		}
+	|	nestabletag { $tp = $nestabletag.tag; }
 	;
 	
 value returns [Value v]

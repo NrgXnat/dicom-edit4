@@ -27,21 +27,21 @@ public final class SingleTagValue implements Value {
     private final VR vr;
 
     public SingleTagValue(final VR vr, final int...tagpath) {
-    	if (0 == tagpath.length % 2) {
-    		throw new IllegalArgumentException("tagpath must have odd number of components");
-    	}
-    	this.vr = vr;
-    	this.tagpath = Arrays.copyOf(tagpath, tagpath.length);
+        if (0 == tagpath.length % 2) {
+            throw new IllegalArgumentException("tagpath must have odd number of components");
+        }
+        this.vr = vr;
+        this.tagpath = Arrays.copyOf(tagpath, tagpath.length);
     }
-    
+
     public SingleTagValue(final int...tagpath) {
         this(templo.vrOf(tag(tagpath)), tagpath);
     }
 
     private static int tag(final int[] tagpath) {
-    	return tagpath[tagpath.length-1];
+        return tagpath[tagpath.length-1];
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
@@ -62,7 +62,7 @@ public final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
     public String on(final DicomObject o)
-    throws ScriptEvaluationException {
+            throws ScriptEvaluationException {
         try {
             return DicomUtils.getString(o, tagpath);
         } catch (AttributeVRMismatchException e) {
@@ -75,13 +75,13 @@ public final class SingleTagValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map<Integer,String> m) {
-    	if (1 == tagpath.length) {
-    		return m.get(tagpath[0]);
-    	} else {
-    		return null;
-    	}
+        if (1 == tagpath.length) {
+            return m.get(tagpath[0]);
+        } else {
+            return null;
+        }
     }
-    
+
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
@@ -101,7 +101,7 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-    	return Arrays.hashCode(tagpath);
+        return Arrays.hashCode(tagpath);
     }
 
     /*
@@ -109,13 +109,13 @@ public final class SingleTagValue implements Value {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-    	final StringBuilder sb = new StringBuilder("value-of");
-    	for (int i = 0; i < tagpath.length; i+=2) {
-    		sb.append(TagUtils.toString(tagpath[i]));
-    		if (i+1 < tagpath.length) {
-    			sb.append(tagpath[i+1]);
-    		}
-    	}
+        final StringBuilder sb = new StringBuilder("value-of");
+        for (int i = 0; i < tagpath.length; i+=2) {
+            sb.append(TagUtils.toString(tagpath[i]));
+            if (i+1 < tagpath.length) {
+                sb.append(tagpath[i+1]);
+            }
+        }
         return sb.toString();
     }
 
@@ -130,9 +130,9 @@ public final class SingleTagValue implements Value {
     public VR vrOn(final DicomObject o) {
         final VR dictvr = o.vrOf(tag(tagpath));
         if (VR.UN.equals(dictvr)) {
-        	final DicomElement e = o.get(tagpath);
-        	return null == e ? VR.UN : e.vr();
-         } else {
+            final DicomElement e = o.get(tagpath);
+            return null == e ? VR.UN : e.vr();
+        } else {
             return dictvr;
         }
     }
