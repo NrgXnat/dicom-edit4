@@ -79,14 +79,14 @@
         </repository>
         <repository>
             <id>org.nrg.maven.artifacts.release</id>
-            <url>http://maven.xnat.org/libs-release</url>
+            <url>http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release</url>
         </repository>
     </repositories>
     <distributionManagement>
         <repository>
-            <id>XNAT Server</id>
+            <id>XNAT Artifactory</id>
             <name>XNAT Maven Library Release</name>
-            <url>http://maven.xnat.org/libs-release-local</url>
+            <url>http://nrgxnat.artifactoryonline.com/nrgxnat/libs-release-local</url>
         </repository>
     </distributionManagement>
     <dependencies>
