@@ -29,12 +29,11 @@ import com.google.common.collect.Lists;
 public class BatchExporterTest extends TestCase {
     private static final File sampleDataDir;
     static {
-//        try {
-            // sampleDataDir = new File(Resources.getResource("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz").toURI()).getParentFile();
-            sampleDataDir = new File("/Users/rherrick/Pictures/DICOM/sample1-gzipped");
-//        } catch (URISyntaxException e) {
-//            throw new RuntimeException(e);
-//        }
+        try {
+             sampleDataDir = new File(Resources.getResource("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz").toURI()).getParentFile();
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
     }
     private static final int nExports = sampleDataDir.list().length;
     
@@ -56,7 +55,7 @@ public class BatchExporterTest extends TestCase {
     }
 
     /**
-     * Test method for {@link org.nrg.dcm.io.BatchExporter#BatchExporter(org.nrg.dcm.io.DicomObjectExporter, org.nrg.dcm.edit.StatementList, java.util.Iterator)}.
+     * Test method for {@link org.nrg.dcm.io.BatchExporter#BatchExporter(DicomObjectExporter, List, Iterable)}.
      */
     public void testBatchExporterDicomObjectExporterStatementListIterator() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
@@ -68,7 +67,7 @@ public class BatchExporterTest extends TestCase {
     }
 
     /**
-     * Test method for {@link org.nrg.dcm.io.BatchExporter#BatchExporter(org.nrg.dcm.io.DicomObjectExporter, org.nrg.dcm.edit.StatementList, java.util.Collection)}.
+     * Test method for {@link org.nrg.dcm.io.BatchExporter#BatchExporter(DicomObjectExporter, List, Iterable)}.
      */
     public void testBatchExporterDicomObjectExporterStatementListCollection() {
         final DicomObjectExporter exporter = (DicomObjectExporter) exporterControl.getMock();
@@ -121,7 +120,7 @@ public class BatchExporterTest extends TestCase {
         try {
             be.getFailures();
             fail("missed expected IllegalStateException");
-        } catch (IllegalStateException ok) {}
+        } catch (IllegalStateException ignored) {}
         be.run();
         assertTrue(be.getFailures().isEmpty());
     }
