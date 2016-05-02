@@ -5,10 +5,12 @@ package org.nrg.dcm.edit.fn;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Map;
 
+import com.google.common.io.Resources;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.nrg.dcm.DicomUtils;
@@ -26,8 +28,16 @@ import junit.framework.TestCase;
  *
  */
 public class MatchTest extends TestCase {
-    private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
+    private static final File f4;
+
+    static {
+        try {
+            f4 = new File(Resources.getResource("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz").toURI());
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     private static final Map<Integer,String> context = Collections.emptyMap();
 
     /**

@@ -6,9 +6,11 @@ package org.nrg.dcm.edit;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.util.Arrays;
 import java.util.Set;
 
+import com.google.common.io.Resources;
 import junit.framework.TestCase;
 
 import org.dcm4che2.data.DicomObject;
@@ -30,10 +32,19 @@ import com.google.common.collect.Sets;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public class ScriptApplicatorTest extends TestCase {
-    private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
-    private static final File f5 = new File(sampleDir, "1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm.gz");
-    private static final File f6 = new File(sampleDir, "1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm.gz");
+    private static final File f4;
+    private static final File f5;
+    private static final File f6;
+
+    static {
+        try {
+            f4 = new File(Resources.getResource("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz").toURI());
+            f5 = new File(Resources.getResource("dicom/1.MR.head_DHead.5.1.20061214.091206.156000.0972418693.dcm.gz").toURI());
+            f6 = new File(Resources.getResource("dicom/1.MR.head_DHead.6.1.20061214.091206.156000.2130219399.dcm.gz").toURI());
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     private static final String ORIG_INSITUTION = "Hospital";
     private static final String NEW_INSTITUTION = "My Test Institution";
@@ -115,8 +126,7 @@ public class ScriptApplicatorTest extends TestCase {
 
     /**
      * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#ScriptApplicator(java.io.InputStream)}.
-     * @throws InvalidUIDRootException 
-     * @throws IOException 
+     * @throws Exception When something goes wrong.
      */
     public void testScriptApplicator() throws Exception {
         final ByteArrayInputStream bais1 = bytes(S_ASSIGN);
@@ -124,7 +134,7 @@ public class ScriptApplicatorTest extends TestCase {
     }
 
     /**
-     * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(java.io.File)}.
+     * Test method for {@link org.nrg.dcm.edit.ScriptApplicator#apply(File, DicomObject)}.
      */
     public void testApplyFile() throws Exception {
         final DicomObject do4 = loader.apply(f4);

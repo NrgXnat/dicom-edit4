@@ -5,3 +5,4 @@ syntax: regexp
 ^.settings$
 ~$
 src/main/antlr3/org/nrg/dcm/edit/output
+^.*\.[ie]ml

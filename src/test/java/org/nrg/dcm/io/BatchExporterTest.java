@@ -4,10 +4,12 @@
 package org.nrg.dcm.io;
 
 import java.io.File;
+import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
+import com.google.common.io.Resources;
 import junit.framework.TestCase;
 
 import org.easymock.MockControl;
@@ -25,7 +27,15 @@ import com.google.common.collect.Lists;
  *
  */
 public class BatchExporterTest extends TestCase {
-    private static final File sampleDataDir = new File(System.getProperty("sample.data.dir"));
+    private static final File sampleDataDir;
+    static {
+//        try {
+            // sampleDataDir = new File(Resources.getResource("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz").toURI()).getParentFile();
+            sampleDataDir = new File("/Users/rherrick/Pictures/DICOM/sample1-gzipped");
+//        } catch (URISyntaxException e) {
+//            throw new RuntimeException(e);
+//        }
+    }
     private static final int nExports = sampleDataDir.list().length;
     
     private MockControl exporterControl,
