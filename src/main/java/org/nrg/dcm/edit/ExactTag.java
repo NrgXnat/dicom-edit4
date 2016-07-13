@@ -40,11 +40,18 @@ public class ExactTag implements ElementMatcher {
      * @see com.google.common.base.Function#apply(java.lang.Object)
      */
     public Iterable<int[]> apply(final DicomObject o) {
-        final DicomElement e = o.get(tagpath);
-        if (null == e) {
-            return Collections.emptyList();
-        } else {
+        if( tagpath.length == 1) {
+            // always return the tag path for single-element tagpaths so the tag is created if it doesn't exist.
             return Collections.singletonList(tagpath);
+        }
+        else {
+            // otherwise, only return tagpath if it already exists.
+            final DicomElement e = o.get(tagpath);
+            if (null == e) {
+                return Collections.emptyList();
+            } else {
+                return Collections.singletonList(tagpath);
+            }
         }
     }
 
