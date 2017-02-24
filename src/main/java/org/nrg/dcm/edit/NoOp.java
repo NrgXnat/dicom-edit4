@@ -27,13 +27,13 @@ public class NoOp extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#affects(int)
      */
-    public boolean affects(final int _) { return false; }
+    public boolean affects(final int affects) { return false; }
     
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
      */
-    public String apply(Map<Integer,String> _) {
+    public String apply(Map<Integer,String> values) {
         return null;
     }
 
@@ -54,7 +54,7 @@ public class NoOp extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
      */
-    public void replace(final Variable _) {}
+    public void replace(final Variable variable) {}
     
     /*
      * (non-Javadoc)

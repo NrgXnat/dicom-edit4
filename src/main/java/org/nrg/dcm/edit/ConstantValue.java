@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (c) 2009-2013 Washington University School of Medicine
  */
 package org.nrg.dcm.edit;
@@ -52,15 +52,13 @@ public final class ConstantValue implements Value {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
      */
-    public void replace(final Variable _) {}
+    public void replace(final Variable variable) {}
     
     /*
      * (non-Javadoc)
      * @see java.lang.Object#toString()
      */
     public String toString() {
-        final StringBuilder sb = new StringBuilder(super.toString());
-        sb.append(" (").append(value).append(")");
-        return sb.toString();
+        return super.toString() + " (" + value + ")";
     }
 }

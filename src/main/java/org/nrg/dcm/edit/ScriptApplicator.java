@@ -36,7 +36,7 @@ import org.nrg.dcm.edit.fn.Uppercase;
 import org.nrg.dcm.edit.fn.UrlEncode;
 import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.io.PresuffixFileMapper;
-import org.nrg.util.GraphUtils;
+import org.nrg.framework.utilities.GraphUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

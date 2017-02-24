@@ -23,7 +23,7 @@ import com.google.common.collect.Lists;
 public class FileWalkIterator implements Iterator<File> {
     private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
     private final static int PATHMAX = 2048;
-    private static final Iterator<File> EMPTY = Iterators.emptyIterator();
+    private static final Iterator<File> EMPTY = Iterators.forArray();
 
     private final Logger logger = LoggerFactory.getLogger(FileWalkIterator.class);
     private final Queue<File> files = Lists.newLinkedList(), dirs = Lists.newLinkedList();
