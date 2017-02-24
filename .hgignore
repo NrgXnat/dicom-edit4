@@ -1,8 +1,0 @@
-syntax: regexp
-^target$
-^.classpath$
-^.project$
-^.settings$
-~$
-src/main/antlr3/org/nrg/dcm/edit/output
-^.*\.[ie]ml
