@@ -6,7 +6,7 @@ package org.nrg.dcm.edit;
 
 /**
  * Represents an action to be performed on specific DICOM attributes
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public interface Action {
     /**

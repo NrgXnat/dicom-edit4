@@ -10,7 +10,7 @@ import java.util.Map;
 import org.nrg.util.CheckedExceptionFunction;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class MapCachedFileProduct<T,E extends IOException> implements CheckedExceptionFunction<File,T,E> {

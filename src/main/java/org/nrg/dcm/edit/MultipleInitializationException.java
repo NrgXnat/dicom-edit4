@@ -1,12 +1,11 @@
-/**
+/*
  * Copyright (c) 2009 Washington University
  */
 package org.nrg.dcm.edit;
 
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
- *
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class MultipleInitializationException extends Exception {
     private static final long serialVersionUID = 1L;

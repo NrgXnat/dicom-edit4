@@ -5,7 +5,7 @@ package org.nrg.dcm.edit;
 
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public interface Variable {

@@ -4,7 +4,7 @@
 package org.nrg.dcm.edit;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class ScriptEvaluationException extends Exception {

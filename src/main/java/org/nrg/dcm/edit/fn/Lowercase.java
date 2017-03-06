@@ -15,7 +15,7 @@ import org.nrg.dcm.edit.Value;
 import org.nrg.dcm.edit.Variable;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class Lowercase implements ScriptFunction {

@@ -12,7 +12,7 @@ import com.google.common.collect.Lists;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class AbstractIndexedLabelFunctionTest extends TestCase {

@@ -9,7 +9,7 @@ import java.text.MessageFormat;
 import com.google.common.base.Function;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class RenameFileMapper implements Function<File,File> {

@@ -24,7 +24,7 @@ import com.fasterxml.uuid.Generators;
  * Portions of this code are derived from dcm4che, an MPL 1.1-licensed open source project
  * hosted at http://sourceforge.net/projects/dcm4che.
  *
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  * @author Gunter Zeilinger <gunterze@gmail.com> { original dcm4che implementation of UUID-to-UID conversion }
  *
  */

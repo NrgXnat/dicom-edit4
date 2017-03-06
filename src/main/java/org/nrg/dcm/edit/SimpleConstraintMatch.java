@@ -13,7 +13,7 @@ import org.dcm4che2.util.TagUtils;
 import com.google.common.collect.ImmutableSortedSet;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 class SimpleConstraintMatch implements ConstraintMatch {

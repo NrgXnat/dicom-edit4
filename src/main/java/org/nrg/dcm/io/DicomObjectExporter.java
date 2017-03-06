@@ -8,7 +8,7 @@ import java.io.File;
 import org.dcm4che2.data.DicomObject;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public interface DicomObjectExporter {

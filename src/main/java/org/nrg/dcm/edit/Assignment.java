@@ -19,7 +19,7 @@ import com.google.common.collect.Sets;
 
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class Assignment extends AbstractOperation {
     private final Logger logger = LoggerFactory.getLogger(Assignment.class);

@@ -11,7 +11,7 @@ import org.dcm4che2.data.VR;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class ValueEqualsConstraintTest extends TestCase {

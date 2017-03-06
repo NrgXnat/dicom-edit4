@@ -8,7 +8,7 @@ import org.nrg.dcm.edit.ValueGenerator;
 
 /**
  * Generates fresh UIDs from randomly generated UUIDs
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public final class UIDGenerator implements ValueGenerator {
     public final static String name = "UID";

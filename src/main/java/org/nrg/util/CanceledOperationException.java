@@ -6,7 +6,7 @@ package org.nrg.util;
 import com.google.common.base.Objects;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class CanceledOperationException extends Exception {

@@ -14,7 +14,7 @@ import com.google.common.collect.Sets;
 
 /**
  * Represents a constraint on an Operation.
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class Constraint {
     private static final Iterable<File> empty = Collections.emptyList();

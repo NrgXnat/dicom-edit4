@@ -10,7 +10,7 @@ import org.nrg.io.RenameFileMapper;
 import junit.framework.TestCase;
 
 /**
- * @author Kevin A. Archie <karchie@npg.wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public class RenameFileMapperTest extends TestCase {

@@ -11,7 +11,7 @@ import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public final class Format implements ScriptFunction {

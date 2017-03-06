@@ -26,7 +26,7 @@ import com.google.common.collect.Sets;
  * Note that this package uses MessageFormat instead of Formatter, so the
  * formatting string syntax has changed from the original DicomBrowser code.
  * 
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class ScriptApplicatorTest extends TestCase {
     private static final File sampleDir = new File(System.getProperty("sample.data.dir"));

@@ -4,7 +4,7 @@
 package org.nrg.util;
 
 /**
- * @author Kevin A. Archie <karchie@wustl.edu>
+ * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
 public interface CheckedExceptionFunction<K,V,E extends Exception> {
