@@ -1,28 +1,37 @@
-/**
- * Copyright (c) 2009,2011 Washington University
+/*
+ * DicomEdit: org.nrg.io.PresuffixFileMapperTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
+
 package org.nrg.io;
+
+import com.google.common.base.Function;
+import org.junit.Test;
 
 import java.io.File;
 
-import junit.framework.TestCase;
-
-import com.google.common.base.Function;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
-public class PresuffixFileMapperTest extends TestCase {
-
+public class PresuffixFileMapperTest {
     /**
-     * Test method for {@link org.nrg.io.PresuffixFileMapper#apply(java.io.File)}.
+     * Test method for {@link PresuffixFileMapper#apply(File)}.
      */
+    @Test
     public void testMap() {
-        final Function<File,File> m = new PresuffixFileMapper("-mod");
-        final File f1 = m.apply(new File("foo"));
-        assertEquals("foo-mod", f1.getName());
-        final File f2 = m.apply(new File("bar/baz.dat"));
-        assertEquals("bar" + File.separator + "baz-mod.dat", f2.getPath());
+        final Function<File, File> mapper = new PresuffixFileMapper("-mod");
+        final File fooFile = mapper.apply(new File("foo"));
+        assertNotNull(fooFile);
+        assertEquals("foo-mod", fooFile.getName());
+        final File barFile = mapper.apply(new File("bar/baz.dat"));
+        assertNotNull(barFile);
+        assertEquals("bar" + File.separator + "baz-mod.dat", barFile.getPath());
     }
 }

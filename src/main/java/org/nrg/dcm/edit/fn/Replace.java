@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2010-2013 Washington University School of Medicine
+/*
+ * DicomEdit: org.nrg.dcm.edit.fn.Replace
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit.fn;
 
@@ -18,7 +23,6 @@ import com.google.common.collect.Sets;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class Replace implements ScriptFunction {
     public static final String name = "replace";
@@ -32,9 +36,8 @@ public final class Replace implements ScriptFunction {
             original = args.get(0);
             pre = args.get(1);
             post = args.get(2);
-        } catch (ArrayIndexOutOfBoundsException e) {
-            throw new ScriptEvaluationException(name
-                    + " takes three arguments [original, pre, post]", e);
+        } catch (IndexOutOfBoundsException e) {
+            throw new ScriptEvaluationException(name + " takes three arguments [original, pre, post]", e);
         }
 
         return new Value() {
@@ -42,7 +45,7 @@ public final class Replace implements ScriptFunction {
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#on(java.util.Map)
              */
-            public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
+            public String on(final Map<Integer, String> m) throws ScriptEvaluationException {
                 return original.on(m).replace(pre.on(m), post.on(m));
             }
 
@@ -77,7 +80,7 @@ public final class Replace implements ScriptFunction {
                 tags.addAll(post.getTags());
                 return tags;
             }
-            
+
             /*
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)

@@ -1,7 +1,17 @@
-/**
- * Copyright (c) 2009,2011 Washington University
+/*
+ * DicomEdit: org.nrg.io.FileWalkIteratorTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
+
 package org.nrg.io;
+
+import com.google.common.collect.Sets;
+import org.junit.Test;
+import org.nrg.util.EditProgressMonitor;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -11,19 +21,17 @@ import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.Set;
 
-import junit.framework.TestCase;
-
-import com.google.common.collect.Sets;
+import static org.junit.Assert.*;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class FileWalkIteratorTest extends TestCase {
-
+public class FileWalkIteratorTest {
     /**
-     * Test method for {@link org.nrg.io.FileWalkIterator#FileWalkIterator(java.io.File)}.
+     * Test method for {@link FileWalkIterator#FileWalkIterator(File, EditProgressMonitor)}.
      */
+    @Test
     public void testFileWalkIteratorFile() {
         final File root = new File(System.getProperty("test.root", System.getProperty("user.dir")));
         final Iterator<File> i = new FileWalkIterator(root, null);
@@ -31,17 +39,19 @@ public class FileWalkIteratorTest extends TestCase {
     }
 
     /**
-     * Test method for {@link org.nrg.io.FileWalkIterator#FileWalkIterator(java.util.Iterator)}.
+     * Test method for {@link FileWalkIterator#FileWalkIterator(Iterator, EditProgressMonitor)}.
      */
+    @Test
     public void testFileWalkIteratorIterator() {
-        final Iterator<File> ri = Arrays.asList(File.listRoots()).iterator();
-        final Iterator<File> i = new FileWalkIterator(ri, null);
-        i.hasNext();
+        final Iterator<File> fileIterator = Arrays.asList(File.listRoots()).iterator();
+        final Iterator<File> fileWalkIterator = new FileWalkIterator(fileIterator, null);
+        fileWalkIterator.hasNext();
     }
 
     /**
-     * Test method for {@link org.nrg.io.FileWalkIterator#hasNext()}.
+     * Test method for {@link FileWalkIterator#hasNext()}.
      */
+    @Test
     public void testHasNext() {
         final File root = new File(System.getProperty("test.root", System.getProperty("user.dir")));
         final Iterator<File> i = new FileWalkIterator(root, null);
@@ -52,12 +62,13 @@ public class FileWalkIteratorTest extends TestCase {
         try {
             i.next();
             fail("hasNext() returned false incorrectly");
-        } catch (NoSuchElementException expected) {}
+        } catch (NoSuchElementException ignored) {}
     }
 
     /**
-     * Test method for {@link org.nrg.io.FileWalkIterator#next()}.
+     * Test method for {@link FileWalkIterator#next()}.
      */
+    @Test
     public void testNext() throws IOException {
         final File newDir = new File("target/test/FileWalkIterator_testNext");
         newDir.mkdirs();
@@ -86,18 +97,10 @@ public class FileWalkIteratorTest extends TestCase {
         }
     }
 
-    private void makeTestFile(final File f) throws IOException {
-        final FileOutputStream fos = new FileOutputStream(f);
-        try {
-            fos.write(new byte[]{0, 0, 0, 0});
-        } finally {
-            fos.close();
-        }
-    }
-
     /**
-     * Test method for {@link org.nrg.io.FileWalkIterator#remove()}.
+     * Test method for {@link FileWalkIterator#remove()}.
      */
+    @Test
     public void testRemove() throws IOException {
         final File newDir = new File("target/test/FileWalkIterator_testRemove");
         newDir.mkdirs();
@@ -126,6 +129,12 @@ public class FileWalkIteratorTest extends TestCase {
             newDir.delete();
             new File("target/test").delete();
             new File("target").delete();
+        }
+    }
+
+    private void makeTestFile(final File file) throws IOException {
+        try (final FileOutputStream outputStream = new FileOutputStream(file)) {
+            outputStream.write(new byte[]{0, 0, 0, 0});
         }
     }
 }

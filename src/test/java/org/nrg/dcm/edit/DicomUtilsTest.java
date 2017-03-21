@@ -1,26 +1,29 @@
-/**
- * Copyright (c) 2011 Washington University
+/*
+ * DicomEdit: org.nrg.dcm.edit.DicomUtilsTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
 
+import org.dcm4che2.data.*;
+import org.junit.Test;
+
 import java.util.Calendar;
 
-import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
-import org.dcm4che2.data.UID;
-import org.dcm4che2.data.VR;
-
-import junit.framework.TestCase;
+import static org.junit.Assert.*;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class DicomUtilsTest extends TestCase {
+public class DicomUtilsTest {
 	/**
 	 * Test method for {@link org.nrg.dcm.edit.DicomUtils#getString(org.dcm4che2.data.DicomObject, int)}.
 	 */
+	@Test
 	public void testGetString() throws Exception {
 		final DicomObject d = new BasicDicomObject();
 		assertNull(DicomUtils.getString(d, Tag.ImageType));
@@ -32,7 +35,7 @@ public class DicomUtilsTest extends TestCase {
 		try {
 			DicomUtils.getString(d, Tag.InstitutionCodeSequence);
 			fail("Missed expected AttributeVRMismatchException for element type SQ");
-		} catch (AttributeVRMismatchException ok) {}
+		} catch (AttributeVRMismatchException ignored) {}
 		
 		d.putBytes(0x00170001, VR.UN, "foo".getBytes());
 		assertEquals("foo", DicomUtils.getString(d, 0x00170001));
@@ -47,6 +50,7 @@ public class DicomUtilsTest extends TestCase {
 	/**
 	 * Test method for {@link org.nrg.dcm.edit.DicomUtils#isValidUID(java.lang.CharSequence)}.
 	 */
+	@Test
 	public void testIsValidUID() {
 		assertFalse(DicomUtils.isValidUID(null));
 		assertFalse(DicomUtils.isValidUID(""));
@@ -67,6 +71,7 @@ public class DicomUtilsTest extends TestCase {
 	/**
 	 * Test method for {@link org.nrg.dcm.edit.DicomUtils#getTransferSyntaxUID(org.dcm4che2.data.DicomObject)}.
 	 */
+	@Test
 	public void testGetTransferSyntaxUID() {
 		final DicomObject o1 = new BasicDicomObject();
 		o1.putString(Tag.TransferSyntaxUID, VR.UI, UID.ExplicitVRBigEndian);
@@ -83,6 +88,7 @@ public class DicomUtilsTest extends TestCase {
 	/**
 	 * Test method for {@link org.nrg.dcm.edit.DicomUtils#getDateTime(org.dcm4che2.data.DicomObject, int, int)}.
 	 */
+	@Test
 	public void testGetDateTime() {
 		final Calendar calendar = Calendar.getInstance();
 		calendar.set(Calendar.MILLISECOND, 0);
@@ -90,11 +96,11 @@ public class DicomUtilsTest extends TestCase {
 		final DicomObject o = new BasicDicomObject();
 		
 		o.putString(Tag.StudyDate, VR.DA, "20110121");
-		calendar.set(2011, 0, 21, 0, 0, 0);
+		calendar.set(2011, Calendar.JANUARY, 21, 0, 0, 0);
 		assertEquals(calendar.getTime(), DicomUtils.getDateTime(o, Tag.StudyDate, Tag.StudyTime));
 		
 		o.putString(Tag.StudyTime, VR.TM, "151415");
-		calendar.set(2011, 0, 21, 15, 14, 15);
+		calendar.set(2011, Calendar.JANUARY, 21, 15, 14, 15);
 		assertEquals(calendar.getTime(), DicomUtils.getDateTime(o, Tag.StudyDate, Tag.StudyTime));
 		
 		calendar.set(Calendar.MILLISECOND, 927);
@@ -102,7 +108,7 @@ public class DicomUtilsTest extends TestCase {
 		assertEquals(calendar.getTime(), DicomUtils.getDateTime(o, Tag.StudyDate, Tag.StudyTime));
 		
 		o.remove(Tag.StudyDate);
-		calendar.set(1970, 0, 1);
+		calendar.set(1970, Calendar.JANUARY, 1);
 		assertEquals(calendar.getTime(), DicomUtils.getDateTime(o, Tag.StudyDate, Tag.StudyTime));
 	}
 }

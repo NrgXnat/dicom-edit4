@@ -1,28 +1,36 @@
-/**
- * Copyright (c) 2009 Washington University
+/*
+ * DicomEdit: org.nrg.io.RenameFileMapperTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
+
 package org.nrg.io;
+
+import org.junit.Test;
 
 import java.io.File;
 
-import org.nrg.io.RenameFileMapper;
-
-import junit.framework.TestCase;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
-public class RenameFileMapperTest extends TestCase {
-
+public class RenameFileMapperTest {
     /**
-     * Test method for {@link org.nrg.io.RenameFileMapper#apply(java.io.File)}.
+     * Test method for {@link RenameFileMapper#apply(File)}.
      */
+    @Test
     public void testMap() {
-	final File f1 = new RenameFileMapper("{0}").apply(new File("foo/bar"));
-	assertEquals("foo" + File.separator + "bar", f1.getPath());
-	
-	final File f2 = new RenameFileMapper("a{0}b").apply(new File("baz/yak.bar"));
-	assertEquals("baz" + File.separator + "ayak.barb", f2.getPath());
+        final File fooBarFile = new RenameFileMapper("{0}").apply(new File("foo/bar"));
+        assertNotNull(fooBarFile);
+        assertEquals("foo" + File.separator + "bar", fooBarFile.getPath());
+
+        final File bazYakFile = new RenameFileMapper("a{0}b").apply(new File("baz/yak.bar"));
+        assertNotNull(bazYakFile);
+        assertEquals("baz" + File.separator + "ayak.barb", bazYakFile.getPath());
     }
 }

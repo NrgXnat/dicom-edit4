@@ -1,30 +1,36 @@
-/**
- * Copyright (c) 2012 Washington University
+/*
+ * DicomEdit: org.nrg.dcm.edit.SubstringValueTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
+
 package org.nrg.dcm.edit;
-
-import java.util.Map;
-
-import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
-import org.dcm4che2.data.VR;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedSet;
+import org.dcm4che2.data.BasicDicomObject;
+import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.Tag;
+import org.dcm4che2.data.VR;
+import org.junit.Test;
 
-import junit.framework.TestCase;
+import java.util.Map;
+
+import static org.junit.Assert.*;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
-public class SubstringValueTest extends TestCase {
+public class SubstringValueTest {
 
     /**
      * Test method for {@link org.nrg.dcm.edit.SubstringValue#getTags()}.
      */
+    @Test
     public void testGetTags() {
         final Value v1 = new SingleTagValue(Tag.PatientName);
         final Value ss1 = new SubstringValue(v1, 0, 1);
@@ -34,6 +40,7 @@ public class SubstringValueTest extends TestCase {
     /**
      * Test method for {@link org.nrg.dcm.edit.SubstringValue#getVariables()}.
      */
+    @Test
     public void testGetVariables() {
         final Value v1 = new SingleTagValue(Tag.PatientName);
         final Value ss1 = new SubstringValue(v1, 0, 1);
@@ -48,6 +55,7 @@ public class SubstringValueTest extends TestCase {
     /**
      * Test method for {@link org.nrg.dcm.edit.SubstringValue#on(org.dcm4che2.data.DicomObject)}.
      */
+    @Test
     public void testOnDicomObject() throws ScriptEvaluationException {
         final Value v1 = new SingleTagValue(Tag.PatientName);
         final DicomObject o = new BasicDicomObject();
@@ -59,12 +67,13 @@ public class SubstringValueTest extends TestCase {
         try {
             ss.on(o);
             fail("expected string index bounds exception");
-        } catch (ScriptEvaluationException ok) {}
+        } catch (ScriptEvaluationException ignored) {}
     }
 
     /**
      * Test method for {@link org.nrg.dcm.edit.SubstringValue#on(java.util.Map)}.
      */
+    @Test
     public void testOnMapOfIntegerString() throws ScriptEvaluationException {
         final Value v1 = new SingleTagValue(Tag.PatientName);
         final Map<Integer,String> m = ImmutableMap.of(Tag.PatientName, "abcdef");
@@ -74,6 +83,6 @@ public class SubstringValueTest extends TestCase {
         try {
             ss.on(ImmutableMap.of(Tag.PatientName, "abcd"));
             fail("expected string index bounds exception");
-        } catch (ScriptEvaluationException ok) {}
+        } catch (ScriptEvaluationException ignored) {}
     }
 }

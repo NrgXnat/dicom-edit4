@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2011-2013 Washington University School of Medicine
+/*
+ * DicomEdit: org.nrg.dcm.edit.fn.UrlEncode
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit.fn;
 

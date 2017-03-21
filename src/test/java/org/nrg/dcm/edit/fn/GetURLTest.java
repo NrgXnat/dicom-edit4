@@ -1,52 +1,63 @@
+/*
+ * DicomEdit: org.nrg.dcm.edit.fn.GetURLTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2017, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
+ */
+
 package org.nrg.dcm.edit.fn;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.Arrays;
-import java.util.Map;
-
-import junit.framework.TestCase;
-
+import com.google.common.collect.Maps;
+import org.junit.Before;
+import org.junit.Test;
 import org.nrg.dcm.edit.ConstantValue;
 import org.nrg.dcm.edit.Value;
 import org.nrg.util.IHttpClient;
 
-import com.google.common.collect.Maps;
+import java.io.IOException;
+import java.net.URL;
+import java.util.Collections;
+import java.util.Map;
 
-public class GetURLTest extends TestCase {
-	private FakeGetURL function;
-	private Map<Integer,String> context;
+import static org.junit.Assert.assertEquals;
 
-	protected void setUp() throws Exception {
-		function = new FakeGetURL();
-		context = Maps.newHashMap();
-	}
+public class GetURLTest {
+    @Before
+    public void setUp() throws Exception {
+        _context.clear();
+    }
 
-	public void testApply() throws Exception {
-		function.response = "foobar";
-		Value value = function.apply(Arrays.asList(
-				new Value[] { new ConstantValue("http://nrg.wustl.edu/something") }
-		));
-		assertEquals("foobar", value.on(context));
-	}
+    @Test
+    public void testApply() throws Exception {
+        final FakeGetURL function = new FakeGetURL("foobar");
+        final Value value = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
+        assertEquals("foobar", value.on(_context));
+    }
 
-	public void testApplyExtraWhitespace() throws Exception {
-		function.response = "foobar \n\t";
-		Value value = function.apply(Arrays.asList(
-				new Value[] { new ConstantValue("http://nrg.wustl.edu/something") }
-		));
-		assertEquals("foobar", value.on(context));
-	}
+    @Test
+    public void testApplyExtraWhitespace() throws Exception {
+        final FakeGetURL function = new FakeGetURL("foobar \n\t");
+        final Value value = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
+        assertEquals("foobar", value.on(_context));
+    }
 
-	private static class FakeGetURL extends GetURL {
-		String response;
+    private static class FakeGetURL extends GetURL {
+        FakeGetURL(final String response) {
+            _response = response;
+        }
 
-		protected IHttpClient getHttpClient() {
-			return new IHttpClient() {
-				public String request(URL url) throws IOException {
-					return response;
-				}
-			};
-		}
-	}
+        protected IHttpClient getHttpClient() {
+            return new IHttpClient() {
+                public String request(URL url) throws IOException {
+                    return _response;
+                }
+            };
+        }
+
+        private final String _response;
+    }
+
+    private final Map<Integer, String> _context = Maps.newHashMap();
 }
