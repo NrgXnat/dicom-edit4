@@ -14,33 +14,38 @@ import com.google.common.base.Objects;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
+@SuppressWarnings("unused")
 public final class CanceledOperationException extends Exception {
-    private static final long serialVersionUID = 1L;
-
     /**
-     * 
+     * Creates an exception object with a default message.
      */
     public CanceledOperationException() {
         this("operation canceled by user");
     }
 
     /**
-     * @param message
+     * Creates a new exception with the specified message.
+     *
+     * @param message The detailed exception message.
      */
     public CanceledOperationException(final String message) {
         super(message);
     }
 
     /**
-     * @param cause
+     * Creates a new exception with the specified root cause.
+     *
+     * @param cause The root cause of the exception.
      */
     public CanceledOperationException(final Throwable cause) {
         super(cause);
     }
 
     /**
-     * @param message
-     * @param cause
+     * Creates a new exception with the specified message and root cause.
+     *
+     * @param message The detailed exception message.
+     * @param cause   The root cause of the exception.
      */
     public CanceledOperationException(final String message, final Throwable cause) {
         super(message, cause);
@@ -53,7 +58,6 @@ public final class CanceledOperationException extends Exception {
     public int hashCode() {
         return Objects.hashCode(getMessage(), getCause());
     }
-
 
     /*
      * (non-Javadoc)

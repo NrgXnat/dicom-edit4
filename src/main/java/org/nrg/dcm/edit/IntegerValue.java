@@ -22,17 +22,17 @@ import com.google.common.collect.ImmutableSortedSet;
  *
  */
 public final class IntegerValue implements Value {
-    private final String sval;
-    private final int val;
+    private final String _valueString;
+    private final int    _value;
 
     public IntegerValue(final String value) {
-        sval = value;
-        val = Integer.parseInt(value);
+        _valueString = value;
+        _value = Integer.parseInt(value);
     }
     
     public IntegerValue(final int value) {
-        sval = String.valueOf(value);
-        val = value;
+        _valueString = String.valueOf(value);
+        _value = value;
     }
 
     /* (non-Javadoc)
@@ -49,21 +49,21 @@ public final class IntegerValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
     public String on(final DicomObject o) {
-        return sval;
+        return _valueString;
     }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map<Integer,String> m) {
-        return sval;
+        return _valueString;
     }
 
-    public int getValue() { return val; }
+    public int getValue() { return _value; }
     
     /*
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
      */
-    public void replace(final Variable _) {}
+    public void replace(final Variable variable) {}
 }

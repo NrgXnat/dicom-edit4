@@ -21,7 +21,7 @@ public class NoOp extends AbstractOperation {
 
     public NoOp() { super(id); }
 
-    public Action makeAction(DicomObject o) throws AttributeException {
+    public Action makeAction(DicomObject dicomObject) throws AttributeException {
         return new Action() {
             public void apply() {}
             public String toString() { return id; }

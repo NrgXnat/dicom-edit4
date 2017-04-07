@@ -28,7 +28,7 @@ public interface Variable {
 	
 	/**
 	 * Gets the (brief) name of this variable.
-	 * @return
+	 * @return The variable name.
 	 */
 	
     String getName();
@@ -53,32 +53,32 @@ public interface Variable {
     
     /**
      * Sets the human-readable description of this variable.
-     * @param description
+     * @param description The variable description.
      */
     void setDescription(String description);
     
     /**
      * Sets the label to be used for exporting this variable.
-     * @param field
+     * @param field The export label.
      */
     void setExportField(String field);
     
     /**
      * Sets an initialization Value for this variable
-     * @param value
+     * @param value The value to set.
      * @throws MultipleInitializationException if an initial value has already been assigned
      */
     void setInitialValue(Value value) throws MultipleInitializationException;
     
     /**
      * Specifies whether this variable should be hidden in a user interface.
-     * @param isHidden
+     * @param isHidden Whether the variable is hidden.
      */
     void setIsHidden(boolean isHidden);
     
     /**
      * Sets the concrete value of this variable.
-     * @param value
+     * @param value The value to set.
      */
     void setValue(String value);
  }

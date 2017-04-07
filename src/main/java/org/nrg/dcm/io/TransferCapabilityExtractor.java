@@ -28,20 +28,19 @@ import com.google.common.collect.Sets;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
+@SuppressWarnings("unused")
 public final class TransferCapabilityExtractor {
     private TransferCapabilityExtractor() {}
 
     public static TransferCapability[] getTransferCapabilities(final Iterator<File> files, final String role) {
         final SetMultimap<String,String> tcElements = LinkedHashMultimap.create();
-        assert Tag.TransferSyntaxUID < Tag.SOPClassUID;
         while (files.hasNext()) {
             final File f = files.next();
             try {
                 final DicomObject o = DicomUtils.read(f, Tag.SOPClassUID);
                 tcElements.put(o.getString(Tag.SOPClassUID), DicomUtils.getTransferSyntaxUID(o));
-            } catch (IOException skip) {}
+            } catch (IOException ignored) {}
         }
 
         return getTransferCapabilities(tcElements, role);
@@ -56,8 +55,8 @@ public final class TransferCapabilityExtractor {
     private static final Predicate<String> notNull = Predicates.notNull();
 
     /**
-     * Generates an array of TransferCapability from a SetMultimap of SOP -> transfer syntax
-     * @param tsToSOP Map : SOP class UID (String) -> Collection of Transfer Syntax (String)
+     * Generates an array of TransferCapability from a SetMultimap of SOP to transfer syntax.
+     * @param sopToTS Map of SOP class UID (String) to Collection of Transfer Syntax (String)
      * @param role "SCP" or "SCU"
      * @return array of TransferCapabilities
      */

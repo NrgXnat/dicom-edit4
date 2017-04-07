@@ -75,20 +75,22 @@ public class Statement {
      * In many cases (mostly, if we have no constraints) we can get by
      * without o, so o=null is valid.  If o is null, the object is loaded
      * from file if it's needed.
+     * @param statements The statements to process.
      * @param f the File containing the object
-     * @param o the corresponding DicomObject (can be null)
+     * @param dicomObject the corresponding DicomObject (can be null)
      * @return List of Operations applicable to the named File
-     * @throws IOException
+     * @throws IOException When an error occurs reading a stream.
+     * @throws ScriptEvaluationException When an error occurs with the script.
      */
     public static List<Operation> getOperations(final Iterable<Statement> statements,
-            final File f, DicomObject o)
+            final File f, DicomObject dicomObject)
             throws IOException,ScriptEvaluationException {
         final List<Operation> ops = Lists.newArrayList();
         for (final Statement s : statements) {
             final Operation op = s.getOperation();
             if (null != op && s.isConstrained()) {
-                o = DicomUtils.read(f);
-                if (s.matchesConstraint(f, o)) {
+                dicomObject = DicomUtils.read(f);
+                if (s.matchesConstraint(f, dicomObject)) {
                     ops.add(op);
                 }
             } else {

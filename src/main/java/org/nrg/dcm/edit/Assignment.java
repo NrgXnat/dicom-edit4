@@ -92,19 +92,19 @@ public class Assignment extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
-    public Action makeAction(final DicomObject o) throws ScriptEvaluationException {
-        final String v = value.on(o);
+    public Action makeAction(final DicomObject dicomObject) throws ScriptEvaluationException {
+        final String v = value.on(dicomObject);
         return new Action() {
             public void apply() throws ScriptEvaluationException {
-                for (final long ltag : pattern.apply(o)) {
+                for (final long ltag : pattern.apply(dicomObject)) {
                     final int tag = (int)ltag;
-                    VR vr = o.vrOf(tag);
+                    VR vr = dicomObject.vrOf(tag);
                     if (VR.UN.equals(vr)) {
                         logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tag));
                         vr = VR.LO;
                     }
                     try {
-                        o.putString(new int[]{tag}, vr, v);
+                        dicomObject.putString(new int[]{tag}, vr, v);
                     } catch (UnsupportedOperationException e) {
                         throw new ScriptEvaluationException("Unable to set attribute "
                                 + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + v + "\"", e);

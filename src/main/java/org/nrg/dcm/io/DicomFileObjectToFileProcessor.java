@@ -18,11 +18,10 @@ import org.nrg.dcm.edit.DicomFileObjectProcessor;
 
 import com.google.common.base.Function;
 
-
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
+@SuppressWarnings("unused")
 public final class DicomFileObjectToFileProcessor implements DicomFileObjectProcessor {
     private final Function<File,File> fn;
 
@@ -31,6 +30,8 @@ public final class DicomFileObjectToFileProcessor implements DicomFileObjectProc
      * determined by a provided Function operating on the original File f.
      * The Iterable argument to reduce() should have as its first element
      * the original File f, and has its second element the DicomObject o.
+     *
+     * @param fn The function for processing files.
      */
     public DicomFileObjectToFileProcessor(final Function<File,File> fn) {
         this.fn = fn;
@@ -38,28 +39,13 @@ public final class DicomFileObjectToFileProcessor implements DicomFileObjectProc
 
     public Object process(final File f, final DicomObject o) throws IOException {
         final File out = fn.apply(f);
-        final FileOutputStream fos = new FileOutputStream(out);
-        IOException ioexception = null;
-        try {
-            final DicomOutputStream dos = new DicomOutputStream(fos);
-            try {
-                dos.writeDicomFile(o);
-                return out;
-            } catch (IOException e) {
-                throw ioexception = e;
-            } finally {
-                try {
-                    dos.close();
-                } catch (IOException e) {
-                    throw ioexception = null == ioexception ? e : ioexception;
-                }
-            }
-        } finally {
-            try {
-                fos.close();
-            } catch (IOException e) {
-                throw null == ioexception ? e : ioexception;
+        if (out != null) {
+            try (final FileOutputStream fos = new FileOutputStream(out);
+                 final DicomOutputStream dos = new DicomOutputStream(fos)) {
+                    dos.writeDicomFile(o);
+                    return out;
             }
         }
+        return null;
     }
 }

@@ -15,45 +15,54 @@ import org.dcm4che2.data.DicomObject;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public interface Operation {
     /**
      * Creates an Action that is a concrete implementation of applying this
      * Operation to the given DicomObject.
-     * @param o DicomObject to act on
-     * @return
-     * @throws AttributeException
+     *
+     * @param dicomObject DicomObject to act on
+     *
+     * @return The action object.
+     *
+     * @throws AttributeException When an error occurs with the attributes.
+     * @throws ScriptEvaluationException When an error occurs with the script.
      */
-    Action makeAction(DicomObject o) throws AttributeException,ScriptEvaluationException;
+    Action makeAction(DicomObject dicomObject) throws AttributeException, ScriptEvaluationException;
 
     /**
      * Compute the value that results from applying this Operation to
      * the given object context.
-     * @param vals Map:Tag(Integer) -> Value(String) representing the object of the operation
+     *
+     * @param values Map:Tag(Integer) -&gt; Value(String) representing the object of the operation
+     *
      * @return String value
-     * @throws ScriptEvaluationException
+     *
+     * @throws ScriptEvaluationException When an error occurs with the script.
      */
-    String apply(Map<Integer,String> vals) throws ScriptEvaluationException;
+    String apply(Map<Integer, String> values) throws ScriptEvaluationException;
 
     boolean affects(int tag);
-    
+
     /**
      * Maximum tag value potentially required for or modified by this operation.
-     * @return
+     *
+     * @return The maximum tag value.
      */
     long getTopTag();
 
     /**
      * Returns the name of this operation
+     *
      * @return String name of this operation
      */
     String getName();
-    
+
     /**
      * Uses the provided Variable v to replace any similarly-named Variables
      * inside this Operation; this is for value unification across scripts.
-     * @param v
+     *
+     * @param variable The variable to use.
      */
-    void replace(Variable v);
+    void replace(Variable variable);
 }

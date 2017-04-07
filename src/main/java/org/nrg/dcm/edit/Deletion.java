@@ -36,11 +36,14 @@ public class Deletion extends AbstractOperation {
         return pattern.apply(tag);
     }
 
-    public Action makeAction(final DicomObject o) throws AttributeException {
+    public Action makeAction(final DicomObject dicomObject) throws AttributeException {
         return new Action() {
             public void apply() {
-                for (final long tag : pattern.apply(o)) {
-                    o.remove((int)tag);
+                final Iterable<Long> iterable = pattern.apply(dicomObject);
+                if (iterable != null) {
+                    for (final long tag : iterable) {
+                        dicomObject.remove((int)tag);
+                    }
                 }
             }
 
@@ -62,7 +65,7 @@ public class Deletion extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#replace(org.nrg.dcm.edit.Variable)
      */
-    public void replace(final Variable _) {}
+    public void replace(final Variable variable) {}
 
     /*
      * (non-Javadoc)

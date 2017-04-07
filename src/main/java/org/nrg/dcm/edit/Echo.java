@@ -32,15 +32,15 @@ public final class Echo implements Operation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#affects(int)
      */
-    public boolean affects(final int _) { return false; }
+    public boolean affects(final int affects) { return false; }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
-    public Action makeAction(final DicomObject o) {
+    public Action makeAction(final DicomObject dicomObject) {
         String m;
         try {
-            m = v.on(o);
+            m = v.on(dicomObject);
         } catch (ScriptEvaluationException e) {
             m = "[uninterpretable: " + v + "]";
         }
@@ -64,10 +64,10 @@ public final class Echo implements Operation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#apply(java.util.Map)
      */
-    public String apply(final Map<Integer,String> vals) {
+    public String apply(final Map<Integer,String> values) {
         String m;
         try {
-            m = v.on(vals);
+            m = v.on(values);
         } catch (ScriptEvaluationException e) {
             m = "[uninterpretable: " + v + "]";
         }

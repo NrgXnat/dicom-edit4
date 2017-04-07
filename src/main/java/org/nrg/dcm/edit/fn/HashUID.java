@@ -30,7 +30,7 @@ import com.fasterxml.uuid.Generators;
  * hosted at http://sourceforge.net/projects/dcm4che.
  *
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- * @author Gunter Zeilinger <gunterze@gmail.com> { original dcm4che implementation of UUID-to-UID conversion }
+ * @author Gunter Zeilinger &lt;gunterze@gmail.com&gt; { original dcm4che implementation of UUID-to-UID conversion }
  *
  */
 public final class HashUID implements ScriptFunction {

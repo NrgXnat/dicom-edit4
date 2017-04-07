@@ -23,9 +23,9 @@ import com.google.common.collect.Lists;
  *
  */
 public class TagPattern implements Function<DicomObject,Iterable<Long>> {
-    public static final Character ANY_DIGIT = Character.valueOf('X');
-    public static final Character EVEN_DIGIT = Character.valueOf('@');
-    public static final Character ODD_DIGIT = Character.valueOf('#');
+    public static final Character ANY_DIGIT = 'X';
+    public static final Character EVEN_DIGIT = '@';
+    public static final Character ODD_DIGIT = '#';
     public static final ImmutableSet<Character> HEX_DIGITS = ImmutableSet.of('0','1','2','3','4','5','6','7','8','9','a','A','b','B','c','C','d','D','e','E','f','F');
 
     private static final long MASK_ALL = 0xffffffffL, MAX_EVEN = 0xeeeeeeeeL, MAX_ODD = 0xffffffffL;
@@ -61,9 +61,10 @@ public class TagPattern implements Function<DicomObject,Iterable<Long>> {
      * Builds a tag matcher from a tag specification of the form gggg,eeee
      * For each of the four digits, a hex digit 0-9a-fA-F requires a value match
      * X indicates any digit is acceptable
-     * @ indicates any even digit is acceptable [02468ace]
+     * {@literal @} indicates any even digit is acceptable [02468ace]
      * # indicates any odd digit is acceptable [13579bdf]
      * @param spec tag specification
+     * @throws ScriptEvaluationException When an error occurs evaluating the script.
      */
     public TagPattern(final String spec) throws ScriptEvaluationException {
         this.pattern = spec;
@@ -147,7 +148,7 @@ public class TagPattern implements Function<DicomObject,Iterable<Long>> {
 
     /**
      * Determine the largest tag value this pattern might represent.
-     * @return
+     * @return Returns the maximum value.
      */
     public long getTopTag() {
         return exactPart | (evenMask & MAX_EVEN) | ((oddMask | anyMask) & MAX_ODD);

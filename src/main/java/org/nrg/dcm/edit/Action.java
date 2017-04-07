@@ -16,6 +16,8 @@ package org.nrg.dcm.edit;
 public interface Action {
     /**
      * Performs the associated action.
+     *
+     * @throws ScriptEvaluationException When an error occurs evaluating the script.
      */
     void apply() throws ScriptEvaluationException;
 }

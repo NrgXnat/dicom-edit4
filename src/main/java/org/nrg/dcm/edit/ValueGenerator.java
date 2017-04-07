@@ -17,7 +17,7 @@ public interface ValueGenerator {
      * @param old previous value
      * @param values concrete (String) values of generator parameters
      * @return generated value
-     * @throws ScriptEvaluationException
+     * @throws ScriptEvaluationException When an error occurs evaluating the script.
      */
     String valueFor(String old, Iterable<String> values) throws ScriptEvaluationException;
 }

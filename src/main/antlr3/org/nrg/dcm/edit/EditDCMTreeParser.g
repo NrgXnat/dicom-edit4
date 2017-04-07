@@ -180,9 +180,9 @@ options {
     		}
 	}
 	
-	/**************************************************************************
+	/*
 	 * testing only
-	 **************************************************************************/
+	 */
 	private static void process(final ANTLRStringStream input) throws RecognitionException {
 	  final EditDCMLexer lexer = new EditDCMLexer(input);
 	  final EditDCMParser parser = new EditDCMParser(new CommonTokenStream(lexer));
@@ -214,9 +214,9 @@ options {
 	  }
   }
   
-  /**************************************************************************
+  /*
    * testing only
-   **************************************************************************/
+   */
 }
 
 script returns [List<Statement> sl]

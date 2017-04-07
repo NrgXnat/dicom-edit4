@@ -69,7 +69,7 @@ public final class BatchExporter implements Runnable {
     /**
      * Returns a description of which exportables failed and why; if empty, all data
      * were exported successfully.
-     * @return Map Object -> Exception mapping exportables to the cause of export failure
+     * @return Map Object to Exception mapping exportables to the cause of export failure
      */
     public Map<?,Throwable> getFailures() {
         if (isPending) {

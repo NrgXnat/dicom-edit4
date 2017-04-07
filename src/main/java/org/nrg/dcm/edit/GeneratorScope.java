@@ -41,7 +41,7 @@ public final class GeneratorScope {
         public String getValue(final int tag, final Iterable<String> params, final String old)
         throws ScriptEvaluationException {
 
-            final Integer key = new Integer(tag);
+            final Integer key = tag;
             if (!attrs.containsKey(key)) {
                 attrs.put(key, new HashMap<String,String>());
             }
@@ -63,12 +63,12 @@ public final class GeneratorScope {
 
     /**
      * 
-     * @param label
-     * @param tag
+     * @param label  The tag label.
+     * @param tag    The tag value.
      * @param old prior value 
      * @param values concrete (String) values
-     * @return
-     * @throws ScriptEvaluationException
+     * @return The value as a string.
+     * @throws ScriptEvaluationException When an error occurs evaluating the script.
      */
     public String getValue(final String label, final int tag, final String old, final Iterable<String> values)
     throws ScriptEvaluationException {

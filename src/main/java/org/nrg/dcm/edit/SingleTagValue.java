@@ -71,7 +71,7 @@ public final class SingleTagValue implements Value {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
      */
-    public void replace(final Variable _) {}
+    public void replace(final Variable variable) {}
 
     /*
      * (non-Javadoc)
