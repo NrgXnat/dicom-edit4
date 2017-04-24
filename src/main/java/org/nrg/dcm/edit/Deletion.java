@@ -9,7 +9,9 @@
 package org.nrg.dcm.edit;
 
 import java.util.Map;
+import java.util.Set;
 
+import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 
 /**
@@ -60,6 +62,11 @@ public class Deletion extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
     public long getTopTag() { return pattern.getTopTag(); }
+
+    @Override
+    public Set<Long> getScriptTags() {
+        return Sets.newHashSet(getTopTag());
+    }
 
     /*
      * (non-Javadoc)

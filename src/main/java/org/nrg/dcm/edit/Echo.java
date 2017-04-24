@@ -56,8 +56,13 @@ public final class Echo implements Operation {
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
     public long getTopTag() {
-        final SortedSet<Long> tags = v.getTags();
+        final SortedSet<Long> tags = getScriptTags();
         return tags.isEmpty() ? 0 : tags.last();
+    }
+
+    @Override
+    public SortedSet<Long> getScriptTags() {
+        return v.getTags();
     }
 
     /*

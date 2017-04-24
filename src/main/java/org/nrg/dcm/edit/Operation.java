@@ -10,6 +10,7 @@
 package org.nrg.dcm.edit;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.dcm4che2.data.DicomObject;
 
@@ -50,6 +51,13 @@ public interface Operation {
      * @return The maximum tag value.
      */
     long getTopTag();
+
+    /**
+     * Gets a list of the tags referenced by this operation.
+     *
+     * @return The maximum tag value.
+     */
+    Set<Long> getScriptTags();
 
     /**
      * Returns the name of this operation

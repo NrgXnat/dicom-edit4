@@ -8,16 +8,15 @@
  */
 package org.nrg.dcm.edit;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import org.dcm4che2.data.DicomObject;
+import org.nrg.dcm.DicomUtils;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.DicomUtils;
-
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 
 /**
  * 
@@ -37,13 +36,17 @@ public class Statement {
         this.c = c;
     }
 
+    public SortedSet<Long> getScriptTags() {
+        final SortedSet<Long> tags = Sets.newTreeSet();
+        if (null != c) {
+            tags.addAll(c.getTags());
+        }
+        tags.add(op.getTopTag());
+        return tags;
+    }
+
     public long getTopTag() {
-       final SortedSet<Long> tags = Sets.newTreeSet();
-       if (null != c) {
-           tags.addAll(c.getTags());
-       }
-       tags.add(op.getTopTag());
-       return tags.last();
+       return getScriptTags().last();
     }
     
     public boolean isConstrained() { return null != c; }
@@ -82,9 +85,7 @@ public class Statement {
      * @throws IOException When an error occurs reading a stream.
      * @throws ScriptEvaluationException When an error occurs with the script.
      */
-    public static List<Operation> getOperations(final Iterable<Statement> statements,
-            final File f, DicomObject dicomObject)
-            throws IOException,ScriptEvaluationException {
+    public static List<Operation> getOperations(final Iterable<Statement> statements, final File f, DicomObject dicomObject) throws IOException,ScriptEvaluationException {
         final List<Operation> ops = Lists.newArrayList();
         for (final Statement s : statements) {
             final Operation op = s.getOperation();
@@ -100,8 +101,7 @@ public class Statement {
         return ops;
     }
 
-    public static List<Operation> getOperations(final Iterable<Statement> s, final File f)
-    throws IOException,ScriptEvaluationException {
+    public static List<Operation> getOperations(final Iterable<Statement> s, final File f) throws IOException,ScriptEvaluationException {
         return getOperations(s, f, null);
     }
 

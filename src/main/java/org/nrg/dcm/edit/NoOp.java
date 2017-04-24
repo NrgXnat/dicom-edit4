@@ -8,9 +8,11 @@
  */
 package org.nrg.dcm.edit;
 
-import java.util.Map;
-
+import com.google.common.collect.ImmutableSet;
 import org.dcm4che2.data.DicomObject;
+
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Null operation
@@ -18,6 +20,7 @@ import org.dcm4che2.data.DicomObject;
  */
 public class NoOp extends AbstractOperation {
     private static final String id = "NoOp";
+    private static final Set<Long> tags = ImmutableSet.of(0L);
 
     public NoOp() { super(id); }
 
@@ -54,6 +57,10 @@ public class NoOp extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
     public long getTopTag() { return 0; }
+
+    public Set<Long> getScriptTags() {
+        return tags;
+    }
 
     /*
      * (non-Javadoc)

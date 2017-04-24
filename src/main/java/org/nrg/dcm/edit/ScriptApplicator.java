@@ -8,20 +8,10 @@
  */
 package org.nrg.dcm.edit;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.SortedSet;
-
+import com.google.common.base.Function;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import org.antlr.runtime.ANTLRInputStream;
 import org.antlr.runtime.CommonTokenStream;
 import org.antlr.runtime.RecognitionException;
@@ -30,26 +20,22 @@ import org.antlr.runtime.tree.CommonTreeNodeStream;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.DicomUtils;
-import org.nrg.dcm.edit.fn.Format;
-import org.nrg.dcm.edit.fn.GetURL;
-import org.nrg.dcm.edit.fn.HashUID;
-import org.nrg.dcm.edit.fn.Lowercase;
-import org.nrg.dcm.edit.fn.Match;
-import org.nrg.dcm.edit.fn.Replace;
-import org.nrg.dcm.edit.fn.Substring;
-import org.nrg.dcm.edit.fn.Uppercase;
-import org.nrg.dcm.edit.fn.UrlEncode;
+import org.nrg.dcm.edit.fn.*;
 import org.nrg.dcm.edit.gen.UIDGenerator;
 import org.nrg.framework.io.PresuffixFileMapper;
+import org.nrg.framework.utilities.BasicXnatResourceLocator;
 import org.nrg.framework.utilities.GraphUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PropertiesLoaderUtils;
 
-import com.google.common.base.Function;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
+import java.io.*;
+import java.text.MessageFormat;
+import java.util.*;
 
+import static org.nrg.dcm.edit.annotations.DicomEdit4Function.FUNCTION_CLASS;
+import static org.nrg.dcm.edit.annotations.DicomEdit4Function.FUNCTION_NAME;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -60,10 +46,7 @@ public final class ScriptApplicator {
     private final List<Statement> statements;
     private final EditDCMTreeParser astParser;
 
-    public ScriptApplicator(final InputStream script,
-            final Map<String,ScriptFunction> functions,
-            final Map<String,ValueGenerator> generators)
-    throws IOException,ScriptEvaluationException {
+    public ScriptApplicator(final InputStream script, final Map<String,ScriptFunction> functions, final Map<String,ValueGenerator> generators) throws IOException,ScriptEvaluationException {
         if (null == script) {
             statements = Collections.emptyList();
             astParser = null;
@@ -90,7 +73,8 @@ public final class ScriptApplicator {
                     astParser.setFunction(Match.name, new Match());
                     astParser.setFunction(UrlEncode.name, new UrlEncode());
                     astParser.setFunction(HashUID.name, new HashUID());
-                    for (final Map.Entry<String,ScriptFunction> me : functions.entrySet()) {
+
+                    for (final Map.Entry<String,ScriptFunction> me : locateFunctions(functions).entrySet()) {
                         logger.trace("adding function {}", me);
                         astParser.setFunction(me.getKey(), me.getValue());
                     }
@@ -113,13 +97,11 @@ public final class ScriptApplicator {
         }
     }
 
-    public ScriptApplicator(final InputStream script, final Map<String,ScriptFunction> functions)
-    throws IOException,ScriptEvaluationException {
+    public ScriptApplicator(final InputStream script, final Map<String,ScriptFunction> functions) throws IOException,ScriptEvaluationException {
         this(script, functions, new HashMap<String,ValueGenerator>());
     }
 
-    public ScriptApplicator(final InputStream script)
-    throws IOException,ScriptEvaluationException {
+    public ScriptApplicator(final InputStream script) throws IOException,ScriptEvaluationException {
         this(script, new HashMap<String,ScriptFunction>(), new HashMap<String,ValueGenerator>());
     }
 
@@ -129,12 +111,17 @@ public final class ScriptApplicator {
     }
 
     public int getTopTag() {
+        final SortedSet<Long> tags = getScriptTags();
+        return tags.last().intValue();
+    }
+
+    public SortedSet<Long> getScriptTags() {
         final SortedSet<Long> tags = Sets.newTreeSet();
         tags.add(0L);
         for (final Statement s : statements) {
-            tags.add(s.getTopTag());
+            tags.addAll(s.getScriptTags());
         }
-        return tags.last().intValue();
+        return tags;
     }
     
     public Variable getVariable(final String label) {
@@ -259,13 +246,45 @@ public final class ScriptApplicator {
         final Function<File,File> mapper = new PresuffixFileMapper("-mod");
 
         for (int i = 1; i < args.length; i++) {
-            final File f = new File(args[i]);
-            final DicomOutputStream out = new DicomOutputStream(new FileOutputStream(mapper.apply(f)));
-            try {
-                out.writeDicomFile(applicator.apply(f));
-            } finally {
-                out.close();
+            final File file = new File(args[i]);
+            final File applied = mapper.apply(file);
+            if (applied != null) {
+                try (final DicomOutputStream out = new DicomOutputStream(new FileOutputStream(applied))) {
+                    out.writeDicomFile(applicator.apply(file));
+                }
             }
         }
+    }
+
+    /**
+     * Locates all script functions found in DicomEdit 4 properties files.
+     *
+     * @param existing Any manually configured functions.
+     *
+     * @return A map of functions by function name and implementation.
+     */
+    private Map<String, ScriptFunction> locateFunctions(final Map<String, ScriptFunction> existing) {
+        final Map<String, ScriptFunction> functions = existing == null ? new HashMap<String, ScriptFunction>() : new HashMap<>(existing);
+        try {
+            for (final Resource resource : BasicXnatResourceLocator.getResources("classpath:META-INF/xnat/dicom-edit4/*-function.properties")) {
+                logger.debug("Resource: " + resource);
+                final Properties properties = PropertiesLoaderUtils.loadProperties(resource);
+                try {
+                    final String name = properties.getProperty(FUNCTION_NAME);
+                    final String className = properties.getProperty(FUNCTION_CLASS);
+                    final ScriptFunction function = (ScriptFunction) Class.forName(className).newInstance();
+                    functions.put(name, function);
+                } catch (ClassNotFoundException e) {
+                    logger.error(MessageFormat.format("Error creating script function from resource: {0}. Couldn't find specified class: {1}", resource, properties.getProperty(FUNCTION_CLASS)), e);
+                } catch (IllegalAccessException | InstantiationException e) {
+                    logger.error(MessageFormat.format("Error creating script function from resource: {0}. Couldn't access specified class: {1}", resource, properties.getProperty(FUNCTION_CLASS)), e);
+                }
+            }
+        } catch (FileNotFoundException e) {
+            logger.info("Didn't find any properties files matching the DicomEdit 4 function definition specification, proceeding without dynamic function loading.");
+        } catch (IOException e) {
+            logger.warn("An error occurred trying to retrieve the available DicomEdit 4 function definitions.", e);
+        }
+        return functions;
     }
 }
