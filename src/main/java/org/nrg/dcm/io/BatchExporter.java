@@ -20,7 +20,7 @@ import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.util.CanceledOperationException;
-import org.nrg.util.EditProgressMonitor;
+import org.nrg.framework.io.EditProgressMonitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,8 +42,7 @@ public final class BatchExporter implements Runnable {
     private final Map<Object,Throwable> failures = Maps.newLinkedHashMap();
     private boolean isPending = true;
 
-    public BatchExporter(final DicomObjectExporter objectExporter,
-            final Iterable<Statement> statements, final Iterator<?> toExport) {
+    public BatchExporter(final DicomObjectExporter objectExporter, final Iterable<Statement> statements, final Iterator<?> toExport) {
         this.objectExporter = objectExporter;
         this.statements = Lists.newArrayList(statements);
         Collections.reverse(this.statements);

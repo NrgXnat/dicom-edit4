@@ -8,6 +8,8 @@
  */
 package org.nrg.util;
 
+import org.nrg.framework.exceptions.CheckedExceptionFunction;
+
 import java.io.File;
 
 /**
@@ -15,7 +17,7 @@ import java.io.File;
  *
  */
 public final class NamedFileFunction<V,E extends Exception> implements
-        CheckedExceptionFunction<String,V, E> {
+                                                            CheckedExceptionFunction<String,V, E> {
     private final CheckedExceptionFunction<File,V,E> f;
     
     public NamedFileFunction(final CheckedExceptionFunction<File,V,E> f) {

@@ -17,9 +17,9 @@ import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.AttributeMissingException;
 import org.nrg.dcm.edit.Operation;
 import org.nrg.dcm.edit.Statement;
-import org.nrg.io.FileWalkIterator;
+import org.nrg.framework.io.FileWalkIterator;
 import org.nrg.test.workers.resources.ResourceManager;
-import org.nrg.util.EditProgressMonitor;
+import org.nrg.framework.io.EditProgressMonitor;
 
 import java.io.File;
 import java.util.Collections;
