@@ -117,7 +117,6 @@ public final class ScriptApplicator {
 
     public SortedSet<Long> getScriptTags() {
         final SortedSet<Long> tags = Sets.newTreeSet();
-        tags.add(0L);
         for (final Statement s : statements) {
             tags.addAll(s.getScriptTags());
         }

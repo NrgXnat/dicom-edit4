@@ -41,7 +41,7 @@ public class Statement {
         if (null != c) {
             tags.addAll(c.getTags());
         }
-        tags.add(op.getTopTag());
+        tags.addAll(op.getScriptTags());
         return tags;
     }
 
