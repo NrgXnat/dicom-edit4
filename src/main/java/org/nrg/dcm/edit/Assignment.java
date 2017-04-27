@@ -65,7 +65,7 @@ public class Assignment extends AbstractOperation {
 
     @Override
     public SortedSet<Long> getScriptTags() {
-        final SortedSet<Long> tags = Sets.newTreeSet(value.getTags());
+        final SortedSet<Long> tags = (value != null && value.getTags() != null) ? Sets.newTreeSet(value.getTags()) : Sets.<Long>newTreeSet();
         tags.add(pattern.getTopTag());
         return tags;
     }
