@@ -31,6 +31,8 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PropertiesLoaderUtils;
 
 import java.io.*;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
 import java.text.MessageFormat;
 import java.util.*;
 
@@ -39,57 +41,54 @@ import static org.nrg.dcm.edit.annotations.DicomEdit4Function.FUNCTION_NAME;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class ScriptApplicator {
-    private final Logger logger = LoggerFactory.getLogger(ScriptApplicator.class);
-    private final List<Statement> statements;
-    private final EditDCMTreeParser astParser;
-
-    public ScriptApplicator(final InputStream script, final Map<String,ScriptFunction> functions, final Map<String,ValueGenerator> generators) throws IOException,ScriptEvaluationException {
+    public ScriptApplicator(final InputStream script, final Map<String, Object> context, final Map<String, ScriptFunction> functions, final Map<String, ValueGenerator> generators) throws IOException, ScriptEvaluationException {
         if (null == script) {
-            statements = Collections.emptyList();
-            astParser = null;
+            _statements = Collections.emptyList();
+            _context = Collections.emptyMap();
+            _parser = null;
         } else {
+            _context = context;
             try {
                 final EditDCMLexer lexer = new EditDCMLexer(new ANTLRInputStream(script));
                 final EditDCMParser parser = new EditDCMParser(new CommonTokenStream(lexer));
                 final EditDCMParser.script_return sr = parser.script();  // start rule method
 
-                logger.trace("parsing to AST");
+                _log.trace("parsing to AST");
                 final CommonTree ast = (CommonTree) sr.getTree();
                 if (null == ast) {
-                    logger.trace("unparseable");
-                    astParser = null;
-                    statements = Lists.newArrayList();
+                    _log.trace("unparseable");
+                    _parser = null;
+                    _statements = Lists.newArrayList();
                 } else {
-                    astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
-                    astParser.setFunction(Substring.name, new Substring());
-                    astParser.setFunction(Format.name, new Format());
-                    astParser.setFunction(Lowercase.name, new Lowercase());
-                    astParser.setFunction(Uppercase.name, new Uppercase());
-                    astParser.setFunction(GetURL.name, new GetURL());
-                    astParser.setFunction(Replace.name, new Replace());
-                    astParser.setFunction(Match.name, new Match());
-                    astParser.setFunction(UrlEncode.name, new UrlEncode());
-                    astParser.setFunction(HashUID.name, new HashUID());
+                    _parser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
+                    _parser.setFunction(Substring.name, new Substring());
+                    _parser.setFunction(Format.name, new Format());
+                    _parser.setFunction(Lowercase.name, new Lowercase());
+                    _parser.setFunction(Uppercase.name, new Uppercase());
+                    _parser.setFunction(GetURL.name, new GetURL());
+                    _parser.setFunction(Replace.name, new Replace());
+                    _parser.setFunction(Match.name, new Match());
+                    _parser.setFunction(UrlEncode.name, new UrlEncode());
+                    _parser.setFunction(HashUID.name, new HashUID());
 
-                    for (final Map.Entry<String,ScriptFunction> me : locateFunctions(functions).entrySet()) {
-                        logger.trace("adding function {}", me);
-                        astParser.setFunction(me.getKey(), me.getValue());
+                    for (final Map.Entry<String, ScriptFunction> me : locateFunctions(functions).entrySet()) {
+                        _log.trace("adding function {}", me);
+                        _parser.setFunction(me.getKey(), me.getValue());
                     }
 
-                    for (final Map.Entry<String,ValueGenerator> me : generators.entrySet()) {
-                        logger.trace("adding generator {}", me);
-                        astParser.setGenerator(me.getKey(), me.getValue());
+                    for (final Map.Entry<String, ValueGenerator> me : generators.entrySet()) {
+                        _log.trace("adding generator {}", me);
+                        _parser.setGenerator(me.getKey(), me.getValue());
                     }
                     if (!generators.containsKey(UIDGenerator.name)) {
-                        logger.trace("adding generator {}", UIDGenerator.name);
-                        astParser.setGenerator(UIDGenerator.name, new UIDGenerator());
+                        _log.trace("adding generator {}", UIDGenerator.name);
+                        _parser.setGenerator(UIDGenerator.name, new UIDGenerator());
                     }
-                    logger.trace("ready to parse");
-                    statements = astParser.script();
-                    logger.trace("{}", statements);
+                    _log.trace("ready to parse");
+                    _statements = _parser.script();
+                    _log.trace("{}", _statements);
                 }
             } catch (RecognitionException e) {
                 throw new ScriptEvaluationException("error parsing script", e);
@@ -97,17 +96,21 @@ public final class ScriptApplicator {
         }
     }
 
-    public ScriptApplicator(final InputStream script, final Map<String,ScriptFunction> functions) throws IOException,ScriptEvaluationException {
-        this(script, functions, new HashMap<String,ValueGenerator>());
+    @SuppressWarnings("unchecked")
+    public ScriptApplicator(final InputStream script, final Map<String, Object> context) throws IOException, ScriptEvaluationException {
+        this(script, context,
+             context.containsKey("functions") ? (Map<String, ScriptFunction>) context.get("functions") : new HashMap<String, ScriptFunction>(),
+             context.containsKey("generators") ? (Map<String, ValueGenerator>) context.get("generators") : new HashMap<String, ValueGenerator>());
     }
 
-    public ScriptApplicator(final InputStream script) throws IOException,ScriptEvaluationException {
-        this(script, new HashMap<String,ScriptFunction>(), new HashMap<String,ValueGenerator>());
+    public ScriptApplicator(final InputStream script) throws IOException, ScriptEvaluationException {
+        this(script, new HashMap<String, Object>(), new HashMap<String, ScriptFunction>(), new HashMap<String, ValueGenerator>());
     }
 
     public ScriptApplicator() {
-        statements = Collections.emptyList();
-        astParser = null;
+        _statements = Collections.emptyList();
+        _context = Collections.emptyMap();
+        _parser = null;
     }
 
     public int getTopTag() {
@@ -117,22 +120,22 @@ public final class ScriptApplicator {
 
     public SortedSet<Long> getScriptTags() {
         final SortedSet<Long> tags = Sets.newTreeSet();
-        for (final Statement s : statements) {
+        for (final Statement s : _statements) {
             tags.addAll(s.getScriptTags());
         }
         return tags;
     }
-    
+
     public Variable getVariable(final String label) {
-        return null == astParser ? null : astParser.getVariable(label);
+        return null == _parser ? null : _parser.getVariable(label);
     }
 
-    public Map<String,Variable> getVariables() {
-        return null == astParser ? Collections.<String,Variable>emptyMap() : astParser.getVariables();
+    public Map<String, Variable> getVariables() {
+        return null == _parser ? Collections.<String, Variable>emptyMap() : _parser.getVariables();
     }
 
     public List<Variable> getSortedVariables(final Collection<String> excluding) {
-        final Map<Variable,Collection<Variable>> graph = Maps.newLinkedHashMap();
+        final Map<Variable, Collection<Variable>> graph = Maps.newLinkedHashMap();
         for (final Variable v : getVariables().values()) {
             if (!excluding.contains(v.getName())) {
                 final Value iv = v.getInitialValue();
@@ -147,7 +150,7 @@ public final class ScriptApplicator {
                 graph.put(v, dependencies);
             }
         }
-        
+
         // Don't let externally- but not internally-defined variables get
         // in the way of our dependency resolution.
         for (final Collection<Variable> dependencies : graph.values()) {
@@ -157,11 +160,10 @@ public final class ScriptApplicator {
                 }
             }
         }
-        
-        logger.trace("sorting variable dependencies: {}", graph);
+
+        _log.trace("sorting variable dependencies: {}", graph);
         return GraphUtils.topologicalSort(graph);
     }
-
 
     public List<Variable> getSortedVariables(final String[] excluding) {
         return getSortedVariables(Arrays.asList(excluding));
@@ -172,12 +174,12 @@ public final class ScriptApplicator {
     }
 
     public List<Statement> getStatements() {
-        return statements;
+        return _statements;
     }
 
     public DicomObject apply(final File f, final DicomObject o)
-    throws AttributeException,ScriptEvaluationException {
-        final List<Action> actions = Statement.getActions(statements, f, o);
+            throws AttributeException, ScriptEvaluationException {
+        final List<Action> actions = Statement.getActions(_statements, f, o);
         // In order to ensure the semantics of multiple matching operations
         // (i.e., that the first match applies), we apply the operations
         // in reverse order.
@@ -188,21 +190,19 @@ public final class ScriptApplicator {
         return o;
     }
 
-
-    public DicomObject apply(final File f)
-    throws IOException,AttributeException,ScriptEvaluationException {
+    public DicomObject apply(final File f) throws IOException, AttributeException, ScriptEvaluationException {
         return apply(f, DicomUtils.read(f));
     }
 
     public void setGenerator(final String label, final ValueGenerator generator) {
-        if (null != astParser) {
-            astParser.setGenerator(label, generator);
+        if (null != _parser) {
+            _parser.setGenerator(label, generator);
         }
     }
 
     public void setFunction(final String label, final ScriptFunction function) {
-        if (null != astParser) {
-            astParser.setFunction(label, function);
+        if (null != _parser) {
+            _parser.setFunction(label, function);
         }
     }
 
@@ -213,13 +213,15 @@ public final class ScriptApplicator {
      * environment and return null.
      * If v has no initial value set, but the previous variable does, v's initial
      * value is set to that of the previous variable.
+     *
      * @param v Variable that should replace any similarly-named variables in
-     *           this parser's environment.
+     *          this parser's environment.
+     *
      * @return v if a similarly-named variable already existed here, null otherwise
      */
     public Variable unify(final Variable v) {
-        final Variable vn = astParser.unify(v);
-        for (final Statement s : statements) {
+        final Variable vn = _parser.unify(v);
+        for (final Statement s : _statements) {
             final Operation o = s.getOperation();
             if (null != o) {
                 o.replace(v);
@@ -242,7 +244,7 @@ public final class ScriptApplicator {
             in.close();
         }
 
-        final Function<File,File> mapper = new PresuffixFileMapper("-mod");
+        final Function<File, File> mapper = new PresuffixFileMapper("-mod");
 
         for (int i = 1; i < args.length; i++) {
             final File file = new File(args[i]);
@@ -266,24 +268,43 @@ public final class ScriptApplicator {
         final Map<String, ScriptFunction> functions = existing == null ? new HashMap<String, ScriptFunction>() : new HashMap<>(existing);
         try {
             for (final Resource resource : BasicXnatResourceLocator.getResources("classpath:META-INF/xnat/dicom-edit4/*-function.properties")) {
-                logger.debug("Resource: " + resource);
+                _log.debug("Resource: " + resource);
                 final Properties properties = PropertiesLoaderUtils.loadProperties(resource);
                 try {
                     final String name = properties.getProperty(FUNCTION_NAME);
                     final String className = properties.getProperty(FUNCTION_CLASS);
-                    final ScriptFunction function = (ScriptFunction) Class.forName(className).newInstance();
-                    functions.put(name, function);
+                    final Class<? extends ScriptFunction> clazz = Class.forName(className).asSubclass(ScriptFunction.class);
+                    try {
+                        final Constructor<? extends ScriptFunction> constructor = clazz.getDeclaredConstructor(Map.class);
+                        try {
+                            final ScriptFunction function = constructor.newInstance(_context);
+                            functions.put(name, function);
+                            _log.debug("Created instance of script function {} using the context constructor", className);
+                        } catch (InvocationTargetException e) {
+                            _log.error("An error occurred invoking the context constructor of the class " + className, e);
+                        }
+                    } catch (NoSuchMethodException e) {
+                        final ScriptFunction function = clazz.newInstance();
+                        functions.put(name, function);
+                        _log.debug("Created instance of script function {} using the default constructor", className);
+                    }
                 } catch (ClassNotFoundException e) {
-                    logger.error(MessageFormat.format("Error creating script function from resource: {0}. Couldn't find specified class: {1}", resource, properties.getProperty(FUNCTION_CLASS)), e);
+                    _log.error(MessageFormat.format("Error creating script function from resource: {0}. Couldn't find specified class: {1}", resource, properties.getProperty(FUNCTION_CLASS)), e);
                 } catch (IllegalAccessException | InstantiationException e) {
-                    logger.error(MessageFormat.format("Error creating script function from resource: {0}. Couldn't access specified class: {1}", resource, properties.getProperty(FUNCTION_CLASS)), e);
+                    _log.error(MessageFormat.format("Error creating script function from resource: {0}. Couldn't access specified class: {1}", resource, properties.getProperty(FUNCTION_CLASS)), e);
                 }
             }
         } catch (FileNotFoundException e) {
-            logger.info("Didn't find any properties files matching the DicomEdit 4 function definition specification, proceeding without dynamic function loading.");
+            _log.info("Didn't find any properties files matching the DicomEdit 4 function definition specification, proceeding without dynamic function loading.");
         } catch (IOException e) {
-            logger.warn("An error occurred trying to retrieve the available DicomEdit 4 function definitions.", e);
+            _log.warn("An error occurred trying to retrieve the available DicomEdit 4 function definitions.", e);
         }
         return functions;
     }
+
+    private static final Logger _log = LoggerFactory.getLogger(ScriptApplicator.class);
+
+    private final EditDCMTreeParser   _parser;
+    private final List<Statement>     _statements;
+    private final Map<String, Object> _context;
 }
