@@ -23,10 +23,10 @@ import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
 import org.nrg.dcm.edit.Variable;
-import org.nrg.util.HttpClient;
-import org.nrg.util.IHttpClient;
 
 import com.google.common.collect.ImmutableSortedSet;
+import org.nrg.dicom.mizer.service.http.HttpClient;
+import org.nrg.dicom.mizer.service.http.IHttpClient;
 
 public class GetURL implements ScriptFunction {
     public static final String name = "getURL";

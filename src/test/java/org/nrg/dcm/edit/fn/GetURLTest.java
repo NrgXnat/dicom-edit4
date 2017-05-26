@@ -14,7 +14,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.nrg.dcm.edit.ConstantValue;
 import org.nrg.dcm.edit.Value;
-import org.nrg.util.IHttpClient;
+import org.nrg.dicom.mizer.service.http.IHttpClient;
 
 import java.io.IOException;
 import java.net.URL;

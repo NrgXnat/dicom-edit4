@@ -19,7 +19,7 @@ import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.Statement;
-import org.nrg.util.CanceledOperationException;
+import org.nrg.framework.exceptions.CanceledOperationException;
 import org.nrg.framework.io.EditProgressMonitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
