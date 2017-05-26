@@ -8,32 +8,35 @@
  */
 package org.nrg.dcm.edit;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.AbstractMizerValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 
-import org.dcm4che2.data.DicomObject;
-
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class GeneratedValue implements Value {
-    private final GeneratorScope scope;
-    private final int tag;
-    private final String label;
-    private final List<Value> params;
+public class GeneratedValue extends AbstractMizerValue {
+    private final GeneratorScope _scope;
+    private final int            _tag;
+    private final String         _label;
+    private final List<Value>    _parameters;
 
-    public GeneratedValue(final GeneratorScope scope, final int tag, final String label, final List<Value> params) {
-        this.scope = scope;
-        this.tag = tag;
-        this.label = label;
-        this.params = ImmutableList.copyOf(params);
+    public GeneratedValue(final GeneratorScope scope, final int tag, final String label, final List<Value> parameters) {
+        _scope = scope;
+        _tag = tag;
+        _label = label;
+        _parameters = ImmutableList.copyOf(parameters);
     }
 
 
@@ -42,7 +45,7 @@ public class GeneratedValue implements Value {
      */
     public SortedSet<Long> getTags() {
         final SortedSet<Long> tags = Sets.newTreeSet();
-        for (final Value param : params) {
+        for (final Value param : _parameters) {
             tags.addAll(param.getTags());
         }
         return tags;
@@ -53,7 +56,7 @@ public class GeneratedValue implements Value {
      */
     public Set<Variable> getVariables() {
         final Set<Variable> vars = Sets.newLinkedHashSet();
-        for (final Value v : params) {
+        for (final Value v : _parameters) {
             vars.addAll(v.getVariables());
         }
         return vars;
@@ -62,23 +65,23 @@ public class GeneratedValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
-    public String on(final DicomObject o) throws ScriptEvaluationException {
-        final List<String> values = Lists.newArrayListWithExpectedSize(params.size());
-        for (final Value v : params) {
-            values.add(v.on(o));
+    public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+        final List<String> values = Lists.newArrayListWithExpectedSize(_parameters.size());
+        for (final Value v : _parameters) {
+            values.add(v.on(dicomObject));
         }
-        return scope.getValue(label, tag, o.getString(tag), values);
+        return _scope.getValue(_label, _tag, dicomObject.getString(_tag), values);
     }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
     public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
-        final List<String> values = Lists.newArrayListWithExpectedSize(params.size());
-        for (final Value v : params) {
+        final List<String> values = Lists.newArrayListWithExpectedSize(_parameters.size());
+        for (final Value v : _parameters) {
             values.add(v.on(m));
         }
-        return scope.getValue(label, tag, m.get(tag), values);
+        return _scope.getValue(_label, _tag, m.get(_tag), values);
     }
     
     /*
@@ -86,7 +89,7 @@ public class GeneratedValue implements Value {
      * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
      */
     public void replace(final Variable var) {
-        for (final Value val : params) {
+        for (final Value val : _parameters) {
             val.replace(var);
         }
     }

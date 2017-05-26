@@ -46,7 +46,7 @@ public final class DicomUtils {
         return join(new StringBuffer(), array, separator).toString();
     }
 
-    private static interface Converter {
+    private interface Converter {
         String convert(DicomObject o, DicomElement e) throws AttributeVRMismatchException;
     }
 
@@ -80,7 +80,7 @@ public final class DicomUtils {
         if (null == de) {
             return null;
         }
-        final Converter converter = (Converter)conversions.get(de.vr());
+        final Converter converter = conversions.get(de.vr());
         if (null == converter) {
             // all other data types can be treated as simple strings, maybe with
             // multiple values separated by backslashes.  Join these.
@@ -104,10 +104,7 @@ public final class DicomUtils {
             return false;
         }
         final int len = uid.length();
-        if (len < UID_MIN_LEN || UID_MAX_LEN < len) {
-            return false;
-        }
-        return VALID_UID_PATTERN.matcher(uid).matches();
+        return !(len < UID_MIN_LEN || UID_MAX_LEN < len) && VALID_UID_PATTERN.matcher(uid).matches();
     }
 
 
@@ -116,7 +113,7 @@ public final class DicomUtils {
      * @param o DICOM object
      * @return Transfer Syntax UID
      */
-    public static final String getTransferSyntaxUID(final DicomObject o) {
+    public static String getTransferSyntaxUID(final DicomObject o) {
         // Default TS is Implicit VR LE (PS 3.5, Section 10)
         return o.getString(Tag.TransferSyntaxUID, UID.ImplicitVRLittleEndian);
     }

@@ -8,58 +8,44 @@
  */
 package org.nrg.dcm.edit.fn;
 
+import org.nrg.dicom.mizer.scripts.ScriptFunction;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.MizerValueShim;
+import org.nrg.dicom.mizer.values.Value;
+
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.Value;
-import org.nrg.dcm.edit.Variable;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class UrlEncode implements ScriptFunction {
     public static final String name = "urlEncode";
 
     /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
+     * @see org.nrg.dicom.mizer.scripts.ScriptFunction#apply(java.util.List)
      */
     public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
-        final Value v;
-        try {
-            v = args.get(0);
-        } catch (IndexOutOfBoundsException e) {
+        if (args == null || args.size() == 0) {
             throw new ScriptEvaluationException(name + " requires one argument");
         }
-        return new Value() {
-            public String on(Map<Integer,String> m) throws ScriptEvaluationException {
-                return encode(v.on(m));
+        return new MizerValueShim(args.get(0)) {
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return encode(getValue().on(dicomObject));
             }
 
-            public String on(DicomObject o) throws ScriptEvaluationException {
-                return encode(v.on(o));
-            }
-
-            public Set<Variable> getVariables() { return v.getVariables(); }
-
-            public SortedSet<Long> getTags() { return v.getTags(); }
-            
-            public void replace(final Variable var) {
-                v.replace(var);
+            public String on(Map<Integer, String> m) throws ScriptEvaluationException {
+                return encode(getValue().on(m));
             }
         };
     }
 
     private static String encode(final String s) {
         try {
-        return null == s ? null : URLEncoder.encode(s, "UTF-8");
+            return null == s ? null : URLEncoder.encode(s, "UTF-8");
         } catch (UnsupportedEncodingException e) {
             throw new RuntimeException(e);
         }

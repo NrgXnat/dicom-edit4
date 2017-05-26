@@ -12,6 +12,9 @@ package org.nrg.dcm.edit;
 import org.dcm4che2.data.BasicDicomObject;
 import org.dcm4che2.data.Tag;
 import org.junit.Test;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 
 import java.util.Collections;
 
@@ -22,12 +25,12 @@ import static org.junit.Assert.assertEquals;
  */
 public class NoOpTest {
     /**
-     * Test method for {@link org.nrg.dcm.edit.NoOp#makeAction(org.dcm4che2.data.DicomObject)}.
+     * Test method for {@link org.nrg.dcm.edit.NoOp#makeAction(DicomObjectI)}.
      */
     @Test
     public void testMakeAction() throws AttributeException,ScriptEvaluationException {
         final Operation noop = new NoOp();
-        final Action noa = noop.makeAction(new BasicDicomObject());
+        final Action noa = noop.makeAction(DicomObjectFactory.newInstance(new BasicDicomObject()));
         noa.apply();    // TODO: make this a mock and verify zero interactions
     }
 

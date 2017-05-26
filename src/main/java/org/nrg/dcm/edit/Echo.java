@@ -8,10 +8,14 @@
  */
 package org.nrg.dcm.edit;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+
 import java.util.Map;
 import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
 
 
 /**
@@ -37,7 +41,7 @@ public final class Echo implements Operation {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
-    public Action makeAction(final DicomObject dicomObject) {
+    public Action makeAction(final DicomObjectI dicomObject) {
         String m;
         try {
             m = v.on(dicomObject);

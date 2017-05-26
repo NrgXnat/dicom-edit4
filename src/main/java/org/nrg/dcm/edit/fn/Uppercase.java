@@ -8,49 +8,35 @@
  */
 package org.nrg.dcm.edit.fn;
 
+import org.nrg.dicom.mizer.scripts.ScriptFunction;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.MizerValueShim;
+import org.nrg.dicom.mizer.values.Value;
+
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.Value;
-import org.nrg.dcm.edit.Variable;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
 public final class Uppercase implements ScriptFunction {
     public static final String name = "uppercase";
 
     /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
+     * @see org.nrg.dicom.mizer.scripts.ScriptFunction#apply(java.util.List)
      */
     public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
-        final Value v;
-        try {
-            v = args.get(0);
-        } catch (IndexOutOfBoundsException e) {
+        if (args == null || args.size() == 0) {
             throw new ScriptEvaluationException(name + " requires one argument");
         }
-        return new Value() {
-            public String on(Map<Integer,String> m) throws ScriptEvaluationException {
-                return toUpper(v.on(m));
+        return new MizerValueShim(args.get(0)) {
+            public String on(final Map<Integer, String> map) throws ScriptEvaluationException {
+                return toUpper(getValue().on(map));
             }
 
-            public String on(DicomObject o) throws ScriptEvaluationException {
-                return toUpper(v.on(o));
-            }
-
-            public Set<Variable> getVariables() { return v.getVariables(); }
-
-            public SortedSet<Long> getTags() { return v.getTags(); }
-            
-            public void replace(final Variable var) {
-                v.replace(var);
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return toUpper(getValue().on(dicomObject));
             }
         };
     }

@@ -9,7 +9,7 @@
 
 package org.nrg.dcm.edit.annotations;
 
-import org.nrg.dcm.edit.ScriptFunction;
+import org.nrg.dicom.mizer.scripts.ScriptFunction;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Target;

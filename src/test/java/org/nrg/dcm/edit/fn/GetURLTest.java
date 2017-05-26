@@ -12,9 +12,9 @@ package org.nrg.dcm.edit.fn;
 import com.google.common.collect.Maps;
 import org.junit.Before;
 import org.junit.Test;
-import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.Value;
-import org.nrg.util.IHttpClient;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.service.http.IHttpClient;
+import org.nrg.dicom.mizer.values.Value;
 
 import java.io.IOException;
 import java.net.URL;
@@ -32,14 +32,14 @@ public class GetURLTest {
     @Test
     public void testApply() throws Exception {
         final FakeGetURL function = new FakeGetURL("foobar");
-        final Value value = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
+        final Value      value    = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
         assertEquals("foobar", value.on(_context));
     }
 
     @Test
     public void testApplyExtraWhitespace() throws Exception {
         final FakeGetURL function = new FakeGetURL("foobar \n\t");
-        final Value value = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
+        final Value      value    = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
         assertEquals("foobar", value.on(_context));
     }
 

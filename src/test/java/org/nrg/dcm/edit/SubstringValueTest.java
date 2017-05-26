@@ -13,10 +13,16 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedSet;
 import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.values.VariableValue;
+import org.nrg.dicom.mizer.variables.BasicVariable;
+import org.nrg.dicom.mizer.variables.Variable;
 
 import java.util.Map;
 
@@ -32,7 +38,7 @@ public class SubstringValueTest {
      */
     @Test
     public void testGetTags() {
-        final Value v1 = new SingleTagValue(Tag.PatientName);
+        final Value v1  = new SingleTagValue(Tag.PatientName);
         final Value ss1 = new SubstringValue(v1, 0, 1);
         assertEquals(ImmutableSortedSet.of(0xffffffffL & Tag.PatientName), ss1.getTags());
     }
@@ -46,26 +52,26 @@ public class SubstringValueTest {
         final Value ss1 = new SubstringValue(v1, 0, 1);
         assertTrue(ss1.getVariables().isEmpty());
 
-        final Variable var = new ScriptReferencedVariable("foo");
-        final Value v2 = new VariableValue(var);
-        final Value ss2 = new SubstringValue(v2, 0, 1);
+        final Variable var = new BasicVariable("foo");
+        final Value    v2  = new VariableValue(var);
+        final Value    ss2 = new SubstringValue(v2, 0, 1);
         assertEquals(ImmutableSet.of(var), ss2.getVariables());
     }
 
     /**
-     * Test method for {@link org.nrg.dcm.edit.SubstringValue#on(org.dcm4che2.data.DicomObject)}.
+     * Test method for {@link org.nrg.dcm.edit.SubstringValue#on(DicomObjectI)}.
      */
     @Test
     public void testOnDicomObject() throws ScriptEvaluationException {
         final Value v1 = new SingleTagValue(Tag.PatientName);
-        final DicomObject o = new BasicDicomObject();
-        o.putString(Tag.PatientName, VR.PN, "abcdef");
+        final DicomObjectI dicomObject = DicomObjectFactory.newInstance(new BasicDicomObject());
+        dicomObject.getDcm4che2Object().putString(Tag.PatientName, VR.PN, "abcdef");
         final Value ss = new SubstringValue(v1, 1, 4);
-        assertEquals("bcd", ss.on(o));
+        assertEquals("bcd", ss.on(dicomObject));
         
-        o.putString(Tag.PatientName, VR.PN, "abc");
+        dicomObject.getDcm4che2Object().putString(Tag.PatientName, VR.PN, "abc");
         try {
-            ss.on(o);
+            ss.on(dicomObject);
             fail("expected string index bounds exception");
         } catch (ScriptEvaluationException ignored) {}
     }

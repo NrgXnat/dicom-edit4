@@ -9,6 +9,8 @@
 package org.nrg.dcm.edit;
 
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+
 /**
  * Represents an action to be performed on specific DICOM attributes
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;

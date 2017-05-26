@@ -13,6 +13,8 @@ import java.util.Set;
 
 import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.variables.Variable;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -38,13 +40,15 @@ public class Deletion extends AbstractOperation {
         return pattern.apply(tag);
     }
 
-    public Action makeAction(final DicomObject dicomObject) throws AttributeException {
+    public Action makeAction(final DicomObjectI dicomObject) throws AttributeException {
         return new Action() {
             public void apply() {
-                final Iterable<Long> iterable = pattern.apply(dicomObject);
+
+                final DicomObject    dcm4che2Object = dicomObject.getDcm4che2Object();
+                final Iterable<Long> iterable       = pattern.apply(dcm4che2Object);
                 if (iterable != null) {
                     for (final long tag : iterable) {
-                        dicomObject.remove((int)tag);
+                        dcm4che2Object.remove((int)tag);
                     }
                 }
             }
@@ -55,7 +59,7 @@ public class Deletion extends AbstractOperation {
         };
     }
 
-    public String apply(Map<Integer,String> vals) { return null; }
+    public String apply(final Map<Integer,String> values) { return null; }
 
     /*
      * (non-Javadoc)

@@ -17,11 +17,16 @@ import org.antlr.runtime.CommonTokenStream;
 import org.antlr.runtime.RecognitionException;
 import org.antlr.runtime.tree.CommonTree;
 import org.antlr.runtime.tree.CommonTreeNodeStream;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
-import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.fn.*;
 import org.nrg.dcm.edit.gen.UIDGenerator;
+import org.nrg.dicom.mizer.exceptions.MizerException;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.scripts.ScriptFunction;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
 import org.nrg.framework.io.PresuffixFileMapper;
 import org.nrg.framework.utilities.BasicXnatResourceLocator;
 import org.nrg.framework.utilities.GraphUtils;
@@ -36,6 +41,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.text.MessageFormat;
 import java.util.*;
 
+import static org.nrg.dcm.edit.Statement.getActions;
 import static org.nrg.dcm.edit.annotations.DicomEdit4Function.FUNCTION_CLASS;
 import static org.nrg.dcm.edit.annotations.DicomEdit4Function.FUNCTION_NAME;
 
@@ -136,18 +142,18 @@ public final class ScriptApplicator {
 
     public List<Variable> getSortedVariables(final Collection<String> excluding) {
         final Map<Variable, Collection<Variable>> graph = Maps.newLinkedHashMap();
-        for (final Variable v : getVariables().values()) {
-            if (!excluding.contains(v.getName())) {
-                final Value iv = v.getInitialValue();
+        for (final Variable variable : getVariables().values()) {
+            if (!excluding.contains(variable.getName())) {
+                final Value                initialValue           = variable.getInitialValue();
                 final Collection<Variable> dependencies = Lists.newArrayList();
-                if (null != iv) {
-                    for (final Variable dv : iv.getVariables()) {
+                if (null != initialValue) {
+                    for (final Variable dv : initialValue.getVariables()) {
                         if (!excluding.contains(dv.getName())) {
                             dependencies.add(dv);
                         }
                     }
                 }
-                graph.put(v, dependencies);
+                graph.put(variable, dependencies);
             }
         }
 
@@ -177,9 +183,9 @@ public final class ScriptApplicator {
         return _statements;
     }
 
-    public DicomObject apply(final File f, final DicomObject o)
+    public DicomObjectI apply(final File f, final DicomObjectI dicomObject)
             throws AttributeException, ScriptEvaluationException {
-        final List<Action> actions = Statement.getActions(_statements, f, o);
+        final List<Action> actions = getActions(_statements, f, dicomObject);
         // In order to ensure the semantics of multiple matching operations
         // (i.e., that the first match applies), we apply the operations
         // in reverse order.
@@ -187,11 +193,11 @@ public final class ScriptApplicator {
         for (final Action action : actions) {
             action.apply();
         }
-        return o;
+        return dicomObject;
     }
 
-    public DicomObject apply(final File f) throws IOException, AttributeException, ScriptEvaluationException {
-        return apply(f, DicomUtils.read(f));
+    public DicomObjectI apply(final File f) throws IOException, AttributeException, MizerException {
+        return apply(f, DicomObjectFactory.newInstance(f));
     }
 
     public void setGenerator(final String label, final ValueGenerator generator) {
@@ -214,20 +220,20 @@ public final class ScriptApplicator {
      * If v has no initial value set, but the previous variable does, v's initial
      * value is set to that of the previous variable.
      *
-     * @param v Variable that should replace any similarly-named variables in
+     * @param variable Variable that should replace any similarly-named variables in
      *          this parser's environment.
      *
      * @return v if a similarly-named variable already existed here, null otherwise
      */
-    public Variable unify(final Variable v) {
-        final Variable vn = _parser.unify(v);
-        for (final Statement s : _statements) {
-            final Operation o = s.getOperation();
-            if (null != o) {
-                o.replace(v);
+    public Variable unify(final Variable variable) {
+        final Variable parsedVariable = _parser.unify(variable);
+        for (final Statement statement : _statements) {
+            final Operation operation = statement.getOperation();
+            if (operation != null) {
+                operation.replace(variable);
             }
         }
-        return vn;
+        return parsedVariable;
     }
 
     public static void main(final String args[]) throws Exception {
@@ -251,7 +257,7 @@ public final class ScriptApplicator {
             final File applied = mapper.apply(file);
             if (applied != null) {
                 try (final DicomOutputStream out = new DicomOutputStream(new FileOutputStream(applied))) {
-                    out.writeDicomFile(applicator.apply(file));
+                    out.writeDicomFile(applicator.apply(file).getDcm4che2Object());
                 }
             }
         }

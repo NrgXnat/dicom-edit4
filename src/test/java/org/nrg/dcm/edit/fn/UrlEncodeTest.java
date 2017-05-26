@@ -9,11 +9,11 @@
 
 package org.nrg.dcm.edit.fn;
 
-import org.dcm4che2.data.DicomObject;
 import org.junit.Test;
-import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.Value;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
@@ -25,13 +25,13 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
 public class UrlEncodeTest {
-    private static final DicomObject NULL_OBJECT = null;
-    private static final Value       VALUE0      = new ConstantValue("no-change-needed");
-    private static final List<Value> VALUE0_LIST = Collections.singletonList(VALUE0);
-    private static final Value       VALUE1      = new ConstantValue("has space");
-    private static final List<Value> VALUE1_LIST = Collections.singletonList(VALUE1);
-    private static final Value       VALUE2      = new ConstantValue("lots of $%^@! characters");
-    private static final List<Value> VALUE2_LIST = Collections.singletonList(VALUE2);
+    private static final DicomObjectI NULL_OBJECT = null;
+    private static final Value        VALUE0      = new ConstantValue("no-change-needed");
+    private static final List<Value>  VALUE0_LIST = Collections.singletonList(VALUE0);
+    private static final Value        VALUE1      = new ConstantValue("has space");
+    private static final List<Value>  VALUE1_LIST = Collections.singletonList(VALUE1);
+    private static final Value        VALUE2      = new ConstantValue("lots of $%^@! characters");
+    private static final List<Value>  VALUE2_LIST = Collections.singletonList(VALUE2);
 
     @Test
     public void testApplyNoArgs() {

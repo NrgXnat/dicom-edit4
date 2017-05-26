@@ -18,6 +18,7 @@ import org.nrg.dcm.DicomUtils;
 
 import com.google.common.collect.Lists;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.test.workers.resources.ResourceManager;
 
 import static org.junit.Assert.*;

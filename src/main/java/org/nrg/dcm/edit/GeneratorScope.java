@@ -11,6 +11,7 @@ package org.nrg.dcm.edit;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -10,8 +10,10 @@ package org.nrg.dcm.edit;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.DicomUtils;
+import org.nrg.dicom.mizer.exceptions.MizerException;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 
 import java.io.File;
 import java.io.IOException;
@@ -51,9 +53,8 @@ public class Statement {
     
     public boolean isConstrained() { return null != c; }
 
-    public boolean matchesConstraint(final File f, final DicomObject o)
-    throws ScriptEvaluationException {
-        return null == c || c.matches(f, o);
+    public boolean matchesConstraint(final File file, final DicomObjectI dicomObject) throws ScriptEvaluationException {
+        return null == c || c.matches(file, dicomObject);
     }
 
     public Operation getOperation() { return op; }
@@ -79,19 +80,19 @@ public class Statement {
      * without o, so o=null is valid.  If o is null, the object is loaded
      * from file if it's needed.
      * @param statements The statements to process.
-     * @param f the File containing the object
-     * @param dicomObject the corresponding DicomObject (can be null)
+     * @param file the File containing the object
      * @return List of Operations applicable to the named File
      * @throws IOException When an error occurs reading a stream.
      * @throws ScriptEvaluationException When an error occurs with the script.
      */
-    public static List<Operation> getOperations(final Iterable<Statement> statements, final File f, DicomObject dicomObject) throws IOException,ScriptEvaluationException {
+    @SuppressWarnings("unused")
+    public static List<Operation> getOperations(final Iterable<Statement> statements, final File file) throws IOException, MizerException {
         final List<Operation> ops = Lists.newArrayList();
         for (final Statement s : statements) {
             final Operation op = s.getOperation();
             if (null != op && s.isConstrained()) {
-                dicomObject = DicomUtils.read(f);
-                if (s.matchesConstraint(f, dicomObject)) {
+                final DicomObjectI dicomObject = DicomObjectFactory.newInstance(file);
+                if (s.matchesConstraint(file, dicomObject)) {
                     ops.add(op);
                 }
             } else {
@@ -101,19 +102,14 @@ public class Statement {
         return ops;
     }
 
-    public static List<Operation> getOperations(final Iterable<Statement> s, final File f) throws IOException,ScriptEvaluationException {
-        return getOperations(s, f, null);
-    }
-
-    public static List<Action> getActions(final Iterable<Statement> statements,
-            final File f, final DicomObject o)
+    public static List<Action> getActions(final Iterable<Statement> statements, final File f, final DicomObjectI dicomObject)
             throws AttributeException,ScriptEvaluationException {
         final List<Action> actions = Lists.newArrayList();
         for (final Statement s : statements) {
-            if (s.matchesConstraint(f, o)) {
+            if (s.matchesConstraint(f, dicomObject)) {
                 final Operation operation = s.getOperation();
                 if (null != operation) {
-                    final Action action = operation.makeAction(o);
+                    final Action action = operation.makeAction(dicomObject);
                     if (null != action) {
                         actions.add(action);
                     }

@@ -9,11 +9,16 @@
 
 package org.nrg.dcm.edit.fn;
 
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.junit.Test;
-import org.nrg.dcm.DicomUtils;
-import org.nrg.dcm.edit.*;
+import org.nrg.dicom.mizer.scripts.ScriptFunction;
+import org.nrg.dcm.edit.SingleTagValue;
+import org.nrg.dicom.mizer.exceptions.MizerException;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.IntegerValue;
 import org.nrg.test.workers.resources.ResourceManager;
 
 import java.io.File;
@@ -40,7 +45,7 @@ public class MatchTest {
      * @throws ScriptEvaluationException When an error occurs evaluating an anonymization script.
      */
     @Test
-    public void testApply() throws ScriptEvaluationException, IOException {
+    public void testApply() throws MizerException, IOException {
         final ScriptFunction match = new Match();
         assertEquals("v00", match.apply(Arrays.asList(new ConstantValue("s01_v00_mr1"),
                                                       new ConstantValue(".*_(v[0-9]+)_.*"),
@@ -54,7 +59,7 @@ public class MatchTest {
                                              new ConstantValue(".*_(v[0-9]+)_.*"),
                                              new IntegerValue("1"))).on(context));
 
-        final DicomObject o4 = DicomUtils.read(DICOM_FILE);
+        final DicomObjectI o4 = DicomObjectFactory.newInstance(DICOM_FILE);
         assertEquals("ID", match.apply(Arrays.asList(new SingleTagValue(Tag.PatientID),
                                                      new ConstantValue("Sample (\\w+)"),
                                                      new IntegerValue("1"))).on(o4));

@@ -10,10 +10,14 @@
 package org.nrg.dcm.edit;
 
 import org.dcm4che2.data.BasicDicomObject;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
 import org.junit.Test;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -23,18 +27,18 @@ import static org.junit.Assert.assertTrue;
  */
 public class ValueRegexConstraintTest {
     /**
-     * Test method for {@link org.nrg.dcm.edit.AbstractValueConstraint#matches(org.dcm4che2.data.DicomObject)}.
+     * Test method for {@link org.nrg.dcm.edit.AbstractValueConstraint#matches(DicomObjectI)}.
      */
     @Test
     public void testMatchesDicomObject() throws ScriptEvaluationException {
-        final DicomObject o1 = new BasicDicomObject();
-        o1.putString(Tag.StudyDescription, VR.LO, "foo");
+        final DicomObjectI o1 = DicomObjectFactory.newInstance(new BasicDicomObject());
+        o1.getDcm4che2Object().putString(Tag.StudyDescription, VR.LO, "foo");
+
+        final DicomObjectI o2 = DicomObjectFactory.newInstance(new BasicDicomObject());
+        o2.getDcm4che2Object().putString(Tag.StudyDescription, VR.LO, "bar");
         
-        final DicomObject o2 = new BasicDicomObject();
-        o2.putString(Tag.StudyDescription, VR.LO, "bar");
-        
-        final Value studyDesc = new SingleTagValue(Tag.StudyDescription);
-        final ConstraintMatch m1 = new ValueRegexConstraint(studyDesc, new ConstantValue("f\\wo"));
+        final Value           studyDesc = new SingleTagValue(Tag.StudyDescription);
+        final ConstraintMatch m1        = new ValueRegexConstraint(studyDesc, new ConstantValue("f\\wo"));
         assertTrue(m1.matches(o1));
         assertFalse(m1.matches(o2));
         

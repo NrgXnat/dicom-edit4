@@ -9,11 +9,11 @@
 
 package org.nrg.dcm.edit.fn;
 
-import org.dcm4che2.data.DicomObject;
 import org.junit.Test;
-import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.Value;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,10 +25,10 @@ import static org.junit.Assert.fail;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class LowercaseTest {
-    private static final DicomObject NULL_OBJECT = null;
-    private static final Value       vFOO        = new ConstantValue("FOO");
-    private static final Value       vBar        = new ConstantValue("Bar");
-    private static final Value       v1bAzbang   = new ConstantValue("1bAz!");
+    private static final DicomObjectI NULL_OBJECT = null;
+    private static final Value        vFOO        = new ConstantValue("FOO");
+    private static final Value        vBar        = new ConstantValue("Bar");
+    private static final Value        v1bAzbang   = new ConstantValue("1bAz!");
 
     /**
      * Test method for {@link org.nrg.dcm.edit.fn.Lowercase#apply(java.util.List)}.

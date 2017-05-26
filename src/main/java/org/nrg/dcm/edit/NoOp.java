@@ -9,7 +9,8 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.collect.ImmutableSet;
-import org.dcm4che2.data.DicomObject;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.variables.Variable;
 
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +25,7 @@ public class NoOp extends AbstractOperation {
 
     public NoOp() { super(id); }
 
-    public Action makeAction(DicomObject dicomObject) throws AttributeException {
+    public Action makeAction(final DicomObjectI dicomObject) throws AttributeException {
         return new Action() {
             public void apply() {}
             public String toString() { return id; }

@@ -8,24 +8,25 @@
  */
 package org.nrg.dcm.io;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import org.dcm4che2.data.DicomObject;
+import org.nrg.dcm.edit.Action;
+import org.nrg.dcm.edit.Statement;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.framework.exceptions.CanceledOperationException;
+import org.nrg.framework.io.EditProgressMonitor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.File;
+import java.io.InputStream;
 import java.net.URI;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.DicomUtils;
-import org.nrg.dcm.edit.Action;
-import org.nrg.dcm.edit.Statement;
-import org.nrg.util.CanceledOperationException;
-import org.nrg.framework.io.EditProgressMonitor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -88,70 +89,70 @@ public final class BatchExporter implements Runnable {
         final EditProgressMonitor pm = this.pm;
 
         EXPORT_LOOP: while (toExport.hasNext())  {
-            final Object t = toExport.next();
+            final Object object = toExport.next();
             if (null != pm) {
                 if (pm.isCanceled()) {
-                    failures.put(t, canceledException);
+                    failures.put(object, canceledException);
                     while (toExport.hasNext()) {
                         failures.put(toExport.next(), canceledException);
                     }
                     isPending = true;
                     return;
                 } else {
-                    pm.setNote(t.toString());
+                    pm.setNote(object.toString());
                 }
             }
-            logger.trace("Checking {}", t);
+            logger.trace("Checking {}", object);
 
-            final File f;
-            final DicomObject o;
+            final File         file;
+            final DicomObjectI dicomObject;
             try {
-                if (t instanceof File) {
-                    f = (File)t;
-                    o = DicomUtils.read(f);
-                } else if (t instanceof URI) {
-                    final URI uri = (URI)t;
+                if (object instanceof File) {
+                    file = (File)object;
+                    dicomObject = DicomObjectFactory.newInstance(file);
+                } else if (object instanceof URI) {
+                    final URI uri = (URI)object;
                     if ("file".equals(uri.getScheme())) {
-                        f = new File(uri);
-                        o = DicomUtils.read(f);
+                        file = new File(uri);
+                        dicomObject = DicomObjectFactory.newInstance(file);
                     } else {
-                        f = null;
-                        o = DicomUtils.read(uri);
+                        file = null;
+                        try (final InputStream input = uri.toURL().openStream()) {
+                            dicomObject = DicomObjectFactory.newInstance(input);
+                        }
                     }
-                } else if (t instanceof DicomObject) {
-                    f = null;
-                    o = (DicomObject)t;
+                } else if (object instanceof DicomObject) {
+                    file = null;
+                    dicomObject = DicomObjectFactory.newInstance((DicomObject) object);
                 } else {
-                    failures.put(t,
-                            new IllegalArgumentException("cannot export class "
-                                    + t.getClass().getName()));
+                    failures.put(object, new IllegalArgumentException("cannot export class " + object.getClass().getName()));
                     continue EXPORT_LOOP;
                 }
             } catch (Throwable e) {
-                logger.debug("load failed for " + t, e);
-                failures.put(t, e);
+                logger.debug("load failed for " + object, e);
+                failures.put(object, e);
                 continue EXPORT_LOOP;
             }
 
             try {
-                for (final Action a : Statement.getActions(statements, f, o)) {
+                for (final Action a : Statement.getActions(statements, file, dicomObject)) {
                     a.apply();
                 }
             } catch (Throwable e) {
-                logger.debug("script application failed for " + t, e);
-                failures.put(t, e);
+                logger.debug("script application failed for " + object, e);
+                failures.put(object, e);
             }
 
             try {
-                logger.trace("exporting {}", t);
-                objectExporter.export(o, f);
+                logger.trace("exporting {}", object);
+                objectExporter.export(dicomObject.getDcm4che2Object(), file);
                 progress++;
                 if (null != pm) {
                     pm.setProgress(progress);
                 }
             } catch (Throwable e) {
-                logger.debug("export failed for " + t, e);
-                failures.put(t, e);
+                logger.debug("export failed for " + object, e);
+                failures.put(object, e);
             }
         }
 

@@ -9,10 +9,12 @@
 
 package org.nrg.dcm.edit;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.variables.Variable;
+
 import java.util.Map;
 import java.util.Set;
-
-import org.dcm4che2.data.DicomObject;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -29,7 +31,7 @@ public interface Operation {
      * @throws AttributeException When an error occurs with the attributes.
      * @throws ScriptEvaluationException When an error occurs with the script.
      */
-    Action makeAction(DicomObject dicomObject) throws AttributeException, ScriptEvaluationException;
+    Action makeAction(final DicomObjectI dicomObject) throws AttributeException, ScriptEvaluationException;
 
     /**
      * Compute the value that results from applying this Operation to
@@ -41,9 +43,9 @@ public interface Operation {
      *
      * @throws ScriptEvaluationException When an error occurs with the script.
      */
-    String apply(Map<Integer, String> values) throws ScriptEvaluationException;
+    String apply(final Map<Integer, String> values) throws ScriptEvaluationException;
 
-    boolean affects(int tag);
+    boolean affects(final int tag);
 
     /**
      * Maximum tag value potentially required for or modified by this operation.
@@ -72,5 +74,5 @@ public interface Operation {
      *
      * @param variable The variable to use.
      */
-    void replace(Variable variable);
+    void replace(final Variable variable);
 }
