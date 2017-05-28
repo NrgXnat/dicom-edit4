@@ -8,15 +8,15 @@
  */
 package org.nrg.dcm.edit;
 
-import java.util.Collections;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-
 import com.google.common.base.Joiner;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+
+import java.util.Collections;
+import java.util.SortedSet;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -44,9 +44,9 @@ public class ConstraintConjunction implements ConstraintMatch {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ConstraintMatch#matches(org.dcm4che2.data.DicomObject)
      */
-    public boolean matches(final DicomObject o) throws ScriptEvaluationException {
+    public boolean matches(final DicomObjectI dicomObject) throws ScriptEvaluationException {
         for (final ConstraintMatch predicate : predicates) {
-            if (!predicate.matches(o)) {
+            if (!predicate.matches(dicomObject)) {
                 return false;
             }
         }

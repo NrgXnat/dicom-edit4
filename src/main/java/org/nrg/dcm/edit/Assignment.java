@@ -13,6 +13,11 @@ import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.VR;
 import org.dcm4che2.util.TagUtils;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -95,31 +100,32 @@ public class Assignment extends AbstractOperation {
      * (non-Javadoc)
      * @see org.nrg.dcm.edit.Operation#makeAction(org.dcm4che2.data.DicomObject)
      */
-    public Action makeAction(final DicomObject dicomObject) throws ScriptEvaluationException {
-        final String v = value.on(dicomObject);
+    public Action makeAction(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+        final String value = this.value.on(dicomObject);
         return new Action() {
             public void apply() throws ScriptEvaluationException {
-                final Iterable<Long> iterable = pattern.apply(dicomObject);
+                final DicomObject    dcm4che2Object = dicomObject.getDcm4che2Object();
+                final Iterable<Long> iterable       = pattern.apply(dcm4che2Object);
                 if (iterable != null) {
                     for (final long longTag : iterable) {
                         final int tag = (int) longTag;
-                        VR vr = dicomObject.vrOf(tag);
+                        VR vr = dcm4che2Object.vrOf(tag);
                         if (VR.UN.equals(vr)) {
                             logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tag));
                             vr = VR.LO;
                         }
                         try {
-                            dicomObject.putString(new int[]{tag}, vr, v);
+                            dcm4che2Object.putString(new int[]{tag}, vr, value);
                         } catch (UnsupportedOperationException e) {
                             throw new ScriptEvaluationException("Unable to set attribute "
-                                                                + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + v + "\"", e);
+                                                                + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + value + "\"", e);
                         }
                     }
                 }
             }
 
             public String toString() {
-                return MessageFormat.format("{0}: {1} := {2}", getName(), pattern, v);
+                return MessageFormat.format("{0}: {1} := {2}", getName(), pattern, value);
             }
         };
     }

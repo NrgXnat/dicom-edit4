@@ -17,6 +17,7 @@ import org.dcm4che2.data.DicomObject;
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;

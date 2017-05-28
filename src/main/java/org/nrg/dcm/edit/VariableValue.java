@@ -8,90 +8,85 @@
  */
 package org.nrg.dcm.edit;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.AbstractMizerValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 
-import org.dcm4che2.data.DicomObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.google.common.collect.ImmutableSortedSet;
-
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
- *
  */
-public final class VariableValue implements Value {
-    private static final SortedSet<Long> EMPTY = ImmutableSortedSet.of();
-    private final Logger logger = LoggerFactory.getLogger(VariableValue.class);
-    private Variable variable;
-
+public final class VariableValue extends AbstractMizerValue {
     public VariableValue(final Variable variable) {
-        this.variable = variable;
+        _variable = variable;
     }
 
-
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#getTags()
+    /**
+     * {@inheritDoc}
      */
-    public SortedSet<Long> getTags() { return EMPTY; }
+    public SortedSet<Long> getTags() { return EMPTY_TAGS; }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#getVariables()
+    /**
+     * {@inheritDoc}
      */
     public Set<Variable> getVariables() {
-        return Collections.singleton(variable);
+        return Collections.singleton(_variable);
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
+    /**
+     * {@inheritDoc}
      */
-    public String on(final DicomObject o) throws ScriptEvaluationException {
+    public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
         logger.trace("evaluating " + this);
-        final String v = variable.getValue();
-        logger.trace("primary value = " + v);
-        if (null == v) {
-            final Value initial = variable.getInitialValue();
+        final Value value = _variable.getValue();
+        logger.trace("primary value = " + value);
+        if (value == null) {
+            final Value initial = _variable.getInitialValue();
             logger.trace("initial value = " + initial);
-            return null == initial ? null : initial.on(o);
+            return initial == null ? null : initial.on(dicomObject);
         } else {
-            return v;
+            return value.on(dicomObject);
         }
     }
 
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#on(java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
-        final String v = variable.getValue();
-        if (null == v) {
-            final Value initial = variable.getInitialValue();
-            return null == initial ? null : initial.on(m);
+    public String on(final Map<Integer,String> map) throws ScriptEvaluationException {
+        final Value value = _variable.getValue();
+        if (null == value) {
+            final Value initial = _variable.getInitialValue();
+            return null == initial ? null : initial.on(map);
         } else {
-            return v;
+            return value.on(map);
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#replaceVariable(org.nrg.dcm.edit.Variable)
+    /**
+     * {@inheritDoc}
      */
-    public void replace(final Variable v) {
-        if (v.equals(variable)) {
-            variable = v;
+    public void replace(final Variable variable) {
+        if (variable.equals(_variable)) {
+            _variable = variable;
         }
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#toString()
+
+    /**
+     * {@inheritDoc}
      */
     public String toString() {
-        final StringBuffer sb = new StringBuffer(super.toString());
-        sb.append("(").append(variable).append(")");
-        return sb.toString();
+        return super.toString() + "(" + _variable + ")";
     }
+
+    private static final Logger logger = LoggerFactory.getLogger(VariableValue.class);
+
+    private Variable _variable;
 }

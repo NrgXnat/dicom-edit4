@@ -8,6 +8,8 @@
  */
 package org.nrg.dcm.edit;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */

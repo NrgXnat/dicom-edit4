@@ -8,21 +8,21 @@
  */
 package org.nrg.dcm.edit.fn;
 
+import com.google.common.collect.Sets;
+import org.nrg.dcm.edit.ScriptFunction;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.AbstractMizerValue;
+import org.nrg.dicom.mizer.values.IntegerValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.edit.IntegerValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.Value;
-import org.nrg.dcm.edit.Variable;
-
-import com.google.common.collect.Sets;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -38,7 +38,8 @@ public final class Match implements ScriptFunction {
         final Value value = args.get(0);
         final Value pattern = args.get(1);
         final int group = ((IntegerValue)args.get(2)).getValue();
-        return new Value() {
+
+        return new AbstractMizerValue() {
             /*
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#getVariables()
@@ -63,8 +64,8 @@ public final class Match implements ScriptFunction {
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
              */
-            public String on(DicomObject o) throws ScriptEvaluationException {
-                return evaluate(value.on(o), pattern.on(o), group);
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return evaluate(value.on(dicomObject), pattern.on(dicomObject), group);
             }
 
             /*

@@ -8,6 +8,9 @@
  */
 package org.nrg.dcm.edit;
 
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.values.Value;
+
 import java.util.List;
 
 /**

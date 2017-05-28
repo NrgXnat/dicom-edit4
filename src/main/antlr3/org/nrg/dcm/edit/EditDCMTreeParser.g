@@ -7,7 +7,15 @@ options {
 
 @header {
 	package org.nrg.dcm.edit;
-	
+
+	import org.nrg.dicom.mizer.exceptions.MultipleInitializationException;
+	import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+	import org.nrg.dicom.mizer.values.ConstantValue;
+	import org.nrg.dicom.mizer.values.IntegerValue;
+	import org.nrg.dicom.mizer.values.Value;
+	import org.nrg.dicom.mizer.variables.BasicVariable;
+	import org.nrg.dicom.mizer.variables.Variable;
+
 	import java.io.IOException;
 	import java.util.Collections;
 	import java.util.ArrayList;
@@ -113,7 +121,7 @@ options {
 		if (variables.containsKey(canonical)) {
 			return (Variable)variables.get(canonical);
 		} else {
-			final Variable v = new ScriptReferencedVariable(label);
+			final Variable v = new BasicVariable(label);
 			variables.put(canonical, v);
 			return v;
 		}
@@ -318,7 +326,6 @@ term returns [Value v]
 	   		try {
 	   			$v = apply($ID.getText(), $termlist.tl);
 	   		} catch (ScriptEvaluationException e) {
-	   			e.printStackTrace();
 	   			throw new RecognitionException(input);	// TODO: better
 	   		}
 	   	}

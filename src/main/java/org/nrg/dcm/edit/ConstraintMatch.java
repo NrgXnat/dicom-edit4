@@ -8,9 +8,10 @@
  */
 package org.nrg.dcm.edit;
 
-import java.util.SortedSet;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 
-import org.dcm4che2.data.DicomObject;
+import java.util.SortedSet;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -18,5 +19,5 @@ import org.dcm4che2.data.DicomObject;
  */
 interface ConstraintMatch {
     SortedSet<Long> getTags();
-    boolean matches(DicomObject o) throws ScriptEvaluationException;
+    boolean matches(DicomObjectI o) throws ScriptEvaluationException;
 }

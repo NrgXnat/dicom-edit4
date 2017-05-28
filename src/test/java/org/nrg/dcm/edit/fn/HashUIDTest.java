@@ -12,16 +12,17 @@ package org.nrg.dcm.edit.fn;
 import com.google.common.base.Function;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.UID;
 import org.dcm4che2.util.UIDUtils;
 import org.junit.Test;
-import org.nrg.dcm.DicomUtils;
-import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.SingleTagValue;
-import org.nrg.dcm.edit.Value;
+import org.nrg.dicom.mizer.exceptions.MizerException;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 import org.nrg.test.workers.resources.ResourceManager;
 
 import java.io.File;
@@ -40,21 +41,21 @@ public class HashUIDTest {
 
     @Test
     public void testApplyValidity() throws ScriptEvaluationException {
-        final Value value = new ConstantValue("foo");
-        final Value uidValue = new HashUID().apply(singletonList(value));
-        final String uid = uidValue.on(Collections.<Integer, String>emptyMap());
+        final Value  value    = new ConstantValue("foo");
+        final Value  uidValue = new HashUID().apply(singletonList(value));
+        final String uid      = uidValue.on(Collections.<Integer, String>emptyMap());
         assertTrue(UIDUtils.isValidUID(uid));
         assertTrue(uid.startsWith("2.25."));
     }
 
     @Test
     public void testApplyReproducibility() throws ScriptEvaluationException {
-        final Value value1 = new ConstantValue("bar");
-        final Value value2 = new ConstantValue("bar");
-        final Value uidValue1 = new HashUID().apply(singletonList(value1));
-        final Value uidValue2 = new HashUID().apply(singletonList(value2));
-        final String uid1 = uidValue1.on(Collections.<Integer, String>emptyMap());
-        final String uid2 = uidValue2.on(Collections.<Integer, String>emptyMap());
+        final Value  value1    = new ConstantValue("bar");
+        final Value  value2    = new ConstantValue("bar");
+        final Value  uidValue1 = new HashUID().apply(singletonList(value1));
+        final Value  uidValue2 = new HashUID().apply(singletonList(value2));
+        final String uid1      = uidValue1.on(Collections.<Integer, String>emptyMap());
+        final String uid2      = uidValue2.on(Collections.<Integer, String>emptyMap());
         assertEquals(uid1, uid2);
     }
 
@@ -79,25 +80,25 @@ public class HashUIDTest {
 
     @Test
     public void testApplyToEmptyString() throws ScriptEvaluationException {
-        final Value value = new ConstantValue("");
-        final Value uidValue = new HashUID().apply(singletonList(value));
-        final String uid = uidValue.on(Collections.<Integer, String>emptyMap());
+        final Value  value    = new ConstantValue("");
+        final Value  uidValue = new HashUID().apply(singletonList(value));
+        final String uid      = uidValue.on(Collections.<Integer, String>emptyMap());
         assertTrue(UIDUtils.isValidUID(uid));
         assertTrue(uid.startsWith("2.25."));
     }
 
     @Test
-    public void testApplyToDicomObject() throws IOException, ScriptEvaluationException {
-        final DicomObject o = DicomUtils.read(DICOM_FILE);
-        final Value value1 = new SingleTagValue(Tag.StudyInstanceUID);
-        final Value value2 = new SingleTagValue(Tag.SeriesInstanceUID);
-        final Value value3 = new SingleTagValue(Tag.SOPInstanceUID);
-        final Value uidValue1 = new HashUID().apply(singletonList(value1));
-        final Value uidValue2 = new HashUID().apply(singletonList(value2));
-        final Value uidValue3 = new HashUID().apply(singletonList(value3));
-        final String uid1 = uidValue1.on(o);
-        final String uid2 = uidValue2.on(o);
-        final String uid3 = uidValue3.on(o);
+    public void testApplyToDicomObject() throws IOException, MizerException {
+        final DicomObjectI dicomObject = DicomObjectFactory.newInstance(DICOM_FILE);
+        final Value        value1      = new SingleTagValue(Tag.StudyInstanceUID);
+        final Value        value2      = new SingleTagValue(Tag.SeriesInstanceUID);
+        final Value        value3      = new SingleTagValue(Tag.SOPInstanceUID);
+        final Value        uidValue1   = new HashUID().apply(singletonList(value1));
+        final Value        uidValue2   = new HashUID().apply(singletonList(value2));
+        final Value        uidValue3   = new HashUID().apply(singletonList(value3));
+        final String       uid1        = uidValue1.on(dicomObject);
+        final String       uid2        = uidValue2.on(dicomObject);
+        final String       uid3        = uidValue3.on(dicomObject);
         assertTrue(UIDUtils.isValidUID(uid1));
         assertTrue(UIDUtils.isValidUID(uid2));
         assertTrue(UIDUtils.isValidUID(uid3));
@@ -108,7 +109,7 @@ public class HashUIDTest {
 
     @Test
     public void testApplyToNullValue() throws ScriptEvaluationException {
-        final Value value = new ConstantValue(null);
+        final Value value    = new ConstantValue(null);
         final Value uidValue = new HashUID().apply(singletonList(value));
         assertNotNull(uidValue);
         final String uid = uidValue.on(Collections.<Integer, String>emptyMap());

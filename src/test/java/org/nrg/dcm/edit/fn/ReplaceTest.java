@@ -9,18 +9,21 @@
 
 package org.nrg.dcm.edit.fn;
 
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.junit.Test;
-import org.nrg.dcm.DicomUtils;
-import org.nrg.dcm.edit.*;
+import org.nrg.dcm.edit.ScriptFunction;
+import org.nrg.dcm.edit.SingleTagValue;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 import org.nrg.test.workers.resources.ResourceManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
@@ -33,13 +36,14 @@ public class ReplaceTest {
     @Test
     public void testApply() throws Exception {
         final ScriptFunction replace = new Replace();
-        assertEquals("_xbarxbazx_xfrob", replace.apply(Arrays.asList(ORIGINAL_VALUE, new ConstantValue("foo"), new ConstantValue("_"))).on(CONTEXT));
+        final List<Value> values = Arrays.asList(ORIGINAL_VALUE, new ConstantValue("foo"), new ConstantValue("_"));
+        assertEquals("_xbarxbazx_xfrob", replace.apply(values).on(CONTEXT));
         assertEquals(ORIGINAL_STRING, replace.apply(Arrays.asList(ORIGINAL_VALUE, new ConstantValue("none"), new ConstantValue("_"))).on(CONTEXT));
 
-        final DicomObject o4 = DicomUtils.read(DICOM_FILE);
-        assertEquals("Sample*ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue(" "), new ConstantValue("*"))).on(o4));
-        assertEquals("Sample ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("*"), new ConstantValue("$"))).on(o4));
-        assertEquals("MEDPC ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("Sample"), new SingleTagValue(Tag.StationName))).on(o4));
+        final DicomObjectI dicomObject = DicomObjectFactory.newInstance(DICOM_FILE);
+        assertEquals("Sample*ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue(" "), new ConstantValue("*"))).on(dicomObject));
+        assertEquals("Sample ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("*"), new ConstantValue("$"))).on(dicomObject));
+        assertEquals("MEDPC ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("Sample"), new SingleTagValue(Tag.StationName))).on(dicomObject));
 
         try {
             replace.apply(Arrays.asList(ORIGINAL_VALUE, new ConstantValue("x")));

@@ -10,8 +10,11 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.collect.Lists;
-import org.dcm4che2.data.DicomObject;
 import org.junit.Test;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -46,7 +49,7 @@ public class AbstractIndexedLabelFunctionTest {
         assertEquals("foo002bar", new TestLabelFunction("foo000bar", "foo001bar").apply(format("foo###bar")).on(_dicomObject));
     }
 
-    private final DicomObject _dicomObject = null;
+    private final DicomObjectI _dicomObject = null;
 
     private List<Value> format(final String format) {
         final List<Value> l = Lists.newArrayList();

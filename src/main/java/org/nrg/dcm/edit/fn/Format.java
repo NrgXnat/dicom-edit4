@@ -11,9 +11,9 @@ package org.nrg.dcm.edit.fn;
 import java.util.List;
 
 import org.nrg.dcm.edit.MessageFormatValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.Value;
+import org.nrg.dicom.mizer.values.Value;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;

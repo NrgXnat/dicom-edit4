@@ -8,35 +8,30 @@
  */
 package org.nrg.dcm.edit;
 
-import java.text.MessageFormat;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableSortedSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.AbstractMizerValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.text.MessageFormat;
+import java.util.*;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public final class MessageFormatValue implements Value {
-    private final Logger logger = LoggerFactory.getLogger(MessageFormatValue.class);
-    private final Value format;
-    private final List<Value> values;
-    private final SortedSet<Long> tags;
-    private final Set<Variable> variables;
-
+public final class MessageFormatValue extends AbstractMizerValue {
     public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
-        this.format = format;
-        this.values = Lists.newArrayList(values);
+        this._format = format;
+        this._values = Lists.newArrayList(values);
 
         // Sort out the dependencies
         final Set<Long> tags = Sets.newLinkedHashSet();
@@ -52,47 +47,46 @@ public final class MessageFormatValue implements Value {
         this(new ConstantValue(format), values);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#getTags()
+    /**
+     * {@inheritDoc}
      */
     public SortedSet<Long> getTags() { return tags; }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#getVariables()
+    /**
+     * {@inheritDoc}
      */
     public Set<Variable> getVariables() { return variables; }
 
-    /* (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
+    /**
+     * {@inheritDoc}
      */
-    public String on(final DicomObject o) throws ScriptEvaluationException {
-        final Object[] vals = new Object[values.size()];
-        logger.trace("format values: {}", values);
-        for (int i = 0; i < values.size(); i++) {
-            vals[i] = ((Value)values.get(i)).on(o);
+    public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+        final Object[] values = new Object[_values.size()];
+        logger.trace("_format _values: {}", _values);
+        for (int i = 0; i < _values.size(); i++) {
+            values[i] = _values.get(i).on(dicomObject);
         }
-        logger.trace("format args: {}", vals);
-        return MessageFormat.format(format.on(o), vals);
+        logger.trace("_format args: {}", values);
+        return MessageFormat.format(_format.on(dicomObject), values);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see org.nrg.dcm.edit.Value#on(java.util.Map)
+    /**
+     * {@inheritDoc}
      */
-    public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
-        final Object[] vals = new Object[values.size()];
-        for (int i = 0; i < values.size(); i++) {
-            final Value v = values.get(i);
-            vals[i] = v.on(m);
+    public String on(final Map<Integer,String> map) throws ScriptEvaluationException {
+        final List<Object> values = new ArrayList<>();
+        for (final Value value : _values) {
+            values.add(value.on(map));
         }
-        return MessageFormat.format(format.on(m), vals);
+        return MessageFormat.format(_format.on(map), values.toArray());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     public void replace(final Variable var) {
-        format.replace(var);
-        for (final Value val : values) {
+        _format.replace(var);
+        for (final Value val : _values) {
             val.replace(var);
         }
         if (variables.contains(var)) {
@@ -100,39 +94,43 @@ public final class MessageFormatValue implements Value {
             variables.add(var);
         }
     }
-    
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#equals(java.lang.Object)
+
+    /**
+     * {@inheritDoc}
      */
     public boolean equals(final Object o) {
         if (o instanceof MessageFormatValue) {
             final MessageFormatValue other = (MessageFormatValue)o;
-            return format.equals(other.format) && values.equals(other.values);
+            return _format.equals(other._format) && _values.equals(other._values);
         } else {
             return false;
         }
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#hashCode()
+    /**
+     * {@inheritDoc}
      */
     public int hashCode() {
-        return Objects.hashCode(format, values);
+        return Objects.hashCode(_format, _values);
     }
 
-    /*
-     * (non-Javadoc)
-     * @see java.lang.Object#toString()
+    /**
+     * {@inheritDoc}
      */
     public String toString() {
-        final StringBuilder sb = new StringBuilder("format(\"");
-        sb.append(format).append("\"");
-        for (final Value v : values) {
+        final StringBuilder sb = new StringBuilder("_format(\"");
+        sb.append(_format).append("\"");
+        for (final Value v : _values) {
             sb.append(", ").append(v);
         }
         sb.append(")");
         return sb.toString();
     }
+
+    private static final Logger logger = LoggerFactory.getLogger(MessageFormatValue.class);
+
+    private final Value           _format;
+    private final List<Value>     _values;
+    private final SortedSet<Long> tags;
+    private final Set<Variable>   variables;
 }

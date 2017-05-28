@@ -5,14 +5,15 @@ import com.google.common.collect.Collections2;
 import com.google.common.collect.Sets;
 import org.nrg.dcm.edit.AttributeException;
 import org.nrg.dcm.edit.ScriptApplicator;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.Variable;
+import org.nrg.dicom.mizer.exceptions.MizerContextException;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.service.MizerContext;
-import org.nrg.dicom.mizer.service.MizerException;
+import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.service.VersionString;
 import org.nrg.dicom.mizer.service.impl.AbstractMizer;
 import org.nrg.dicom.mizer.service.impl.MizerContextWithScript;
+import org.nrg.dicom.mizer.variables.Variable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -74,8 +75,8 @@ public class DE4Mizer extends AbstractMizer {
      * {@inheritDoc}
      */
     @Override
-    public Set<String> getReferencedVariables(final List<MizerContext> contexts) throws MizerException {
-        return new HashSet<String>() {{
+    public Set<Variable> getReferencedVariables(final List<MizerContext> contexts) throws MizerContextException {
+        return new HashSet<Variable>() {{
             for (final MizerContext context : contexts) {
                 addAll(getReferencedVariables(context));
             }
@@ -86,12 +87,12 @@ public class DE4Mizer extends AbstractMizer {
      * {@inheritDoc}
      */
     @Override
-    public Set<String> getReferencedVariables(final MizerContext context) throws MizerException {
+    public Set<Variable> getReferencedVariables(final MizerContext context) throws MizerContextException {
         if (context instanceof MizerContextWithScript) {
             final MizerContextWithScript scriptContext = (MizerContextWithScript) context;
 
             try (final InputStream input = scriptContext.getScriptInputStream()) {
-                return new ScriptApplicator(input).getVariables().keySet();
+                return new HashSet<>(new ScriptApplicator(input).getVariables().values());
             } catch (IOException e) {
                 _log.info("An error occurred reading or creating the submitted script object", e);
             } catch (ScriptEvaluationException e) {
@@ -121,7 +122,7 @@ public class DE4Mizer extends AbstractMizer {
                 }
             }
 
-            applicator.apply(null, dicomObject.getDcm4che2Object());
+            applicator.apply(null, dicomObject);
         } catch (IOException | ScriptEvaluationException | AttributeException e) {
             throw new MizerException(e);
         }

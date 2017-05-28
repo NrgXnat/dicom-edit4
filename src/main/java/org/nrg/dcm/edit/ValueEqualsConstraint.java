@@ -9,6 +9,7 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.base.Objects;
+import org.nrg.dicom.mizer.values.Value;
 
 
 /**

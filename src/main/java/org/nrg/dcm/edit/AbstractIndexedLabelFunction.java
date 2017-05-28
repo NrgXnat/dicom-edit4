@@ -8,15 +8,16 @@
  */
 package org.nrg.dcm.edit;
 
+import org.apache.commons.lang3.StringUtils;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.MizerValueShim;
+import org.nrg.dicom.mizer.values.Value;
+
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
-import org.apache.commons.lang3.StringUtils;
-import org.dcm4che2.data.DicomObject;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -41,8 +42,7 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
     public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
-        final Value format = getFormat(args);
-        return new Value() {
+        return new MizerValueShim(getFormat(args)) {
             private NumberFormat buildFormatter(final int len) {
                 final StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < len; i++) {
@@ -77,23 +77,11 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
             }
 
             public String on(final Map<Integer, String> m) throws ScriptEvaluationException {
-                return valueFor(format.on(m));
+                return valueFor(getValue().on(m));
             }
 
-            public String on(final DicomObject o) throws ScriptEvaluationException {
-                return valueFor(format.on(o));
-            }
-
-            public void replace(final Variable v) {
-                format.replace(v);
-            }
-
-            public Set<Variable> getVariables() {
-                return format.getVariables();
-            }
-
-            public SortedSet<Long> getTags() {
-                return format.getTags();
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return valueFor(getValue().on(dicomObject));
             }
         };
     }

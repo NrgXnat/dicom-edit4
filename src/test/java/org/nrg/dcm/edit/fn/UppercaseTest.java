@@ -9,11 +9,11 @@
 
 package org.nrg.dcm.edit.fn;
 
-import org.dcm4che2.data.DicomObject;
 import org.junit.Test;
-import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.Value;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.Value;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,10 +26,10 @@ import static org.junit.Assert.fail;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  */
 public class UppercaseTest {
-    private static final DicomObject NULL_OBJECT    = null;
-    private static final Value       VALUE_FOO      = new ConstantValue("foo");
-    private static final Value       VALUE_BAR      = new ConstantValue("Bar");
-    private static final Value       VALUE_1BAZBANG = new ConstantValue("1bAz!");
+    private static final DicomObjectI NULL_OBJECT    = null;
+    private static final Value        VALUE_FOO      = new ConstantValue("foo");
+    private static final Value        VALUE_BAR      = new ConstantValue("Bar");
+    private static final Value        VALUE_1BAZBANG = new ConstantValue("1bAz!");
 
     /**
      * Test method for {@link Uppercase#apply(List)}.

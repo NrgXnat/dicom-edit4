@@ -9,47 +9,44 @@
 
 package org.nrg.dcm.edit.fn;
 
+import org.nrg.dcm.edit.ScriptFunction;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.service.http.HttpClient;
+import org.nrg.dicom.mizer.service.http.IHttpClient;
+import org.nrg.dicom.mizer.values.MizerValueShim;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.Value;
-import org.nrg.dcm.edit.Variable;
-
-import com.google.common.collect.ImmutableSortedSet;
-import org.nrg.dicom.mizer.service.http.HttpClient;
-import org.nrg.dicom.mizer.service.http.IHttpClient;
-
 public class GetURL implements ScriptFunction {
     public static final String name = "getURL";
 
     public Value apply(List<? extends Value> args) throws ScriptEvaluationException {
-        final Value url = (Value) args.get(0);
-        return new Value() {
-            public Set<Variable> getVariables() { return Collections.emptySet(); }
-
+        return new MizerValueShim(args.get(0)) {
             public SortedSet<Long> getTags() {
-                return ImmutableSortedSet.of();
+                return EMPTY_TAGS;
             }
 
-            public String on(DicomObject o) throws ScriptEvaluationException {
-                return request(url.on(o));
+            public Set<Variable> getVariables() { return EMPTY_VARIABLES; }
+
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return request(getValue().on(dicomObject));
             }
 
-            public String on(Map<Integer,String> m) throws ScriptEvaluationException {
-                return request(url.on(m));
+            public String on(final Map<Integer,String> map) throws ScriptEvaluationException {
+                return request(getValue().on(map));
             }
             
             public void replace(final Variable v) {
-                url.replace(v);
+                getValue().replace(v);
             }
         };
     }

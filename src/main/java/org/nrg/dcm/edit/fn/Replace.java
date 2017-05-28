@@ -8,18 +8,18 @@
  */
 package org.nrg.dcm.edit.fn;
 
+import com.google.common.collect.Sets;
+import org.nrg.dcm.edit.ScriptFunction;
+import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicom.mizer.values.AbstractMizerValue;
+import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.Value;
-import org.nrg.dcm.edit.Variable;
-
-import com.google.common.collect.Sets;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -40,7 +40,7 @@ public final class Replace implements ScriptFunction {
             throw new ScriptEvaluationException(name + " takes three arguments [original, pre, post]", e);
         }
 
-        return new Value() {
+        return new AbstractMizerValue() {
             /*
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#on(java.util.Map)
@@ -53,8 +53,8 @@ public final class Replace implements ScriptFunction {
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
              */
-            public String on(final DicomObject o) throws ScriptEvaluationException {
-                return original.on(o).replace(pre.on(o), post.on(o));
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return original.on(dicomObject).replace(pre.on(dicomObject), post.on(dicomObject));
             }
 
             /*
