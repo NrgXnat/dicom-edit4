@@ -22,6 +22,7 @@ import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.UIDValue;
 import org.nrg.dicom.mizer.values.Value;
 import org.nrg.test.workers.resources.ResourceManager;
 
@@ -109,7 +110,7 @@ public class HashUIDTest {
 
     @Test
     public void testApplyToNullValue() throws ScriptEvaluationException {
-        final Value value    = new ConstantValue(null);
+        final Value value    = new UIDValue(new ConstantValue(null));
         final Value uidValue = new HashUID().apply(singletonList(value));
         assertNotNull(uidValue);
         final String uid = uidValue.on(Collections.<Integer, String>emptyMap());

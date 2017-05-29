@@ -31,10 +31,12 @@ public final class HashUID implements ScriptFunction {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
-    public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
-        if (args.isEmpty()) {
+    public Value apply(final List<? extends Value> values) throws ScriptEvaluationException {
+        if (values.isEmpty()) {
             throw new ScriptEvaluationException("usage: hashUID[string-to-hash {, optional algorithm-name} ]");
         }
-        return new UIDValue(args.get(0));
+
+        final Value value = values.get(0);
+        return value instanceof UIDValue ? ((UIDValue) value).hashUIDValue() : UIDValue.getHashedUIDValue(value);
     }
 }
