@@ -6,10 +6,10 @@ import com.google.common.collect.Sets;
 import org.nrg.dcm.edit.AttributeException;
 import org.nrg.dcm.edit.ScriptApplicator;
 import org.nrg.dicom.mizer.exceptions.MizerContextException;
+import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.service.MizerContext;
-import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.service.VersionString;
 import org.nrg.dicom.mizer.service.impl.AbstractMizer;
 import org.nrg.dicom.mizer.service.impl.MizerContextWithScript;
@@ -31,6 +31,14 @@ import java.util.*;
 public class DE4Mizer extends AbstractMizer {
     public DE4Mizer() {
         super(supportedVersions);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void aggregate(final MizerContext context, final Set<Variable> variables) throws MizerContextException {
+        getReferencedVariables(context, variables);
     }
 
     /**
@@ -75,42 +83,43 @@ public class DE4Mizer extends AbstractMizer {
      * {@inheritDoc}
      */
     @Override
-    public Set<Variable> getReferencedVariables(final List<MizerContext> contexts) throws MizerContextException {
-        return new HashSet<Variable>() {{
-            for (final MizerContext context : contexts) {
-                addAll(getReferencedVariables(context));
-            }
-        }};
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public Set<Variable> getReferencedVariables(final MizerContext context) throws MizerContextException {
-        if (context instanceof MizerContextWithScript) {
-            final MizerContextWithScript scriptContext = (MizerContextWithScript) context;
-
-            try (final InputStream input = scriptContext.getScriptInputStream()) {
-                return new HashSet<>(new ScriptApplicator(input).getVariables().values());
-            } catch (IOException e) {
-                _log.info("An error occurred reading or creating the submitted script object", e);
-            } catch (ScriptEvaluationException e) {
-                _log.info("There was an error in the submitted script", e);
-            }
+    public void getReferencedVariables(final MizerContext context, final Set<Variable> variables) throws MizerContextException {
+        if (!(context instanceof MizerContextWithScript)) {
+            return;
         }
-        return Collections.emptySet();
+
+        final MizerContextWithScript scriptContext = (MizerContextWithScript) context;
+
+        try (final InputStream input = scriptContext.getScriptInputStream()) {
+            final ScriptApplicator applicator = new ScriptApplicator(input);
+            for (final Variable variable : variables) {
+                applicator.unify(variable);
+            }
+            variables.addAll(applicator.getVariables().values());
+            context.setElement("variables", new LinkedHashSet<>(variables));
+        } catch (IOException e) {
+            _log.info("An error occurred reading or creating the submitted script object", e);
+        } catch (ScriptEvaluationException e) {
+            _log.info("There was an error in the submitted script", e);
+        }
     }
 
     /**
      * {@inheritDoc}
      */
     @Override
-    protected void anonymizeImpl(final DicomObjectI dicomObject, final MizerContextWithScript context, final long scriptId) throws MizerException {
+    protected void anonymizeImpl(final DicomObjectI dicomObject, final MizerContextWithScript context) throws MizerException {
         try (final InputStream input = context.getScriptInputStream()) {
-            final ScriptApplicator      applicator = new ScriptApplicator(input, context.getElements());
-            final Map<String, Variable> variables  = applicator.getVariables();
+            final ScriptApplicator applicator = new ScriptApplicator(input, context.getElements());
 
+            //noinspection unchecked
+            final Set<Variable> unified = (Set<Variable>) context.getElement("variables");
+            if (unified != null) {
+                for (final Variable variable : unified) {
+                    applicator.unify(variable);
+                }
+            }
+            final Map<String, Variable> variables = applicator.getVariables();
             for (final String name : variables.keySet()) {
                 final Variable variable = variables.get(name);
                 if (variable.getInitialValue() == null) {

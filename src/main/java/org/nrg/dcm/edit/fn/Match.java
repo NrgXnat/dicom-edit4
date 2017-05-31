@@ -8,6 +8,7 @@
  */
 package org.nrg.dcm.edit.fn;
 
+import com.google.common.base.Joiner;
 import com.google.common.collect.Sets;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
@@ -83,6 +84,11 @@ public final class Match implements ScriptFunction {
             public void replace(final Variable var) {
                 value.replace(var);
                 pattern.replace(var);
+            }
+
+            @Override
+            public String toString() {
+                return "match\"" + pattern + "\" on variables: " + Joiner.on(", ").join(getVariables());
             }
         };
     }

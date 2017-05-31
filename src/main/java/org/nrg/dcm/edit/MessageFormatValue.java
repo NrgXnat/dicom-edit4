@@ -30,17 +30,17 @@ import java.util.*;
  */
 public final class MessageFormatValue extends AbstractMizerValue {
     public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
-        this._format = format;
-        this._values = Lists.newArrayList(values);
+        _format = format;
+        _values = Lists.newArrayList(values);
 
         // Sort out the dependencies
         final Set<Long> tags = Sets.newLinkedHashSet();
-        variables = Sets.newLinkedHashSet();
+        _variables = Sets.newLinkedHashSet();
         for (final Value value : values) {
             tags.addAll(value.getTags());
-            variables.addAll(value.getVariables());
+            _variables.addAll(value.getVariables());
         }
-        this.tags = ImmutableSortedSet.copyOf(tags);
+        _tags = ImmutableSortedSet.copyOf(tags);
     }
 
     public MessageFormatValue(final String format, final Iterable<? extends Value> values) {
@@ -50,12 +50,12 @@ public final class MessageFormatValue extends AbstractMizerValue {
     /**
      * {@inheritDoc}
      */
-    public SortedSet<Long> getTags() { return tags; }
+    public SortedSet<Long> getTags() { return _tags; }
 
     /**
      * {@inheritDoc}
      */
-    public Set<Variable> getVariables() { return variables; }
+    public Set<Variable> getVariables() { return _variables; }
 
     /**
      * {@inheritDoc}
@@ -89,9 +89,9 @@ public final class MessageFormatValue extends AbstractMizerValue {
         for (final Value val : _values) {
             val.replace(var);
         }
-        if (variables.contains(var)) {
-            variables.remove(var);
-            variables.add(var);
+        if (_variables.contains(var)) {
+            _variables.remove(var);
+            _variables.add(var);
         }
     }
 
@@ -131,6 +131,6 @@ public final class MessageFormatValue extends AbstractMizerValue {
 
     private final Value           _format;
     private final List<Value>     _values;
-    private final SortedSet<Long> tags;
-    private final Set<Variable>   variables;
+    private final SortedSet<Long> _tags;
+    private final Set<Variable>   _variables;
 }

@@ -8,16 +8,20 @@
  */
 package org.nrg.dcm.edit;
 
+import com.google.common.base.Joiner;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
-import org.nrg.dicom.mizer.values.MizerValueShim;
+import org.nrg.dicom.mizer.values.AbstractMizerValue;
 import org.nrg.dicom.mizer.values.Value;
+import org.nrg.dicom.mizer.variables.Variable;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
@@ -42,7 +46,38 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
      * @see org.nrg.dcm.edit.ScriptFunction#apply(java.util.List)
      */
     public Value apply(final List<? extends Value> args) throws ScriptEvaluationException {
-        return new MizerValueShim(getFormat(args)) {
+        final Value format = getFormat(args);
+        return new AbstractMizerValue() {
+            @Override
+            public Set<Variable> getVariables() {
+                return format.getVariables();
+            }
+
+            @Override
+            public void replace(final Variable variable) {
+                format.replace(variable);
+            }
+
+            @Override
+            public SortedSet<Long> getTags() {
+                return format.getTags();
+            }
+
+            @Override
+            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
+                return valueFor(format.on(dicomObject));
+            }
+
+            @Override
+            public String on(final Map<Integer, String> m) throws ScriptEvaluationException {
+                return valueFor(format.on(m));
+            }
+
+            @Override
+            public String toString() {
+                return "Format \"" + format + "\" on variables: " + Joiner.on(", ").join(getVariables());
+            }
+
             private NumberFormat buildFormatter(final int len) {
                 final StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < len; i++) {
@@ -76,13 +111,6 @@ public abstract class AbstractIndexedLabelFunction implements ScriptFunction {
                 }
             }
 
-            public String on(final Map<Integer, String> m) throws ScriptEvaluationException {
-                return valueFor(getValue().on(m));
-            }
-
-            public String on(final DicomObjectI dicomObject) throws ScriptEvaluationException {
-                return valueFor(getValue().on(dicomObject));
-            }
         };
     }
 }
