@@ -17,6 +17,7 @@ import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.values.ConstantValue;
+import org.nrg.dicom.mizer.values.SingleTagValue;
 import org.nrg.dicom.mizer.values.Value;
 
 import static org.junit.Assert.assertFalse;

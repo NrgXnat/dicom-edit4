@@ -17,7 +17,6 @@ import java.util.Set;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.net.TransferCapability;
-import org.nrg.dcm.DicomUtils;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
@@ -25,6 +24,7 @@ import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.SetMultimap;
 import com.google.common.collect.Sets;
+import org.nrg.dicomtools.utilities.DicomUtils;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;

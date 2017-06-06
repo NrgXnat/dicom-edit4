@@ -14,11 +14,11 @@ import java.io.IOException;
 
 import org.dcm4che2.data.DicomObject;
 import org.junit.Test;
-import org.nrg.dcm.DicomUtils;
 
 import com.google.common.collect.Lists;
 
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicomtools.utilities.DicomUtils;
 import org.nrg.test.workers.resources.ResourceManager;
 
 import static org.junit.Assert.*;
@@ -28,7 +28,7 @@ import static org.junit.Assert.*;
  */
 public class TagPatternTest {
     private static final ResourceManager _resourceManager = ResourceManager.getInstance();
-    private static final File            f4               = _resourceManager.getTestResourceFile("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
+    private static final File            _sample          = _resourceManager.getTestResourceFile("dicom/1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
 
     @Test
     public void testExact() {
@@ -70,8 +70,8 @@ public class TagPatternTest {
 
     @Test
     public void testApplyDicomObject() throws ScriptEvaluationException, IOException {
-        final DicomObject o = DicomUtils.read(f4);
-        final TagPattern tp1 = new TagPattern("0010,0020");    // extant tag
+        final DicomObject o   = DicomUtils.read(_sample);
+        final TagPattern  tp1 = new TagPattern("0010,0020");    // extant tag
         assertEquals(Lists.newArrayList(0x00100020L), tp1.apply(o));
 
         final TagPattern tp2 = new TagPattern("0010,0028");    // nonexistent tag
@@ -98,7 +98,7 @@ public class TagPatternTest {
         final TagPattern tp4 = new TagPattern("00X0,00#0");    // any+even tag
         assertEquals(0x00f000f0, tp4.getTopTag());
         final TagPattern tp5 = new TagPattern("XXX#,XXXX"); // private tag
-        final long top = tp5.getTopTag();
+        final long       top = tp5.getTopTag();
         assertEquals(0xffffffffL, top);
     }
 }

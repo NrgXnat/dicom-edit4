@@ -15,6 +15,7 @@ import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
+import org.nrg.dicomtools.exceptions.AttributeException;
 
 /**
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;

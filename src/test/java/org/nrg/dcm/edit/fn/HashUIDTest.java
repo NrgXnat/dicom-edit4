@@ -16,7 +16,7 @@ import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.UID;
 import org.dcm4che2.util.UIDUtils;
 import org.junit.Test;
-import org.nrg.dcm.edit.SingleTagValue;
+import org.nrg.dicom.mizer.values.SingleTagValue;
 import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;

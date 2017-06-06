@@ -15,6 +15,7 @@ import org.junit.Test;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicomtools.exceptions.AttributeException;
 
 import java.util.Collections;
 
@@ -28,7 +29,7 @@ public class NoOpTest {
      * Test method for {@link org.nrg.dcm.edit.NoOp#makeAction(DicomObjectI)}.
      */
     @Test
-    public void testMakeAction() throws AttributeException,ScriptEvaluationException {
+    public void testMakeAction() throws AttributeException, ScriptEvaluationException {
         final Operation noop = new NoOp();
         final Action noa = noop.makeAction(DicomObjectFactory.newInstance(new BasicDicomObject()));
         noa.apply();    // TODO: make this a mock and verify zero interactions

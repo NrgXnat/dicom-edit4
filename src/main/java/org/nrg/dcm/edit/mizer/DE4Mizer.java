@@ -3,7 +3,7 @@ package org.nrg.dcm.edit.mizer;
 import com.google.common.base.Function;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Sets;
-import org.nrg.dcm.edit.AttributeException;
+import org.nrg.dicomtools.exceptions.AttributeException;
 import org.nrg.dcm.edit.ScriptApplicator;
 import org.nrg.dicom.mizer.exceptions.MizerContextException;
 import org.nrg.dicom.mizer.exceptions.MizerException;

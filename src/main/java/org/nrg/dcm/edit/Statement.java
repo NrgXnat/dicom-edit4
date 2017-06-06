@@ -14,6 +14,7 @@ import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
+import org.nrg.dicomtools.exceptions.AttributeException;
 
 import java.io.File;
 import java.io.IOException;
@@ -103,7 +104,7 @@ public class Statement {
     }
 
     public static List<Action> getActions(final Iterable<Statement> statements, final File f, final DicomObjectI dicomObject)
-            throws AttributeException,ScriptEvaluationException {
+            throws AttributeException, ScriptEvaluationException {
         final List<Action> actions = Lists.newArrayList();
         for (final Statement s : statements) {
             if (s.matchesConstraint(f, dicomObject)) {

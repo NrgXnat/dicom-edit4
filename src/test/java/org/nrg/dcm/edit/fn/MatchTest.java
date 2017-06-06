@@ -12,7 +12,7 @@ package org.nrg.dcm.edit.fn;
 import org.dcm4che2.data.Tag;
 import org.junit.Test;
 import org.nrg.dicom.mizer.scripts.ScriptFunction;
-import org.nrg.dcm.edit.SingleTagValue;
+import org.nrg.dicom.mizer.values.SingleTagValue;
 import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;

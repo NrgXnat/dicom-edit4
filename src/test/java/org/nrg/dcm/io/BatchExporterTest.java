@@ -14,7 +14,7 @@ import org.easymock.MockControl;
 import org.junit.Before;
 import org.junit.Test;
 import org.nrg.dcm.edit.Action;
-import org.nrg.dcm.edit.AttributeMissingException;
+import org.nrg.dicomtools.exceptions.AttributeMissingException;
 import org.nrg.dcm.edit.Operation;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.framework.io.FileWalkIterator;

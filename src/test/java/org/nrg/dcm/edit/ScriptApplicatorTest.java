@@ -13,10 +13,10 @@ import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.util.UIDUtils;
 import org.junit.Test;
-import org.nrg.dcm.DicomUtils;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
+import org.nrg.dicomtools.utilities.DicomUtils;
 import org.nrg.test.workers.resources.ResourceManager;
 
 import java.io.ByteArrayInputStream;

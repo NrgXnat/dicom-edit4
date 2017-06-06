@@ -27,6 +27,7 @@ import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.scripts.ScriptFunction;
 import org.nrg.dicom.mizer.values.Value;
 import org.nrg.dicom.mizer.variables.Variable;
+import org.nrg.dicomtools.exceptions.AttributeException;
 import org.nrg.framework.io.PresuffixFileMapper;
 import org.nrg.framework.utilities.BasicXnatResourceLocator;
 import org.nrg.framework.utilities.GraphUtils;

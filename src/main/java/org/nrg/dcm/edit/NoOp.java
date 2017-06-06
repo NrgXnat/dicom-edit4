@@ -11,6 +11,7 @@ package org.nrg.dcm.edit;
 import com.google.common.collect.ImmutableSet;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
+import org.nrg.dicomtools.exceptions.AttributeException;
 
 import java.util.Map;
 import java.util.Set;
