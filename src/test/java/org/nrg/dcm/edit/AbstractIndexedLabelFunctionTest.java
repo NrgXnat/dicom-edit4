@@ -9,6 +9,7 @@
 
 package org.nrg.dcm.edit;
 
+import com.google.common.base.Function;
 import com.google.common.collect.Lists;
 import org.junit.Test;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
@@ -34,8 +35,20 @@ public class AbstractIndexedLabelFunctionTest {
             this._defined = new HashSet<>(Arrays.asList(defined));
         }
 
-        public boolean isAvailable(final String label) {
-            return !_defined.contains(label);
+        /**
+         * This returns a function that returns true in the case where the session label retrieval failed; this is sort
+         * of broken but prevents an ugly infinite loop situation.
+         *
+         * @return Returns the function to test for availability.
+         */
+        @Override
+        protected Function<String, Boolean> isAvailable() throws ScriptEvaluationException {
+            return new Function<String, Boolean>() {
+                @Override
+                public Boolean apply(final String label) {
+                    return !_defined.contains(label);
+                }
+            };
         }
     }
 
