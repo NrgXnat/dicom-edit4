@@ -13,9 +13,11 @@ import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.util.UIDUtils;
 import org.junit.Test;
+import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
+import org.nrg.dicomtools.exceptions.AttributeException;
 import org.nrg.dicomtools.utilities.DicomUtils;
 import org.nrg.test.workers.resources.ResourceManager;
 
@@ -202,6 +204,24 @@ public class ScriptApplicatorTest {
         final DicomObjectI     do4_use_hashUID = s_use_hashUID.apply(f4);
         assertTrue(UIDUtils.isValidUID(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
         assertFalse(do4.getString(Tag.StudyInstanceUID).equals(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
+    }
+
+    @Test
+    public void testScriptsWithTerminatingComments() throws AttributeException, MizerException, IOException {
+        final DicomObject do7 = loader.apply(f4);
+
+        assertNotNull(do7);
+
+        // This tests the fix for an error that occurred when scripts ended with comments, both inline and on their own
+        // line. This required adding {$channel=HIDDEN;} to the rule defining DicomEdit COMMENT.
+        final ScriptApplicator inline = new ScriptApplicator(bytes("-(0008,0081) // test"));
+        final ScriptApplicator newLine = new ScriptApplicator(bytes("-(0008,0081)\n// test"));
+        final DicomObjectI deletedWithInLine = inline.apply(f4);
+        final DicomObjectI deletedWithNewLine = newLine.apply(f4);
+
+        assertTrue(do7.contains(0x00080081));
+        assertFalse(deletedWithNewLine.contains(0x00080081));
+        assertFalse(deletedWithInLine.contains(0x00080081));
     }
 
     @Test
