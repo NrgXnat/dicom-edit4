@@ -20,7 +20,6 @@ import org.nrg.dicom.mizer.service.MizerContext;
 import org.nrg.dicom.mizer.service.MizerService;
 import org.nrg.dicom.mizer.service.impl.MizerContextWithScript;
 import org.nrg.dicom.mizer.variables.Variable;
-import org.nrg.test.utils.TestFileUtils;
 import org.nrg.test.workers.resources.ResourceManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
@@ -28,7 +27,8 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 import static org.junit.Assert.assertEquals;
@@ -38,9 +38,9 @@ import static org.junit.Assert.assertNotNull;
 @ContextConfiguration(classes = TestMizerConfig.class)
 public class TestScriptAggregation {
     @Test
-    public void testMultiscriptResolution() throws MizerException, IOException {
-        final DicomObjectI dicom = DicomObjectFactory.newInstance(DICOM_TEST);
-        final DicomObject dcm4che2Object = dicom.getDcm4che2Object();
+    public void testMultiscriptResolution() throws MizerException {
+        final DicomObjectI dicom          = DicomObjectFactory.newInstance(DICOM_TEST);
+        final DicomObject  dcm4che2Object = dicom.getDcm4che2Object();
 
         assertEquals("head^DHead", dcm4che2Object.getString(Tag.StudyDescription));
         assertEquals("Sample Patient", dcm4che2Object.getString(Tag.PatientName));
@@ -52,8 +52,8 @@ public class TestScriptAggregation {
         elements.put("project", "XNAT_01");
         elements.put("subject", "XNAT_01_01");
         elements.put("modalityLabel", "MR");
-        final List<MizerContext> contexts = Arrays.<MizerContext>asList(new MizerContextWithScript(0L, SCRIPT_SITE, elements), new MizerContextWithScript(0L, SCRIPT_PROJ, elements));
-        final Set<Variable> variables = _service.getReferencedVariables(contexts);
+        final List<MizerContext> contexts  = Arrays.<MizerContext>asList(new MizerContextWithScript(0L, SCRIPT_SITE, elements), new MizerContextWithScript(0L, SCRIPT_PROJ, elements));
+        final Set<Variable>      variables = _service.getReferencedVariables(contexts);
         assertNotNull(variables);
         assertEquals(4, variables.size());
 
@@ -62,18 +62,48 @@ public class TestScriptAggregation {
         assertNotNull(dicom);
     }
 
-    private static final String SITE_TAG    = "DicomEdit 4 site anonymization";
-    private static final String PROJ_TAG    = "DicomEdit 4 XNAT 01 project anonymization";
-    private static final String SCRIPT_SITE = "(0008,0070) := \"" + SITE_TAG + "\"\n"
-                                              + "project = \"Unassigned\" : (0008,1030) := (0008,1030)\n"
-                                              + "(0008,1030) := project\n"
-                                              + "(0010,0010) := subject";
-    private static final String SCRIPT_PROJ = "(0008,0080) := \"" + PROJ_TAG + "\"\n"
-                                              + "session := makeSessionLabel[format[\"{0}_v##_{1}\", subject, lowercase[modalityLabel]]]\n"
-                                              + "(0010,0020) := session";
+    @Test
+    public void testSimpleScriptForXLectricValidation() throws IOException, MizerException {
+//    const file = java.newInstanceSync("java.io.File", source);
+//    const context = java.newInstanceSync("org.nrg.dicom.mizer.service.impl.MizerContextWithScript", properties);
+//        context.setScriptSync(script);
+//
+//    const list = java.callStaticMethodSync("java.util.Collections", "singletonList", context);
+//
+//        // void anonymize(File dicomFile, List<MizerContext> scripts) throws MizerException;
+//        mizerService.anonymizeSync(file, list);
+        final Path temp = Files.createTempDirectory("xlectricTest");
+        temp.toFile().deleteOnExit();
+
+        final String originalValue = DicomObjectFactory.newInstance(XLECTRIC_TEST).getString(0x80070);
+        final Path target = Files.copy(XLECTRIC_TEST.toPath(), temp.resolve(XLECTRIC_TEST.getName()));
+
+        final MizerContextWithScript context = new MizerContextWithScript();
+        context.setScript(XLECTRIC_SCRIPT);
+
+        _service.anonymize(target.toFile(), context);
+
+        final String modifiedValue = DicomObjectFactory.newInstance(target.toFile()).getString(0x80070);
+        assertNotNull(originalValue);
+        assertEquals("Original value", originalValue);
+        assertNotNull(modifiedValue);
+        assertEquals("Modified value", modifiedValue);
+    }
+
+    private static final String XLECTRIC_SCRIPT = "(0008,0070) := \"Modified value\"";
+    private static final String SITE_TAG        = "DicomEdit 4 site anonymization";
+    private static final String PROJ_TAG        = "DicomEdit 4 XNAT 01 project anonymization";
+    private static final String SCRIPT_SITE     = "(0008,0070) := \"" + SITE_TAG + "\"\n"
+                                                  + "project = \"Unassigned\" : (0008,1030) := (0008,1030)\n"
+                                                  + "(0008,1030) := project\n"
+                                                  + "(0010,0010) := subject";
+    private static final String SCRIPT_PROJ     = "(0008,0080) := \"" + PROJ_TAG + "\"\n"
+                                                  + "session := makeSessionLabel[format[\"{0}_v##_{1}\", subject, lowercase[modalityLabel]]]\n"
+                                                  + "(0010,0020) := session";
 
     private static final ResourceManager _resourceManager = ResourceManager.getInstance();
     private static final File            DICOM_TEST       = _resourceManager.getTestResourceFile("dicom/1.MR.head_DHead.4.23.20061214.091206.156000.8215318065.dcm");
+    private static final File            XLECTRIC_TEST    = _resourceManager.getTestResourceFile("dicom/1.2.840.113654.2.45.2.108105-1-1-2z65o7.dcm");
 
     @Autowired
     private MizerService _service;
