@@ -172,42 +172,13 @@
 
     <repositories>
         <repository>
-            <id>central</id>
-            <name>Maven Central</name>
-            <url>http://repo1.maven.org/maven2/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>jcenter</id>
-            <name>JCenter</name>
-            <url>http://jcenter.bintray.com</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-        <repository>
-            <id>dcm4che</id>
-            <url>http://www.dcm4che.org/maven2/</url>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-            <snapshots>
-                <enabled>true</enabled>
-            </snapshots>
-        </repository>
-        <repository>
             <id>org.nrg.maven.artifacts.release</id>
+            <name>XNAT Release Maven Repo</name>
             <url>https://nrgxnat.jfrog.io/nrgxnat/libs-release</url>
             <releases>
                 <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+                <checksumPolicy>fail</checksumPolicy>
             </releases>
             <snapshots>
                 <enabled>false</enabled>
@@ -215,27 +186,17 @@
         </repository>
         <repository>
             <id>org.nrg.maven.artifacts.snapshot</id>
+            <name>xnat snapshot maven repo</name>
             <url>https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot</url>
             <releases>
                 <enabled>false</enabled>
             </releases>
             <snapshots>
                 <enabled>true</enabled>
+                <updatePolicy>always</updatePolicy>
+                <checksumPolicy>fail</checksumPolicy>
             </snapshots>
         </repository>
     </repositories>
-
-    <distributionManagement>
-        <repository>
-            <id>XNAT Artifactory</id>
-            <name>XNAT Maven Library Release</name>
-            <url>https://nrgxnat.jfrog.io/nrgxnat/libs-release-local</url>
-        </repository>
-        <snapshotRepository>
-            <id>XNAT Artifactory</id>
-            <name>XNAT Maven Library Snapshot</name>
-            <url>https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local</url>
-        </snapshotRepository>
-    </distributionManagement>
 
 </project>
