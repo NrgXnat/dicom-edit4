@@ -34,6 +34,7 @@ import java.util.*;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
+@SuppressWarnings("Duplicates")
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestMizerConfig.class)
 public class TestScriptAggregation {
@@ -64,14 +65,6 @@ public class TestScriptAggregation {
 
     @Test
     public void testSimpleScriptForXLectricValidation() throws IOException, MizerException {
-//    const file = java.newInstanceSync("java.io.File", source);
-//    const context = java.newInstanceSync("org.nrg.dicom.mizer.service.impl.MizerContextWithScript", properties);
-//        context.setScriptSync(script);
-//
-//    const list = java.callStaticMethodSync("java.util.Collections", "singletonList", context);
-//
-//        // void anonymize(File dicomFile, List<MizerContext> scripts) throws MizerException;
-//        mizerService.anonymizeSync(file, list);
         final Path temp = Files.createTempDirectory("xlectricTest");
         temp.toFile().deleteOnExit();
 
