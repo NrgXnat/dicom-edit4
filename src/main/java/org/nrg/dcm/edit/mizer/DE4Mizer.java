@@ -17,6 +17,7 @@ import org.nrg.dicom.mizer.variables.Variable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import sun.util.resources.cldr.kk.CalendarData_kk_Cyrl_KZ;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -29,8 +30,13 @@ import java.util.*;
  */
 @Component
 public class DE4Mizer extends AbstractMizer {
+    private static final Logger              _log              = LoggerFactory.getLogger(DE4Mizer.class);
+    private static final List<VersionString> supportedVersions = Collections.singletonList(new VersionString("4.0"));
+    private Map<MizerContextWithScript, ScriptApplicator> _contextMap;
+
     public DE4Mizer() {
         super(supportedVersions);
+        _contextMap = new HashMap<>();
     }
 
     /**
@@ -109,8 +115,8 @@ public class DE4Mizer extends AbstractMizer {
      */
     @Override
     protected void anonymizeImpl(final DicomObjectI dicomObject, final MizerContextWithScript context) throws MizerException {
-        try (final InputStream input = context.getScriptInputStream()) {
-            final ScriptApplicator applicator = new ScriptApplicator(input, context.getElements());
+        try {
+            final ScriptApplicator applicator = getScriptApplicator( context);
 
             //noinspection unchecked
             final Set<Variable> unified = (Set<Variable>) context.getElement("variables");
@@ -132,9 +138,33 @@ public class DE4Mizer extends AbstractMizer {
             }
 
             applicator.apply(null, dicomObject);
-        } catch (IOException | ScriptEvaluationException | AttributeException e) {
+        } catch (ScriptEvaluationException | AttributeException e) {
             throw new MizerException(e);
         }
+    }
+
+    private ScriptApplicator createScriptApplicator( MizerContextWithScript context) throws MizerException {
+        try (InputStream is = context.getScriptInputStream()) {
+            return new ScriptApplicator( is, context.getElements());
+        } catch (IOException | ScriptEvaluationException e) {
+            throw new MizerException(e);
+        }
+    }
+
+    @Override
+    public void setContext( MizerContextWithScript context) throws MizerException {
+        if( ! _contextMap.containsKey( context)) {
+            _contextMap.put(context, createScriptApplicator(context));
+        }
+    }
+
+    @Override
+    public void removeContext( MizerContextWithScript context) {
+        _contextMap.remove( context);
+    }
+
+    private ScriptApplicator getScriptApplicator( MizerContextWithScript context) throws MizerException {
+        return (_contextMap.containsKey( context))? _contextMap.get( context): createScriptApplicator( context);
     }
 
     @Override
@@ -151,7 +181,4 @@ public class DE4Mizer extends AbstractMizer {
     protected String getSchemeVersion() {
         return "1.0";
     }
-
-    private static final Logger              _log              = LoggerFactory.getLogger(DE4Mizer.class);
-    private static final List<VersionString> supportedVersions = Collections.singletonList(new VersionString("4.0"));
 }
