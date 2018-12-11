@@ -1,14 +1,10 @@
-/**
+/*
  * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
+import java.util.*;
 
 import org.dcm4che2.data.DicomObject;
 import org.slf4j.Logger;
@@ -68,7 +64,7 @@ public final class MessageFormatValue implements Value {
         final Object[] vals = new Object[values.size()];
         logger.trace("format values: {}", values);
         for (int i = 0; i < values.size(); i++) {
-            vals[i] = ((Value)values.get(i)).on(o);
+            vals[i] = values.get(i).on(o);
         }
         logger.trace("format args: {}", vals);
         return MessageFormat.format(format.on(o), vals);

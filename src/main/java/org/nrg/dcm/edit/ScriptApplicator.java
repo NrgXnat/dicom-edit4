@@ -8,13 +8,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.SortedSet;
+import java.util.*;
 
 import org.antlr.runtime.ANTLRInputStream;
 import org.antlr.runtime.CommonTokenStream;
@@ -72,7 +66,7 @@ public final class ScriptApplicator {
                 if (null == ast) {
                     logger.trace("unparseable");
                     astParser = null;
-                    statements = Lists.newArrayList();
+                    statements = new ArrayList<>();
                 } else {
                     astParser = new EditDCMTreeParser(new CommonTreeNodeStream(ast));
                     astParser.setFunction(Substring.name, new Substring());
@@ -144,7 +138,7 @@ public final class ScriptApplicator {
         for (final Variable v : getVariables().values()) {
             if (!excluding.contains(v.getName())) {
                 final Value iv = v.getInitialValue();
-                final Collection<Variable> dependencies = Lists.newArrayList();
+                final Collection<Variable> dependencies = new ArrayList<>();
                 if (null != iv) {
                     for (final Variable dv : iv.getVariables()) {
                         if (!excluding.contains(dv.getName())) {

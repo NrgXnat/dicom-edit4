@@ -1,17 +1,16 @@
-/**
+/*
  * Copyright (c) 2008-2011 Washington University
  */
 package org.nrg.dcm.edit;
-
-import java.util.Collections;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
 
 import com.google.common.base.Joiner;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import org.dcm4che2.data.DicomObject;
+
+import java.util.Collections;
+import java.util.SortedSet;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
