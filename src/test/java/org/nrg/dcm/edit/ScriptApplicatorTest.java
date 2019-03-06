@@ -37,7 +37,10 @@ public class ScriptApplicatorTest extends TestCase {
     private static final String ORIG_INSITUTION = "Hospital";
     private static final String NEW_INSTITUTION = "My Test Institution";
 
+    private static final String ACQUISITION_DATE = "19530827111300.0";
+
     private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
+    private static final String S_INSERT = "(0008,002A) := \"" + ACQUISITION_DATE + "\"\n";
     private static final String S_DELETE = "- (0010,0020)\n";
 
     private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
@@ -111,12 +114,19 @@ public class ScriptApplicatorTest extends TestCase {
         final DicomObject do4 = loader.apply(TEST_DICOM_4);
         //	final DicomObject do5 = (DicomObject)loader.apply(TEST_DICOM_5);
         final DicomObject do6 = loader.apply(TEST_DICOM_6);
+        assertNotNull(do6);
 
         final ScriptApplicator s_assign = new ScriptApplicator(bytes(S_ASSIGN));
         final DicomObject do6_assign = s_assign.apply(TEST_DICOM_6);
 
         assertEquals(ORIG_INSITUTION, do6.getString(Tag.InstitutionName));
         assertEquals(NEW_INSTITUTION, do6_assign.getString(Tag.InstitutionName));
+
+        final ScriptApplicator s_insert = new ScriptApplicator(bytes(S_INSERT));
+        final DicomObject do6_insert = s_insert.apply(TEST_DICOM_6);
+
+        assertNull(do6.getString(Tag.AcquisitionDateTime));
+        assertEquals(ACQUISITION_DATE, do6_insert.getString(Tag.AcquisitionDateTime));
 
         final ScriptApplicator s_delete = new ScriptApplicator(bytes(S_DELETE));
         final DicomObject do1_delete = s_delete.apply(TEST_DICOM_6);
