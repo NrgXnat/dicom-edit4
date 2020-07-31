@@ -5,6 +5,7 @@ package org.nrg.dcm.io;
 
 import java.io.File;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -13,6 +14,8 @@ import java.util.Map;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.Action;
+import org.nrg.dcm.edit.Assignment;
+import org.nrg.dcm.edit.Deletion;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.util.CanceledOperationException;
 import org.nrg.util.EditProgressMonitor;
@@ -130,7 +133,33 @@ public final class BatchExporter implements Runnable {
             }
 
             try {
+                List<Action> actions= new ArrayList<Action>();
+                List<Action> deletions= new ArrayList<Action>();
+                List<Action> additions= new ArrayList<Action>();
                 for (final Action a : Statement.getActions(statements, f, o)) {
+                    if(a.toString().contains("Delete")) {
+                        deletions.add(a);
+                    }
+                    else if(a.toString().contains("Addition")){
+                        additions.add(a);
+                    }
+                    else {
+                        actions.add(a);
+                    }
+                }
+                for (final Action a : actions) {
+                    a.apply();
+                }
+                for(Action d:deletions) {
+                    d.apply();
+                        int difference= d.getDifference();
+                        for(Action dnext:deletions) {
+                            if((d.getRow()+difference>dnext.getRow())&&d!=dnext){
+                                 dnext.setRow(dnext.getRow()-difference);
+                            }
+                        }
+                }
+                for(final Action a:additions) {
                     a.apply();
                 }
             } catch (Throwable e) {

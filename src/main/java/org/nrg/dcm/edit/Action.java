@@ -9,8 +9,8 @@ package org.nrg.dcm.edit;
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
 public interface Action {
-    /**
-     * Performs the associated action.
-     */
+    Integer getDifference();
+    Integer getRow();
+    void setRow(int newRow);
     void apply() throws ScriptEvaluationException;
 }

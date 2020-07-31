@@ -20,6 +20,14 @@ public class NoOp extends AbstractOperation {
         return new Action() {
             public void apply() {}
             public String toString() { return id; }
+            public Integer getRow() {
+                return null;
+            }
+            public void setRow(int newRow) {
+            }
+            public Integer getDifference() {
+                return null;
+            }
         };
     }
 

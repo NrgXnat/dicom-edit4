@@ -43,6 +43,14 @@ public final class Echo implements Operation {
         return new Action() {
             public void apply() { System.out.print(message); }
             public String toString() { return getName() + ": " + message; }
+            public Integer getRow() {
+                return null;
+            }
+            public void setRow(int newRow) {                
+            }
+            public Integer getDifference() {
+                return null;
+            }
         };
     }
 

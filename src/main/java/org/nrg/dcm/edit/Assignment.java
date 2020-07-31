@@ -5,9 +5,11 @@ package org.nrg.dcm.edit;
 
 import java.text.MessageFormat;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.SortedSet;
 
+import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.VR;
 import org.dcm4che2.util.TagUtils;
@@ -25,11 +27,20 @@ public class Assignment extends AbstractOperation {
     private final Logger logger = LoggerFactory.getLogger(Assignment.class);
     private final TagPattern pattern;
     private final Value value;
+    public Integer row;
+    public Integer difference=0;
 
     public Assignment(final TagPattern tagpat, final Value value) {
         super("Assign");
         this.pattern = tagpat;
         this.value = value;
+        row=null;
+    }
+    public Integer getRow() {
+        return row;
+    }
+    public void setRow(Integer row) {
+        this.row = row;
     }
 
     public Assignment(final int tag, final Value value) {
@@ -90,26 +101,190 @@ public class Assignment extends AbstractOperation {
     public Action makeAction(final DicomObject o) throws ScriptEvaluationException {
         final String v = value.on(o);
         return new Action() {
+            int rowcounter=0;
+            int maxrow=0;
+            boolean isEdited = false;
             public void apply() throws ScriptEvaluationException {
-                for (final int tag : pattern.apply(o)) {
-                    VR vr = o.vrOf(tag);
-                    if (VR.UN.equals(vr)) {
-                        logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tag));
-                        vr = VR.LO;
-                    }
-                    try {
-                        o.putString(new int[]{tag}, vr, v);
-
-                    } catch (UnsupportedOperationException e) {
-                        throw new ScriptEvaluationException("Unable to set attribute "
-                                + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + v + "\"", e);
+                maxrow=row;
+                if(row==-1)difference=1;
+                String tag =pattern.apply(o).toString();
+                int tagofEdit=Integer.parseInt(tag.subSequence(1, tag.length()-1).toString());
+                for(Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
+                    int currenttag=ei.next().tag();
+                    DicomObject ob = getDicomItemValuesMain(o.get(currenttag), o, currenttag, tagofEdit);
+                    if (this.rowcounter >= this.maxrow) {
+                        ob.copyTo(o);
+                        break;
                     }
                 }
-
+            }
+            private DicomObject getDicomItemValues(DicomElement de, DicomObject ob, int ItemTag, int tagEdited)
+                    throws ScriptEvaluationException {
+                if (de != null) {
+                    if (de.hasItems()) {
+                        for (int i = 1; i <= de.countItems(); i++) {
+                            rowcounter++;
+                            if (rowcounter == maxrow) {
+                                VR vr = ob.vrOf(tagEdited);
+                                if (VR.UN.equals(vr)) {
+                                    logger.debug("VR for {} is UN; writing as LO instead",
+                                            TagUtils.toString(tagEdited));
+                                    vr = VR.LO;
+                                }
+                                try {
+                                    if (ob.get(tagEdited) != null) {
+                                        ob.putString(new int[] { tagEdited }, vr, v);
+                                    }
+                                } catch (UnsupportedOperationException e) {
+                                    throw new ScriptEvaluationException("Unable to set attribute "
+                                            + TagUtils.toString(tagEdited) + " (VR " + vr + ") to \"" + v + "\"",
+                                            e);
+                                }
+                            }
+                            DicomObject ItemOb = de.getDicomObject(i - 1);
+                            for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
+                                Integer tag = ei.next().tag();
+                                DicomElement ItemDe = ItemOb.get(tag);
+                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                    ItemOb = this.getDicomItemValuesMain(ItemDe, ItemOb, tag, tagEdited);
+                                } else {
+                                    ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
+                                }
+                            }
+                        }
+                    } else {
+                        rowcounter++;
+                        if (rowcounter == maxrow) {
+                            VR vr = ob.vrOf(tagEdited);
+                            if (VR.UN.equals(vr)) {
+                                logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
+                                vr = VR.LO;
+                            }
+                            try {
+                                isEdited = false;
+                                if (ob.get(tagEdited) != null&&ob.getParent().get(tagEdited)!=null) {
+                                    for (final Iterator<DicomElement> ei = ob.getParent().datasetIterator(); ei.hasNext();) {
+                                        Integer tag = ei.next().tag();
+                                        DicomElement ItemDe = ob.getParent().get(tag);
+                                        if(ItemDe.equals(de)&&ei.hasNext()&&!isEdited) {
+                                            ob.putString(new int[] { tagEdited }, vr, v);
+                                            isEdited = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                else if(ob.get(tagEdited) != null) {
+                                    ob.putString(new int[] { tagEdited }, vr, v);
+                                }
+                            } catch (UnsupportedOperationException e) {
+                                throw new ScriptEvaluationException("Unable to set attribute "
+                                        + TagUtils.toString(tagEdited) + " (VR " + vr + ") to \"" + v + "\"", e);
+                            }
+                        }
+                    }
+                }
+                return ob;
+            }
+            private DicomObject getDicomItemValuesMain(DicomElement de, DicomObject ob, int tagDicomOb, int tagEdited)
+                    throws ScriptEvaluationException {
+                if (de != null) {
+                    rowcounter++;
+                    if (rowcounter == maxrow) {
+                        VR vr = ob.vrOf(tagEdited);
+                        if (VR.UN.equals(vr)) {
+                            logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
+                            vr = VR.LO;
+                        }
+                        try {
+                            if (ob.get(tagEdited) != null) {
+                                ob.putString(new int[] { tagEdited }, vr, v);
+                            }
+                        } catch (UnsupportedOperationException e) {
+                            throw new ScriptEvaluationException("Unable to set attribute "
+                                    + TagUtils.toString(tagEdited) + " (VR " + vr + ") to \"" + v + "\"", e);
+                        }
+                    }
+                    if (de.hasItems()) {
+                        for (int i = 1; i <= de.countItems(); i++) {
+                            rowcounter++;
+                            DicomObject ItemOb = de.getDicomObject(i - 1);
+                            if (rowcounter == maxrow) {
+                                VR vr = ItemOb.vrOf(tagEdited);
+                                if (VR.UN.equals(vr)) {
+                                    logger.debug("VR for {} is UN; writing as LO instead",
+                                            TagUtils.toString(tagEdited));
+                                    vr = VR.LO;
+                                }
+                                try {
+                                    if (ItemOb.get(tagEdited) != null) {
+                                        ItemOb.putString(new int[] { tagEdited }, vr, v);
+                                    }
+                                } catch (UnsupportedOperationException e) {
+                                    throw new ScriptEvaluationException("Unable to set attribute "
+                                            + TagUtils.toString(tagEdited) + " (VR " + vr + ") to \"" + v + "\"",
+                                            e);
+                                }
+                            }
+                            for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
+                                Integer tag = ei.next().tag();
+                                DicomElement ItemDe = ItemOb.get(tag);
+                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                    ItemOb = this.getDicomItemValuesMain(ItemDe, ItemOb, tag, tagEdited);
+                                } else {
+                                    ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
+                                    if (rowcounter == maxrow && isEdited == false) {
+                                        VR vr = ob.vrOf(tagEdited);
+                                        if (VR.UN.equals(vr)) {
+                                            logger.debug("VR for {} is UN; writing as LO instead",
+                                                    TagUtils.toString(tagEdited));
+                                            vr = VR.LO;
+                                        }
+                                        try {
+                                            if (ob.get(tagEdited) != null) {
+                                                ob.putString(new int[] { tagEdited }, vr, v);
+                                            }
+                                        } catch (UnsupportedOperationException e) {
+                                            throw new ScriptEvaluationException(
+                                                    "Unable to set attribute " + TagUtils.toString(tagEdited) + " (VR "
+                                                            + vr + ") to \"" + v + "\"",
+                                                    e);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        if (rowcounter == maxrow) {
+                            VR vr = ob.vrOf(tagEdited);
+                            if (VR.UN.equals(vr)) {
+                                logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
+                                vr = VR.LO;
+                            }
+                            try {
+                                if (ob.get(tagEdited) != null) {
+                                    ob.putString(new int[] { tagEdited }, vr, v);
+                                }
+                            } catch (UnsupportedOperationException e) {
+                                throw new ScriptEvaluationException("Unable to set attribute "
+                                        + TagUtils.toString(tagEdited) + " (VR " + vr + ") to \"" + v + "\"", e);
+                            }
+                        }
+                    }
+                }
+                return ob;
             }
             public String toString() {
                 return MessageFormat.format("{0}: {1} := {2}",
                         new Object[]{getName(), pattern, v});
+            }
+            public Integer getRow() {
+                return row;
+            }
+            public void setRow(int newRow) {
+                row=newRow;
+            }
+            public Integer getDifference() {
+                return difference;
             }
         };
     }
