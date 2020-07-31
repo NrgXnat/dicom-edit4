@@ -158,6 +158,11 @@ public final class BatchExporter implements Runnable {
                                  dnext.setRow(dnext.getRow()-difference);
                             }
                         }
+                        for(Action anext:additions) {
+                            if((d.getRow()+difference>anext.getRow())&&d!=anext){
+                                anext.setRow(anext.getRow()-difference);
+                            }
+                        }
                 }
                 for(final Action a:additions) {
                     a.apply();
