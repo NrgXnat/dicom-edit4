@@ -44,7 +44,6 @@ public final class BatchExporter implements Runnable {
             final Iterable<Statement> statements, final Iterator<?> toExport) {
         this.objectExporter = objectExporter;
         this.statements = Lists.newArrayList(statements);
-        Collections.reverse(this.statements);
         this.toExport = toExport;
     }
 
@@ -134,39 +133,31 @@ public final class BatchExporter implements Runnable {
 
             try {
                 List<Action> actions= new ArrayList<Action>();
-                List<Action> deletions= new ArrayList<Action>();
                 List<Action> additions= new ArrayList<Action>();
+
                 for (final Action a : Statement.getActions(statements, f, o)) {
-                    if(a.toString().contains("Delete")) {
-                        deletions.add(a);
-                    }
-                    else if(a.toString().contains("Addition")){
+                    if(a.toString().contains("Addition")) {
                         additions.add(a);
                     }
-                    else {
+                    else{
                         actions.add(a);
                     }
-                }
-                for (final Action a : actions) {
-                    a.apply();
-                }
-                for(Action d:deletions) {
-                    d.apply();
-                        int difference= d.getDifference();
-                        for(Action dnext:deletions) {
-                            if((d.getRow()+difference>dnext.getRow())&&d!=dnext){
-                                 dnext.setRow(dnext.getRow()-difference);
-                            }
-                        }
-                        for(Action anext:additions) {
-                            if((d.getRow()+difference>anext.getRow())&&d!=anext){
-                                anext.setRow(anext.getRow()-difference);
-                            }
-                        }
                 }
                 for(final Action a:additions) {
                     a.apply();
                 }
+                for (final Action a : actions) {
+                    a.apply();
+                    if(a.toString().contains("Delete")) {
+                        int difference= a.getDifference();
+                        for(Action anext:actions) {
+                            if((a.getRow()<=anext.getRow()-difference)&&a!=anext){
+                                anext.setRow(anext.getRow()-difference);
+                            }
+                        }
+                    }
+                }
+                
             } catch (Throwable e) {
                 logger.debug("script application failed for " + t, e);
                 failures.put(t, e);

@@ -58,7 +58,7 @@ public class Deletion extends AbstractOperation {
                     DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
                     if (this.rowcounter >= this.maxrow && isNotChanged) {
                         ob.copyTo(o);
-                        difference = rowcounter - maxrow + 1;
+                        //difference = rowcounter - maxrow+1;
                         isNotChanged = false;
                     }
                 }
@@ -73,6 +73,8 @@ public class Deletion extends AbstractOperation {
                                 try {
                                     
                                     if (de.getDicomObject(i - 1)!=null) {
+                                        this.setDifferenceTag(de, ob);
+                                        difference--;
                                         de.removeDicomObject(i-1);
                                     }
                                 } catch (UnsupportedOperationException e) {
@@ -103,6 +105,7 @@ public class Deletion extends AbstractOperation {
                                             try {
                                                 if (ob.contains(tagEdited)) {
                                                     ob.remove(tagEdited);
+                                                    difference=1;
                                                 }
                                             } catch (UnsupportedOperationException e) {
                                                 throw new ScriptEvaluationException("Unable to delete attribute with tag: "
@@ -117,6 +120,7 @@ public class Deletion extends AbstractOperation {
                                     try {
                                         if (ob.contains(tagEdited)) {
                                             ob.remove(tagEdited);
+                                            difference=1;
                                         }
                                     } catch (UnsupportedOperationException e) {
                                         throw new ScriptEvaluationException("Unable to delete attribute with tag: "
@@ -134,19 +138,13 @@ public class Deletion extends AbstractOperation {
                     rowcounter++;
                     if (rowcounter == maxrow) {
                         try {
-                            if (ob.contains(tagEdited)&&o.equals(ob)) {
+                            if (ob.contains(tagEdited)) {
                                 if(!de.isEmpty()) {
-                                    for(int i = 0;i<de.countItems();i++) {
-                                        DicomObject obj=de.getDicomObject(de.countItems()-1);
-                                    }
-                                }
-                                ob.remove(tagEdited);
-                            }
-                            else {
-                                if (ob.contains(tagEdited)) {
+                                    this.setDifferenceTag(de, ob);
                                     ob.remove(tagEdited);
                                 }
                             }
+                            
                         } catch (UnsupportedOperationException e) {
                             throw new ScriptEvaluationException("Unable to delete attribute with tag: "
                                     + TagUtils.toString(tagEdited));
@@ -159,6 +157,8 @@ public class Deletion extends AbstractOperation {
                             if (rowcounter == maxrow) {
                                 try {
                                     if (de.getDicomObject(i - 1)!=null) {
+                                        this.setDifferenceTag(de, ItemOb);
+                                        difference--;
                                         de.removeDicomObject(i-1);
                                     }
                                 } catch (UnsupportedOperationException e) {
@@ -175,8 +175,9 @@ public class Deletion extends AbstractOperation {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
                                     if (rowcounter == maxrow && isEdited == false) {
                                         try {
-                                            if (ob.contains(tagEdited)) {
-                                                ob.remove(tagEdited);
+                                            if (ItemOb.contains(tagEdited)) {
+                                                ItemOb.remove(tagEdited);
+                                                difference=1;
                                             }
                                         } catch (UnsupportedOperationException e) {
                                             throw new ScriptEvaluationException("Unable to delete attribute with tag: "
@@ -191,6 +192,7 @@ public class Deletion extends AbstractOperation {
                             try {
                                 if (ob.contains(tagEdited)) {
                                     ob.remove(tagEdited);
+                                    difference=1;
                                 }
                             } catch (UnsupportedOperationException e) {
                                 throw new ScriptEvaluationException("Unable to delete attribute with tag: "
@@ -198,6 +200,56 @@ public class Deletion extends AbstractOperation {
                             }
                         }
                     }
+                }
+                return ob;
+            }
+            
+            private DicomObject setDifferenceItem(DicomElement de, DicomObject ob)
+                    throws ScriptEvaluationException {
+                if (de != null) {
+                    if (de.hasItems()) {
+                        for (int i = 1; i <= de.countItems(); i++) {
+                            difference++;
+                            
+                            DicomObject ItemOb = de.getDicomObject(i - 1);
+                            for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
+                                Integer tag = ei.next().tag();
+                                DicomElement ItemDe = ItemOb.get(tag);
+                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                    ItemOb = this.setDifferenceTag(ItemDe, ItemOb);
+                                } else {
+                                    ItemOb = this.setDifferenceItem(ItemDe, ItemOb);
+                                }
+                            }
+                        }
+                    } else {
+                        difference++;
+                       
+                    }
+                }
+                return ob;
+            }
+            private DicomObject setDifferenceTag(DicomElement de, DicomObject ob)
+                    throws ScriptEvaluationException {
+                if (de != null) {
+                    difference++;
+                    
+                    if (de.hasItems()) {
+                        for (int i = 1; i <= de.countItems(); i++) {
+                            difference++;
+                            DicomObject ItemOb = de.getDicomObject(i - 1);
+                            
+                            for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
+                                Integer tag = ei.next().tag();
+                                DicomElement ItemDe = ItemOb.get(tag);
+                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                    ItemOb = this.setDifferenceTag(ItemDe, ItemOb);
+                                } else {
+                                    ItemOb = this.setDifferenceItem(ItemDe, ItemOb);
+                                }
+                            }
+                        }
+                    } 
                 }
                 return ob;
             }
@@ -216,7 +268,6 @@ public class Deletion extends AbstractOperation {
             }
 
             public Integer getDifference() {
-                // TODO Auto-generated method stub
                 return difference;
             }
         };
