@@ -17,7 +17,7 @@ import org.dcm4che2.util.TagUtils;
 public class Deletion extends AbstractOperation {
     private final TagPattern pattern;
     public Integer row=0;
-    public int difference=0;
+    public int difference=1;
 
     public Deletion(final TagPattern pattern) {
 	super("Delete");
@@ -73,8 +73,7 @@ public class Deletion extends AbstractOperation {
                                 try {
                                     
                                     if (de.getDicomObject(i - 1)!=null) {
-                                        this.setDifferenceTag(de, ob);
-                                        difference--;
+                                        this.setDifferenceItem(de, ob);
                                         de.removeDicomObject(i-1);
                                     }
                                 } catch (UnsupportedOperationException e) {
@@ -139,10 +138,8 @@ public class Deletion extends AbstractOperation {
                     if (rowcounter == maxrow) {
                         try {
                             if (ob.contains(tagEdited)) {
-                                if(!de.isEmpty()) {
                                     this.setDifferenceTag(de, ob);
                                     ob.remove(tagEdited);
-                                }
                             }
                             
                         } catch (UnsupportedOperationException e) {
@@ -157,8 +154,7 @@ public class Deletion extends AbstractOperation {
                             if (rowcounter == maxrow) {
                                 try {
                                     if (de.getDicomObject(i - 1)!=null) {
-                                        this.setDifferenceTag(de, ItemOb);
-                                        difference--;
+                                        this.setDifferenceItem(de, ItemOb);
                                         de.removeDicomObject(i-1);
                                     }
                                 } catch (UnsupportedOperationException e) {
@@ -210,7 +206,6 @@ public class Deletion extends AbstractOperation {
                     if (de.hasItems()) {
                         for (int i = 1; i <= de.countItems(); i++) {
                             difference++;
-                            
                             DicomObject ItemOb = de.getDicomObject(i - 1);
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
@@ -224,7 +219,6 @@ public class Deletion extends AbstractOperation {
                         }
                     } else {
                         difference++;
-                       
                     }
                 }
                 return ob;
@@ -233,12 +227,10 @@ public class Deletion extends AbstractOperation {
                     throws ScriptEvaluationException {
                 if (de != null) {
                     difference++;
-                    
                     if (de.hasItems()) {
                         for (int i = 1; i <= de.countItems(); i++) {
                             difference++;
                             DicomObject ItemOb = de.getDicomObject(i - 1);
-                            
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);

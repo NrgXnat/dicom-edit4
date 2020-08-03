@@ -150,11 +150,21 @@ public final class BatchExporter implements Runnable {
                     a.apply();
                     if(a.toString().contains("Delete")) {
                         int difference= a.getDifference();
+                        int index=0;
+                        List<Integer> removeIndex= new ArrayList<Integer>();
                         for(Action anext:actions) {
-                            if((a.getRow()<=anext.getRow()-difference)&&a!=anext){
-                                anext.setRow(anext.getRow()-difference);
+                            if(a.getRow()<anext.getRow()&&a!=anext){
+                                if(a.getRow()+difference>anext.getRow()) {
+                                    removeIndex.add(index);
+                                }
+                                else {
+                                    anext.setRow(anext.getRow()-difference);
+                                }
                             }
+                            index++;
                         }
+                        for(Integer rowIndex:removeIndex)actions.remove(rowIndex);
+                        removeIndex.clear();
                     }
                 }
                 
