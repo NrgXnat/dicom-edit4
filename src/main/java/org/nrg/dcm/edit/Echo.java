@@ -89,4 +89,6 @@ public final class Echo implements Operation {
      * @see org.nrg.dcm.edit.Operation#getName()
      */
     public String getName() { return "Echo"; }
+    
+    public Operation clone() throws CloneNotSupportedException{return (Operation) super.clone();};
 }

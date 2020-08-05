@@ -106,7 +106,6 @@ public class Assignment extends AbstractOperation {
             boolean isEdited = false;
             public void apply() throws ScriptEvaluationException {
                 maxrow=row;
-                if(row==-1)difference=1;
                 String tag =pattern.apply(o).toString();
                 int tagofEdit=Integer.parseInt(tag.subSequence(1, tag.length()-1).toString());
                 for(Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {

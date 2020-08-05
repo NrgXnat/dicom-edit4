@@ -49,12 +49,14 @@ public class Deletion extends AbstractOperation {
             int maxrow = 0;
             boolean isEdited = false;
             boolean isNotChanged = true;
+            boolean afterisEdited = false;
             public void apply() throws ScriptEvaluationException {
                 String tag = pattern.apply(o).toString();
                 int tagofEdit = Integer.parseInt(tag.subSequence(1, tag.length() - 1).toString());
                 this.maxrow = row+1;
                 for (Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
                     int currenttag=ei.next().tag();
+                    System.out.println(currenttag);
                     DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
                     if (this.rowcounter >= this.maxrow && isNotChanged) {
                         ob.copyTo(o);
@@ -95,7 +97,6 @@ public class Deletion extends AbstractOperation {
                     } else {
                         rowcounter++;
                         if (rowcounter == maxrow) {
-                                isEdited = false;
                                 if (ob.get(tagEdited) != null&&ob.getParent().get(tagEdited)!=null) {
                                     for (final Iterator<DicomElement> ei = ob.getParent().datasetIterator(); ei.hasNext();) {
                                         Integer tag = ei.next().tag();
@@ -120,6 +121,7 @@ public class Deletion extends AbstractOperation {
                                         if (ob.contains(tagEdited)) {
                                             ob.remove(tagEdited);
                                             difference=1;
+                                            isEdited = true;
                                         }
                                     } catch (UnsupportedOperationException e) {
                                         throw new ScriptEvaluationException("Unable to delete attribute with tag: "
@@ -165,7 +167,7 @@ public class Deletion extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemDe!=null&&ItemOb.get(tag).toString().contains("SQ")) {
                                     ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);

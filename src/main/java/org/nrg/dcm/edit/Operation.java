@@ -44,4 +44,6 @@ public interface Operation {
      * @return String name of this operation
      */
     String getName();
+
+    Operation clone() throws CloneNotSupportedException;
 }

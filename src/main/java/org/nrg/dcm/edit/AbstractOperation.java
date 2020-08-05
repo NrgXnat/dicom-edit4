@@ -8,7 +8,7 @@ package org.nrg.dcm.edit;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public abstract class AbstractOperation implements Operation {
+public abstract class AbstractOperation implements Operation, Cloneable {
     private final String name;
 
     protected AbstractOperation(final String name) {
@@ -20,4 +20,6 @@ public abstract class AbstractOperation implements Operation {
      * @see org.nrg.dcm.edit.Operation#getName()
      */
     public String getName() { return name; }
+    
+    public Operation clone() throws CloneNotSupportedException {return (Operation) super.clone();}
 }

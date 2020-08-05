@@ -8,8 +8,10 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
@@ -132,8 +134,8 @@ public final class BatchExporter implements Runnable {
             }
 
             try {
-                List<Action> actions= new ArrayList<Action>();
-                List<Action> additions= new ArrayList<Action>();
+                Set<Action> actions= new LinkedHashSet<Action>();
+                Set<Action> additions= new LinkedHashSet<Action>();
 
                 for (final Action a : Statement.getActions(statements, f, o)) {
                     if(a.toString().contains("Addition")) {
@@ -146,7 +148,9 @@ public final class BatchExporter implements Runnable {
                 for(final Action a:additions) {
                     a.apply();
                 }
+                int counter=0;
                 for (final Action a : actions) {
+                    System.out.println(counter);
                     a.apply();
                     if(a.toString().contains("Delete")) {
                         int difference= a.getDifference();
@@ -166,6 +170,7 @@ public final class BatchExporter implements Runnable {
                         for(Integer rowIndex:removeIndex)actions.remove(rowIndex);
                         removeIndex.clear();
                     }
+                    counter++;
                 }
                 
             } catch (Throwable e) {
