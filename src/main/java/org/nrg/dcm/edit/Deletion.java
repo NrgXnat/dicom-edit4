@@ -56,7 +56,6 @@ public class Deletion extends AbstractOperation {
                 this.maxrow = row+1;
                 for (Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
                     int currenttag=ei.next().tag();
-                    System.out.println(currenttag);
                     DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
                     if (this.rowcounter >= this.maxrow && isNotChanged) {
                         ob.copyTo(o);

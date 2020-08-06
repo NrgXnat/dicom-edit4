@@ -148,9 +148,7 @@ public final class BatchExporter implements Runnable {
                 for(final Action a:additions) {
                     a.apply();
                 }
-                int counter=0;
                 for (final Action a : actions) {
-                    System.out.println(counter);
                     a.apply();
                     if(a.toString().contains("Delete")) {
                         int difference= a.getDifference();
@@ -170,7 +168,6 @@ public final class BatchExporter implements Runnable {
                         for(Integer rowIndex:removeIndex)actions.remove(rowIndex);
                         removeIndex.clear();
                     }
-                    counter++;
                 }
                 
             } catch (Throwable e) {
