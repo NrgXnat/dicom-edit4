@@ -49,11 +49,20 @@ public class Deletion extends AbstractOperation {
             int maxrow = 0;
             boolean isEdited = false;
             boolean isNotChanged = true;
-            boolean afterisEdited = false;
+            boolean wasEditedinFileMetaInfo = false;
             public void apply() throws ScriptEvaluationException {
                 String tag = pattern.apply(o).toString();
                 int tagofEdit = Integer.parseInt(tag.subSequence(1, tag.length() - 1).toString());
                 this.maxrow = row+1;
+                for(Iterator<DicomElement> ei = o.fileMetaInfoIterator(); ei.hasNext();){
+                    int currenttag=ei.next().tag();
+                    DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
+                    if (this.rowcounter >= this.maxrow) {
+                        ob.copyTo(o);
+                        wasEditedinFileMetaInfo = true;
+                        break;
+                    }
+                }
                 for (Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
                     int currenttag=ei.next().tag();
                     DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);

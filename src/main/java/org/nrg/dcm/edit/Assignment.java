@@ -104,18 +104,30 @@ public class Assignment extends AbstractOperation {
             int rowcounter=0;
             int maxrow=0;
             boolean isEdited = false;
+            boolean wasEditedinFileMetaInfo = false;
             public void apply() throws ScriptEvaluationException {
                 maxrow=row;
                 String tag =pattern.apply(o).toString();
                 int tagofEdit=Integer.parseInt(tag.subSequence(1, tag.length()-1).toString());
-                for(Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
+                for(Iterator<DicomElement> ei = o.fileMetaInfoIterator(); ei.hasNext();){
                     int currenttag=ei.next().tag();
-                    DicomObject ob = getDicomItemValuesMain(o.get(currenttag), o, currenttag, tagofEdit);
+                    DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
                     if (this.rowcounter >= this.maxrow) {
                         ob.copyTo(o);
+                        wasEditedinFileMetaInfo = true;
                         break;
                     }
                 }
+                if(!wasEditedinFileMetaInfo) {
+                    for(Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();){
+                        int currenttag=ei.next().tag();
+                        DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
+                        if (this.rowcounter >= this.maxrow) {
+                            ob.copyTo(o);
+                            break;
+                        }
+                    }  
+                } 
             }
             private DicomObject getDicomItemValues(DicomElement de, DicomObject ob, int ItemTag, int tagEdited)
                     throws ScriptEvaluationException {
@@ -145,7 +157,7 @@ public class Assignment extends AbstractOperation {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
                                 if (ItemOb.get(tag).toString().contains("SQ")) {
-                                    ItemOb = this.getDicomItemValuesMain(ItemDe, ItemOb, tag, tagEdited);
+                                    ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
                                 }
@@ -184,7 +196,7 @@ public class Assignment extends AbstractOperation {
                 }
                 return ob;
             }
-            private DicomObject getDicomItemValuesMain(DicomElement de, DicomObject ob, int tagDicomOb, int tagEdited)
+            private DicomObject getDicomTagValues(DicomElement de, DicomObject ob, int tagDicomOb, int tagEdited)
                     throws ScriptEvaluationException {
                 if (de != null) {
                     rowcounter++;
@@ -228,7 +240,7 @@ public class Assignment extends AbstractOperation {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
                                 if (ItemOb.get(tag).toString().contains("SQ")) {
-                                    ItemOb = this.getDicomItemValuesMain(ItemDe, ItemOb, tag, tagEdited);
+                                    ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
                                     if (rowcounter == maxrow && isEdited == false) {
