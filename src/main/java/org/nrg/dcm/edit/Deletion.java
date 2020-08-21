@@ -17,7 +17,7 @@ import org.dcm4che2.util.TagUtils;
 public class Deletion extends AbstractOperation {
     private final TagPattern pattern;
     public Integer row=0;
-    public int difference=1;
+    public int difference=0;
 
     public Deletion(final TagPattern pattern) {
 	super("Delete");
@@ -63,13 +63,14 @@ public class Deletion extends AbstractOperation {
                         break;
                     }
                 }
-                for (Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
-                    int currenttag=ei.next().tag();
-                    DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
-                    if (this.rowcounter >= this.maxrow && isNotChanged) {
-                        ob.copyTo(o);
-                        //difference = rowcounter - maxrow+1;
-                        isNotChanged = false;
+                if(!wasEditedinFileMetaInfo) {
+                    for (Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();) {
+                        int currenttag=ei.next().tag();
+                        DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
+                        if (this.rowcounter >= this.maxrow && isNotChanged) {
+                            ob.copyTo(o);
+                            isNotChanged = false;
+                        }
                     }
                 }
             }

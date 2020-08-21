@@ -254,6 +254,10 @@ public class Assignment extends AbstractOperation {
                                             if (ob.get(tagEdited) != null) {
                                                 ob.putString(new int[] { tagEdited }, vr, v);
                                             }
+                                            else {
+                                                //The edit was made in the DicomObject two levels lower and we know it should be next:
+                                                rowcounter--;
+                                            }
                                         } catch (UnsupportedOperationException e) {
                                             throw new ScriptEvaluationException(
                                                     "Unable to set attribute " + TagUtils.toString(tagEdited) + " (VR "

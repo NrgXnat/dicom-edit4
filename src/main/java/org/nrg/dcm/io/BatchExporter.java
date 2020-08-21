@@ -134,8 +134,9 @@ public final class BatchExporter implements Runnable {
             }
 
             try {
-                Set<Action> actions= new LinkedHashSet<Action>();
-                Set<Action> additions= new LinkedHashSet<Action>();
+                List<Action> actions= new ArrayList<Action>();
+                List<Action> additions= new ArrayList<Action>();
+                List<Object> removedOperations= new ArrayList<Object>();
 
                 for (final Action a : Statement.getActions(statements, f, o)) {
                     if(a.toString().contains("Addition")) {
@@ -149,24 +150,20 @@ public final class BatchExporter implements Runnable {
                     a.apply();
                 }
                 for (final Action a : actions) {
+                    if(removedOperations.contains(a))continue;
                     a.apply();
                     if(a.toString().contains("Delete")) {
                         int difference= a.getDifference();
-                        int index=0;
-                        List<Integer> removeIndex= new ArrayList<Integer>();
                         for(Action anext:actions) {
                             if(a.getRow()<anext.getRow()&&a!=anext){
                                 if(a.getRow()+difference>anext.getRow()) {
-                                    removeIndex.add(index);
+                                    removedOperations.add(anext);
                                 }
                                 else {
                                     anext.setRow(anext.getRow()-difference);
                                 }
                             }
-                            index++;
-                        }
-                        for(Integer rowIndex:removeIndex)actions.remove(rowIndex);
-                        removeIndex.clear();
+                        } 
                     }
                 }
                 
