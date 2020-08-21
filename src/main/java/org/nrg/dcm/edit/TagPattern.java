@@ -159,4 +159,8 @@ public class TagPattern implements Function<DicomObject,Iterable<Integer>> {
     public String toString() {
 	return "TagPattern " + pattern;
     }
+    
+    public int getPattern() {
+        return (int) exactPart;
+    }
 }
