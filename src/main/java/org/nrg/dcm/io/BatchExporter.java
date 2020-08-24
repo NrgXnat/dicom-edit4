@@ -6,18 +6,13 @@ package org.nrg.dcm.io;
 import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Iterator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.Action;
-import org.nrg.dcm.edit.Assignment;
-import org.nrg.dcm.edit.Deletion;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.util.CanceledOperationException;
 import org.nrg.util.EditProgressMonitor;
