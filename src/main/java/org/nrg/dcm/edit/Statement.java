@@ -3,16 +3,15 @@
  */
 package org.nrg.dcm.edit;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.List;
-import java.util.SortedSet;
-
+import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.SortedSet;
 
 /**
  * 
@@ -78,7 +77,7 @@ public class Statement {
     public static List<Operation> getOperations(final Iterable<Statement> statements,
             final File f, DicomObject o)
             throws IOException,ScriptEvaluationException {
-        final List<Operation> ops = Lists.newArrayList();
+        final List<Operation> ops = new ArrayList<>();
         for (final Statement s : statements) {
             final Operation op = s.getOperation();
             if (null != op && s.isConstrained()) {
@@ -101,7 +100,7 @@ public class Statement {
     public static List<Action> getActions(final Iterable<Statement> statements,
             final File f, final DicomObject o)
             throws AttributeException,ScriptEvaluationException {
-        final List<Action> actions = Lists.newArrayList();
+        final List<Action> actions = new ArrayList<>();
         for (final Statement s : statements) {
             if (s.matchesConstraint(f, o)) {
                 final Operation operation = s.getOperation();

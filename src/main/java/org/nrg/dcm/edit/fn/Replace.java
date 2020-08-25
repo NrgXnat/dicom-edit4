@@ -1,24 +1,22 @@
-/**
+/*
  * Copyright (c) 2010,2011 Washington University
  */
 package org.nrg.dcm.edit.fn;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
+import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
 import org.nrg.dcm.edit.Variable;
 
-import com.google.common.collect.Sets;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
 public final class Replace implements ScriptFunction {
     public static final String name = "replace";
@@ -32,9 +30,8 @@ public final class Replace implements ScriptFunction {
             original = args.get(0);
             pre = args.get(1);
             post = args.get(2);
-        } catch (ArrayIndexOutOfBoundsException e) {
-            throw new ScriptEvaluationException(name
-                    + " takes three arguments [original, pre, post]", e);
+        } catch (IndexOutOfBoundsException e) {
+            throw new ScriptEvaluationException(name + " takes three arguments [original, pre, post]", e);
         }
 
         return new Value() {
@@ -42,7 +39,7 @@ public final class Replace implements ScriptFunction {
              * (non-Javadoc)
              * @see org.nrg.dcm.edit.Value#on(java.util.Map)
              */
-            public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
+            public String on(final Map<Integer, String> m) throws ScriptEvaluationException {
                 return original.on(m).replace(pre.on(m), post.on(m));
             }
 

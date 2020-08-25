@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.SortedSet;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.VR;
@@ -106,7 +107,9 @@ public class Assignment extends AbstractOperation {
             boolean isEdited = false;
             boolean wasEditedinFileMetaInfo = false;
             public void apply() throws ScriptEvaluationException {
-                maxrow=row;
+                if (row != null) {
+                    maxrow = row;
+                }
                 String tag =pattern.apply(o).toString();
                 int tagofEdit=Integer.parseInt(tag.subSequence(1, tag.length()-1).toString());
                 for(Iterator<DicomElement> ei = o.fileMetaInfoIterator(); ei.hasNext();){

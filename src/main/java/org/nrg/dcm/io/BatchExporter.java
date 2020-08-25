@@ -1,4 +1,4 @@
-/**
+/*
  * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.dcm.io;
@@ -37,8 +37,7 @@ public final class BatchExporter implements Runnable {
     private final Map<Object,Throwable> failures = Maps.newLinkedHashMap();
     private boolean isPending = true;
 
-    public BatchExporter(final DicomObjectExporter objectExporter,
-            final Iterable<Statement> statements, final Iterator<?> toExport) {
+    public BatchExporter(final DicomObjectExporter objectExporter, final Iterable<Statement> statements, final Iterator<?> toExport) {
         this.objectExporter = objectExporter;
         this.statements = Lists.newArrayList(statements);
         this.toExport = toExport;
@@ -82,7 +81,7 @@ public final class BatchExporter implements Runnable {
     public void run() {
         final EditProgressMonitor pm = this.pm;
 
-        EXPORT_LOOP: while (toExport.hasNext())  {
+        while (toExport.hasNext()) {
             final Object t = toExport.next();
             if (null != pm) {
                 if (pm.isCanceled()) {
@@ -98,14 +97,14 @@ public final class BatchExporter implements Runnable {
             }
             logger.trace("Checking {}", t);
 
-            final File f;
+            final File        f;
             final DicomObject o;
             try {
                 if (t instanceof File) {
-                    f = (File)t;
+                    f = (File) t;
                     o = DicomUtils.read(f);
                 } else if (t instanceof URI) {
-                    final URI uri = (URI)t;
+                    final URI uri = (URI) t;
                     if ("file".equals(uri.getScheme())) {
                         f = new File(uri);
                         o = DicomUtils.read(f);
@@ -115,17 +114,17 @@ public final class BatchExporter implements Runnable {
                     }
                 } else if (t instanceof DicomObject) {
                     f = null;
-                    o = (DicomObject)t;
+                    o = (DicomObject) t;
                 } else {
                     failures.put(t,
-                            new IllegalArgumentException("cannot export class "
-                                    + t.getClass().getName()));
-                    continue EXPORT_LOOP;
+                                 new IllegalArgumentException("cannot export class "
+                                                              + t.getClass().getName()));
+                    continue;
                 }
             } catch (Throwable e) {
                 logger.debug("load failed for " + t, e);
                 failures.put(t, e);
-                continue EXPORT_LOOP;
+                continue;
             }
 
             try {

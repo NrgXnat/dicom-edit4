@@ -1,19 +1,18 @@
-/**
+/*
  * Copyright (c) 2009-2011 Washington University
  */
 package org.nrg.io;
 
-import java.io.File;
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-import java.util.Queue;
-
+import com.google.common.collect.Lists;
 import org.nrg.util.EditProgressMonitor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.collect.Iterators;
-import com.google.common.collect.Lists;
+import java.io.File;
+import java.util.Collections;
+import java.util.Iterator;
+import java.util.NoSuchElementException;
+import java.util.Queue;
 
 
 /**
@@ -23,7 +22,7 @@ import com.google.common.collect.Lists;
 public class FileWalkIterator implements Iterator<File> {
     private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
     private final static int PATHMAX = 2048;
-    private static final Iterator<File> EMPTY = Iterators.emptyIterator();
+    private static final Iterator<File> EMPTY = Collections.emptyIterator();
 
     private final Logger logger = LoggerFactory.getLogger(FileWalkIterator.class);
     private final Queue<File> files = Lists.newLinkedList(), dirs = Lists.newLinkedList();
@@ -84,17 +83,16 @@ public class FileWalkIterator implements Iterator<File> {
                     progress.setMaximum(known += contents.length);
                 }
 
-                for (int i = 0; i < contents.length; i++) {
-                    final File f = contents[i];
-                    if (f.isDirectory()) {
-                        if (f.getPath().length() > PATHMAX) {
-                            logger.info("skipping deep directory {} to avoid symlink cycle", f);
+                for (final File file : contents) {
+                    if (file.isDirectory()) {
+                        if (file.getPath().length() > PATHMAX) {
+                            logger.info("skipping deep directory {} to avoid symlink cycle", file);
                             count++;
                         } else {
-                            dirs.add(f);
+                            dirs.add(file);
                         }
                     } else {
-                        files.add(f);
+                        files.add(file);
                     }
                 }
             }
@@ -131,7 +129,7 @@ public class FileWalkIterator implements Iterator<File> {
     }
 
     public File nextFile() {
-        return (File)next();
+        return next();
     }
 
     /* (non-Javadoc)

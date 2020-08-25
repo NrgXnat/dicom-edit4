@@ -1,14 +1,12 @@
-/**
+/*
  * Copyright (c) 2012 Washington University
  */
 package org.nrg.dcm.edit.fn;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
+import com.google.common.base.Function;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import junit.framework.TestCase;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.UID;
@@ -19,47 +17,43 @@ import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.SingleTagValue;
 import org.nrg.dcm.edit.Value;
 
-import com.google.common.base.Function;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
-import junit.framework.TestCase;
+import static org.junit.Assert.assertNotEquals;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
 public class HashUIDTest extends TestCase {
-    private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
-
     public void testApplyValidity() throws ScriptEvaluationException {
-        final Value v = new ConstantValue("foo");
-        final Value uidv = new HashUID().apply(Arrays.asList(v));
-        final String uid = uidv.on(Collections.<Integer,String>emptyMap());
+        final Value  v    = new ConstantValue("foo");
+        final Value  uidv = new HashUID().apply(Collections.singletonList(v));
+        final String uid  = uidv.on(EMPTY_MAP);
         assertTrue(UIDUtils.isValidUID(uid));
         assertTrue(uid.startsWith("2.25."));
     }
 
     public void testApplyReproducibility() throws ScriptEvaluationException {
-        final Value v1 = new ConstantValue("bar");
-        final Value v2 = new ConstantValue("bar");
-        final Value uidv1 = new HashUID().apply(Arrays.asList(v1));
-        final Value uidv2 = new HashUID().apply(Arrays.asList(v2));
-        final String uid1 = uidv1.on(Collections.<Integer,String>emptyMap());
-        final String uid2 = uidv2.on(Collections.<Integer,String>emptyMap());
+        final Value  v1    = new ConstantValue("bar");
+        final Value  v2    = new ConstantValue("bar");
+        final Value  uidv1 = new HashUID().apply(Collections.singletonList(v1));
+        final Value  uidv2 = new HashUID().apply(Collections.singletonList(v2));
+        final String uid1  = uidv1.on(EMPTY_MAP);
+        final String uid2  = uidv2.on(EMPTY_MAP);
         assertEquals(uid1, uid2);
     }
 
-    public void testApplyUniqueness() throws ScriptEvaluationException {
-        final List<? extends Value> vs = Lists.newArrayList(new ConstantValue(UID.MRImageStorage),
-                new ConstantValue(UID.CTImageStorage),
-                new ConstantValue(UID.ExplicitVRBigEndian),
-                new ConstantValue(UID.JPEG2000));
-        final List<String> uids = Lists.transform(vs, new Function<Value,String>() {
+    public void testApplyUniqueness() {
+        final List<? extends Value> vs = Arrays.asList(new ConstantValue(UID.MRImageStorage), new ConstantValue(UID.CTImageStorage), new ConstantValue(UID.ExplicitVRBigEndian), new ConstantValue(UID.JPEG2000));
+        final List<String> uids = Lists.transform(vs, new Function<Value, String>() {
             public String apply(final Value v) {
                 try {
-                    return new HashUID().apply(Arrays.asList(v)).on(Collections.<Integer,String>emptyMap());
+                    return new HashUID().apply(Collections.singletonList(v)).on(EMPTY_MAP);
                 } catch (ScriptEvaluationException e) {
                     throw new RuntimeException(e);
                 }
@@ -68,39 +62,43 @@ public class HashUIDTest extends TestCase {
         assertEquals(vs.size(), uids.size());
         assertEquals(uids.size(), Sets.newLinkedHashSet(uids).size());
     }
-    
+
     public void testApplyToEmptyString() throws ScriptEvaluationException {
-        final Value v = new ConstantValue("");
-        final Value uidv = new HashUID().apply(Arrays.asList(v));
-        final String uid = uidv.on(Collections.<Integer,String>emptyMap());
+        final Value  v    = new ConstantValue("");
+        final Value  uidv = new HashUID().apply(Collections.singletonList(v));
+        final String uid  = uidv.on(EMPTY_MAP);
         assertTrue(UIDUtils.isValidUID(uid));
         assertTrue(uid.startsWith("2.25."));
     }
-    
-    public void testApplyToDicomObject() throws IOException,ScriptEvaluationException {
-        final DicomObject o = DicomUtils.read(f4);
-        final Value v1 = new SingleTagValue(Tag.StudyInstanceUID);
-        final Value v2 = new SingleTagValue(Tag.SeriesInstanceUID);
-        final Value v3 = new SingleTagValue(Tag.SOPInstanceUID);
-        final Value uidv1 = new HashUID().apply(Arrays.asList(v1));
-        final Value uidv2 = new HashUID().apply(Arrays.asList(v2));
-        final Value uidv3 = new HashUID().apply(Arrays.asList(v3));
-        final String uid1 = uidv1.on(o);
-        final String uid2 = uidv2.on(o);
-        final String uid3 = uidv3.on(o);
+
+    public void testApplyToDicomObject() throws IOException, ScriptEvaluationException {
+        final DicomObject o     = DicomUtils.read(TEST_DICOM);
+        final Value       v1    = new SingleTagValue(Tag.StudyInstanceUID);
+        final Value       v2    = new SingleTagValue(Tag.SeriesInstanceUID);
+        final Value       v3    = new SingleTagValue(Tag.SOPInstanceUID);
+        final Value       uidv1 = new HashUID().apply(Collections.singletonList(v1));
+        final Value       uidv2 = new HashUID().apply(Collections.singletonList(v2));
+        final Value       uidv3 = new HashUID().apply(Collections.singletonList(v3));
+        final String      uid1  = uidv1.on(o);
+        final String      uid2  = uidv2.on(o);
+        final String      uid3  = uidv3.on(o);
         assertTrue(UIDUtils.isValidUID(uid1));
         assertTrue(UIDUtils.isValidUID(uid2));
         assertTrue(UIDUtils.isValidUID(uid3));
-        assertFalse(uid1.equals(uid2));
-        assertFalse(uid2.equals(uid3));
-        assertFalse(uid3.equals(uid1));
+        assertNotEquals(uid1, uid2);
+        assertNotEquals(uid2, uid3);
+        assertNotEquals(uid3, uid1);
     }
-    
+
     public void testApplyToNullValue() throws ScriptEvaluationException {
-        final Value v = new ConstantValue(null);
-        final Value uidv = new HashUID().apply(Arrays.asList(v));
+        final Value v    = new ConstantValue(null);
+        final Value uidv = new HashUID().apply(Collections.singletonList(v));
         assertNotNull(uidv);
-        final String uid = uidv.on(Collections.<Integer,String>emptyMap());
+        final String uid = uidv.on(EMPTY_MAP);
         assertNull(uid);
     }
+
+    private static final File                 DATA_FOLDER = new File("src/test/resources/dicom");
+    private static final File                 TEST_DICOM  = new File(DATA_FOLDER, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
+    private static final Map<Integer, String> EMPTY_MAP   = Collections.emptyMap();
 }
