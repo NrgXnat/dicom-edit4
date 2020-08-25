@@ -1,52 +1,45 @@
 package org.nrg.dcm.edit.fn;
 
-import java.io.IOException;
-import java.net.URL;
-import java.util.Arrays;
-import java.util.Map;
-
-import junit.framework.TestCase;
-
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
 import org.nrg.dcm.edit.ConstantValue;
 import org.nrg.dcm.edit.Value;
 import org.nrg.util.IHttpClient;
 
-import com.google.common.collect.Maps;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
-public class GetURLTest extends TestCase {
+public class GetURLTest {
 	private FakeGetURL function;
 	private Map<Integer,String> context;
 
-	protected void setUp() throws Exception {
+	@Before
+	public void setUp() {
 		function = new FakeGetURL();
-		context = Maps.newHashMap();
+		context = new HashMap<>();
 	}
 
+	@Test
 	public void testApply() throws Exception {
 		function.response = "foobar";
-		Value value = function.apply(Arrays.asList(
-				new Value[] { new ConstantValue("http://nrg.wustl.edu/something") }
-		));
-		assertEquals("foobar", value.on(context));
+		Value value = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
+		Assert.assertEquals("foobar", value.on(context));
 	}
 
+	@Test
 	public void testApplyExtraWhitespace() throws Exception {
 		function.response = "foobar \n\t";
-		Value value = function.apply(Arrays.asList(
-				new Value[] { new ConstantValue("http://nrg.wustl.edu/something") }
-		));
-		assertEquals("foobar", value.on(context));
+		Value value = function.apply(Collections.singletonList(new ConstantValue("http://nrg.wustl.edu/something")));
+		Assert.assertEquals("foobar", value.on(context));
 	}
 
 	private static class FakeGetURL extends GetURL {
 		String response;
 
 		protected IHttpClient getHttpClient() {
-			return new IHttpClient() {
-				public String request(URL url) throws IOException {
-					return response;
-				}
-			};
+			return url -> response;
 		}
 	}
 }

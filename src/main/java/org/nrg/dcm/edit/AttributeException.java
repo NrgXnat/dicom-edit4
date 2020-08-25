@@ -8,7 +8,5 @@ package org.nrg.dcm.edit;
  *
  */
 public abstract class AttributeException extends Exception {
-    private static final long serialVersionUID = -5568999633339020555L;
-
     public AttributeException(final String s) { super(s); }
 }

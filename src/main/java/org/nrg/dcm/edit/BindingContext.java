@@ -3,16 +3,15 @@
  */
 package org.nrg.dcm.edit;
 
+import java.util.HashMap;
 import java.util.Map;
-
-import com.google.common.collect.Maps;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
 public class BindingContext {
-    private final Map<String,Object> defined = Maps.newHashMap();
+    private final Map<String,Object> defined = new HashMap<>();
 
     final void bind(final String label, final Object value) throws AlreadyBoundLabelException {
         final String canonical = label.toLowerCase();
@@ -33,16 +32,12 @@ public class BindingContext {
 
 
     public static class UnboundLabelException extends RuntimeException {
-        private final static long serialVersionUID = 1L;
-
         UnboundLabelException(final String s) {
             super("Label not defined: " + s);
         }
     }
 
     public static class AlreadyBoundLabelException extends RuntimeException {
-        private final static long serialVersionUID = 1L;
-
         AlreadyBoundLabelException(final String s) {
             super("Label already bound: " + s);
         }

@@ -1,12 +1,11 @@
-/**
+/*
  * Copyright (c) 2009,2011 Washington University
  */
 package org.nrg.io;
 
 import java.io.File;
 import java.text.MessageFormat;
-
-import com.google.common.base.Function;
+import java.util.function.Function;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -24,8 +23,7 @@ public final class RenameFileMapper implements Function<File,File> {
      */
     public File apply(final File original) {
         final File dir = original.getParentFile();
-        final String name = MessageFormat.format(format,
-                new Object[]{original.getName()});
+        final String name = MessageFormat.format(format, original.getName());
         return new File(dir, name);
     }
 }

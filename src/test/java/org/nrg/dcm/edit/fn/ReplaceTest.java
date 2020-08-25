@@ -3,9 +3,10 @@
  */
 package org.nrg.dcm.edit.fn;
 
-import junit.framework.TestCase;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
+import org.junit.Assert;
+import org.junit.Test;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.*;
 
@@ -18,7 +19,7 @@ import java.util.Map;
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
-public class ReplaceTest extends TestCase {
+public class ReplaceTest {
     private static final File                 DATA_FOLDER  = new File("src/test/resources/dicom");
     private static final File                 TEST_DICOM_4 = new File(DATA_FOLDER, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
     private static final Map<Integer, String> context      = Collections.emptyMap();
@@ -26,31 +27,32 @@ public class ReplaceTest extends TestCase {
     private static final String               orig_str     = "fooxbarxbazxfooxfrob";
     private static final Value                original     = new ConstantValue(orig_str);
 
+    @Test
     public void testApply() throws Exception {
         final ScriptFunction replace = new Replace();
-        assertEquals("_xbarxbazx_xfrob", replace.apply(Arrays.asList(original, new ConstantValue("foo"), new ConstantValue("_"))).on(context));
-        assertEquals(orig_str, replace.apply(Arrays.asList(original, new ConstantValue("none"), new ConstantValue("_"))).on(context));
+        Assert.assertEquals("_xbarxbazx_xfrob", replace.apply(Arrays.asList(original, new ConstantValue("foo"), new ConstantValue("_"))).on(context));
+        Assert.assertEquals(orig_str, replace.apply(Arrays.asList(original, new ConstantValue("none"), new ConstantValue("_"))).on(context));
 
         final DicomObject o4 = DicomUtils.read(TEST_DICOM_4);
-        assertEquals("Sample*ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue(" "), new ConstantValue("*"))).on(o4));
-        assertEquals("Sample ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("*"), new ConstantValue("$"))).on(o4));
-        assertEquals("MEDPC ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("Sample"), new SingleTagValue(Tag.StationName))).on(o4));
+        Assert.assertEquals("Sample*ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue(" "), new ConstantValue("*"))).on(o4));
+        Assert.assertEquals("Sample ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("*"), new ConstantValue("$"))).on(o4));
+        Assert.assertEquals("MEDPC ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("Sample"), new SingleTagValue(Tag.StationName))).on(o4));
 
         try {
             replace.apply(Arrays.asList(original, new ConstantValue("x")));
-            fail("Expected ScriptEvaluationException for replace[original, pre]");
+            Assert.fail("Expected ScriptEvaluationException for replace[original, pre]");
         } catch (ScriptEvaluationException ok) {
         }
 
         try {
             replace.apply(Collections.singletonList(original));
-            fail("Expected ScriptEvaluationException for replace[original]");
+            Assert.fail("Expected ScriptEvaluationException for replace[original]");
         } catch (ScriptEvaluationException ok) {
         }
 
         try {
             replace.apply(empty);
-            fail("Expected ScriptEvaluationException for replace[]");
+            Assert.fail("Expected ScriptEvaluationException for replace[]");
         } catch (ScriptEvaluationException ok) {
         }
     }

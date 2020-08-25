@@ -3,7 +3,6 @@
  */
 package org.nrg.dcm.edit;
 
-import com.google.common.base.Function;
 import com.google.common.collect.ImmutableSet;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
@@ -12,6 +11,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>

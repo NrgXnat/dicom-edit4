@@ -3,14 +3,6 @@
  */
 package org.nrg.dcm.edit;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.Set;
-
-import junit.framework.TestCase;
-
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.util.UIDUtils;
@@ -19,8 +11,11 @@ import org.junit.Ignore;
 import org.junit.Test;
 import org.nrg.dcm.DicomUtils;
 
-import com.google.common.base.Function;
-import com.google.common.collect.Sets;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.function.Function;
 
 /**
  * The test scripts here are based on the script language documentation at:
@@ -49,13 +44,6 @@ public class ScriptApplicatorTest {
     private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
         + "lowercase[(0020,0011)] = \"6\" : (0008,103E) := \"Series Six\"\n"
         + "(0020,0011) = \"4\" : - (0008,103E)\n";
-    private static final int[] S_COND_EQ_TAG_INTS = { 0x00200011, 0x0008103e };
-    private static final Set<Integer> S_COND_EQ_TAGS = Sets.newTreeSet();
-    static {
-        for (int i = 0; i < S_COND_EQ_TAG_INTS.length; i++) {
-            S_COND_EQ_TAGS.add(Integer.valueOf(S_COND_EQ_TAG_INTS[i]));
-        }
-    }
 
     private static final String S_COND_RE = "(0020,0011) ~ \"[45]\" : (0008,103e) := \"Four or five: {0}\" (0020,0011)\n"
         + "(0020,0011) ~ \"[6-9]\" : (0008,103e) := \"Six through nine: {0}\" (0020,0011)\n";
@@ -107,13 +95,11 @@ public class ScriptApplicatorTest {
     @Test
     @Ignore
     public void testApplyFile() throws Exception {
-        final Function<File,DicomObject> loader = new Function<File,DicomObject>() {
-            public DicomObject apply(final File f) {
-                try {
-                    return DicomUtils.read(f);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+        final Function<File,DicomObject> loader = f -> {
+            try {
+                return DicomUtils.read(f);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
         };
         final DicomObject do4 = loader.apply(TEST_DICOM_4);
@@ -176,6 +162,7 @@ public class ScriptApplicatorTest {
 
         final ScriptApplicator s_use_variable = new ScriptApplicator(bytes(S_USE_VARIABLE));
         final Variable studyDescVar = s_use_variable.getVariable("studyDescription");
+        Assert.assertNotNull(studyDescVar);
         studyDescVar.setValue("my study");
         final DicomObject do5_use_variable = s_use_variable.apply(TEST_DICOM_5);
         Assert.assertEquals("my study", do5_use_variable.getString(Tag.SeriesDescription));
@@ -189,7 +176,7 @@ public class ScriptApplicatorTest {
         final ScriptApplicator s_new_uid = new ScriptApplicator(bytes(S_NEW_UID));
         final DicomObject do4_new_uid = s_new_uid.apply(TEST_DICOM_4);
         Assert.assertEquals(do4.getString(Tag.StudyInstanceUID), do4_new_uid.getString(Tag.StudyInstanceUID));
-        Assert.assertFalse(do4.getString(Tag.SeriesInstanceUID).equals(do4_new_uid.getString(Tag.SeriesInstanceUID)));
+        Assert.assertNotEquals(do4.getString(Tag.SeriesInstanceUID), do4_new_uid.getString(Tag.SeriesInstanceUID));
 
         final ScriptApplicator s_init_var = new ScriptApplicator(bytes(S_INIT_VAR));
         final DicomObject do6_init_var = s_init_var.apply(TEST_DICOM_6);
@@ -206,7 +193,7 @@ public class ScriptApplicatorTest {
         final ScriptApplicator s_use_hashUID = new ScriptApplicator(bytes(S_USE_HASHUID));
         final DicomObject do4_use_hashUID = s_use_hashUID.apply(TEST_DICOM_4);
         Assert.assertTrue(UIDUtils.isValidUID(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
-        Assert.assertFalse(do4.getString(Tag.StudyInstanceUID).equals(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
+        Assert.assertNotEquals(do4.getString(Tag.StudyInstanceUID), do4_use_hashUID.getString(Tag.StudyInstanceUID));
     }
 
     @Test
@@ -214,18 +201,20 @@ public class ScriptApplicatorTest {
         final String script = "a := \"foo\"\nb := format[\"{}_{}\", a, c]\nc := \"baz\"\n";
         final ScriptApplicator applicator = new ScriptApplicator(bytes(script));
         Assert.assertEquals(3, applicator.getSortedVariables().size());
-        Assert.assertEquals("b", ((Variable) applicator.getSortedVariables().get(2)).getName());
+        Assert.assertEquals("b", applicator.getSortedVariables().get(2).getName());
         Assert.assertEquals(2, applicator.getSortedVariables(new String[]{"b"}).size());
-        Assert.assertEquals(1, applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).size());
-        Assert.assertEquals("c", ((Variable) applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).get(0)).getName());
+        Assert.assertEquals(1, applicator.getSortedVariables(Arrays.asList("a", "b")).size());
+        Assert.assertEquals("c", applicator.getSortedVariables(Arrays.asList("a", "b")).get(0).getName());
     }
 
     @Test
     public void testDescription() throws Exception {
         final ScriptApplicator applicator = new ScriptApplicator(bytes(S_DESCRIPTION));
         final Variable foo = applicator.getVariable("foo");
+        Assert.assertNotNull(foo);
         Assert.assertEquals("Description", foo.getDescription());
         final Variable bar = applicator.getVariable("bar");
+        Assert.assertNotNull(bar);
         Assert.assertNull(bar.getDescription());
     }
 
@@ -233,8 +222,10 @@ public class ScriptApplicatorTest {
     public void testExportField() throws Exception {
         final ScriptApplicator applicator = new ScriptApplicator(bytes(S_EXPORT_FIELD));
         final Variable foo = applicator.getVariable("foo");
+        Assert.assertNotNull(foo);
         Assert.assertEquals("baz:/my/export/path", foo.getExportField());
         final Variable bar = applicator.getVariable("bar");
+        Assert.assertNotNull(bar);
         Assert.assertNull(bar.getExportField());
     }
 
@@ -242,9 +233,11 @@ public class ScriptApplicatorTest {
     public void testHidden() throws Exception {
         final ScriptApplicator applicator = new ScriptApplicator(bytes(S_HIDDEN));
         final Variable foo = applicator.getVariable("foo");
+        Assert.assertNotNull(foo);
         Assert.assertTrue(foo.isHidden());
         final ScriptApplicator a2 = new ScriptApplicator(bytes(S_DESCRIPTION));
         final Variable f2 = a2.getVariable("foo");
+        Assert.assertNotNull(f2);
         Assert.assertFalse(f2.isHidden());
     }
 }

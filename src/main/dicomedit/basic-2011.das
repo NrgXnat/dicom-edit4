@@ -1,6 +1,6 @@
 // Basic Application Level Confidentiality Profile
 // Adapted from DICOM Standard, PS 3.15-2011, Table E.1-1
-// Copyright (c) 2012 Washington University
+// Copyright (c) 2012-2020 Washington University School of Medicine
 // Author: Kevin A. Archie <karchie@wustl.edu>
 // NOTE: requires DicomEdit v3.0.0 or later
 (0012,0062) := "YES"                 // Patient Identity Removed

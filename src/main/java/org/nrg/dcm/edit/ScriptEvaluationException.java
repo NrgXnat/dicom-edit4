@@ -8,8 +8,6 @@ package org.nrg.dcm.edit;
  *
  */
 public class ScriptEvaluationException extends Exception {
-    private static final long serialVersionUID = 1L;
-    
     /**
      * @param message
      */

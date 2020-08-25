@@ -3,17 +3,16 @@
  */
 package org.nrg.dcm.edit;
 
-import java.text.MessageFormat;
-import java.util.*;
-
+import com.google.common.base.Objects;
+import com.google.common.collect.ImmutableSortedSet;
 import org.dcm4che2.data.DicomObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.base.Objects;
-import com.google.common.collect.ImmutableSortedSet;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.text.MessageFormat;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -28,11 +27,11 @@ public final class MessageFormatValue implements Value {
 
     public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
         this.format = format;
-        this.values = Lists.newArrayList(values);
+        this.values = StreamSupport.stream(values.spliterator(), false).collect(Collectors.toList());
 
         // Sort out the dependencies
-        final Set<Integer> tags = Sets.newLinkedHashSet();
-        final Set<Variable> vars = Sets.newLinkedHashSet();
+        final Set<Integer> tags = new LinkedHashSet<>();
+        final Set<Variable> vars = new LinkedHashSet<>();
         for (final Value value : values) {
             tags.addAll(value.getTags());
             vars.addAll(value.getVariables());

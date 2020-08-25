@@ -10,8 +10,6 @@ import com.google.common.base.Objects;
  *
  */
 public final class CanceledOperationException extends Exception {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 
      */

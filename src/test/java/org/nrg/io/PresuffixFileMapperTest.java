@@ -1,28 +1,29 @@
-/**
+/*
  * Copyright (c) 2009,2011 Washington University
  */
 package org.nrg.io;
 
+import org.junit.Assert;
+import org.junit.Test;
+
 import java.io.File;
-
-import junit.framework.TestCase;
-
-import com.google.common.base.Function;
+import java.util.function.Function;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class PresuffixFileMapperTest extends TestCase {
+public class PresuffixFileMapperTest {
 
     /**
      * Test method for {@link org.nrg.io.PresuffixFileMapper#apply(java.io.File)}.
      */
+    @Test
     public void testMap() {
-        final Function<File,File> m = new PresuffixFileMapper("-mod");
-        final File f1 = m.apply(new File("foo"));
-        assertEquals("foo-mod", f1.getName());
+        final Function<File,File> m  = new PresuffixFileMapper("-mod");
+        final File                f1 = m.apply(new File("foo"));
+        Assert.assertEquals("foo-mod", f1.getName());
         final File f2 = m.apply(new File("bar/baz.dat"));
-        assertEquals("bar" + File.separator + "baz-mod.dat", f2.getPath());
+        Assert.assertEquals("bar" + File.separator + "baz-mod.dat", f2.getPath());
     }
 }

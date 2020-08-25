@@ -3,17 +3,18 @@
  */
 package org.nrg.dcm.edit.fn;
 
-import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.ScriptEvaluationException;
 import org.nrg.dcm.edit.ScriptFunction;
 import org.nrg.dcm.edit.Value;
 import org.nrg.dcm.edit.Variable;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -56,7 +57,7 @@ public final class Replace implements ScriptFunction {
              * @see org.nrg.dcm.edit.Value#getVariables()
              */
             public Set<Variable> getVariables() {
-                final Set<Variable> variables = Sets.newLinkedHashSet();
+                final Set<Variable> variables = new LinkedHashSet<>();
                 variables.addAll(original.getVariables());
                 variables.addAll(pre.getVariables());
                 variables.addAll(post.getVariables());
@@ -68,7 +69,7 @@ public final class Replace implements ScriptFunction {
              * @see org.nrg.dcm.edit.Value#getTags()
              */
             public SortedSet<Integer> getTags() {
-                final SortedSet<Integer> tags = Sets.newTreeSet();
+                final SortedSet<Integer> tags = new TreeSet<>();
                 tags.addAll(original.getTags());
                 tags.addAll(pre.getTags());
                 tags.addAll(post.getTags());

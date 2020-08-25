@@ -3,29 +3,24 @@
  */
 package org.nrg.io;
 
-import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
 import org.nrg.util.EditProgressMonitor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.File;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.NoSuchElementException;
-import java.util.Queue;
-
+import java.util.*;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
+@Slf4j
 public class FileWalkIterator implements Iterator<File> {
     private final static RuntimeException NEXT_NOT_CALLED = new IllegalStateException("next() not called");
     private final static int PATHMAX = 2048;
     private static final Iterator<File> EMPTY = Collections.emptyIterator();
 
-    private final Logger logger = LoggerFactory.getLogger(FileWalkIterator.class);
-    private final Queue<File> files = Lists.newLinkedList(), dirs = Lists.newLinkedList();
+    private final Queue<File> files = new LinkedList<>();
+    private final Queue<File> dirs = new LinkedList<>();
     private final Iterator<File> input;
     private Object current = NEXT_NOT_CALLED;
     private int count, known;
@@ -75,9 +70,9 @@ public class FileWalkIterator implements Iterator<File> {
             final File d = dirs.remove();
             final File[] contents = d.listFiles();
             if (null == contents) {
-                logger.info("directory {} returned null listing", d);
+                log.info("directory {} returned null listing", d);
             } else {
-                logger.debug("reading directory {}", d);
+                log.debug("reading directory {}", d);
                 if (null != progress) {
                     progress.setNote("reading contents of " + d.getPath());
                     progress.setMaximum(known += contents.length);
@@ -86,7 +81,7 @@ public class FileWalkIterator implements Iterator<File> {
                 for (final File file : contents) {
                     if (file.isDirectory()) {
                         if (file.getPath().length() > PATHMAX) {
-                            logger.info("skipping deep directory {} to avoid symlink cycle", file);
+                            log.info("skipping deep directory {} to avoid symlink cycle", file);
                             count++;
                         } else {
                             dirs.add(file);
@@ -142,7 +137,7 @@ public class FileWalkIterator implements Iterator<File> {
             final File f = (File)current;
             assert !f.isDirectory();
             if (!f.delete()) {
-                logger.debug("failed to delete {}", f);
+                log.debug("failed to delete {}", f);
             }
         }
     }

@@ -3,7 +3,6 @@
  */
 package org.nrg.dcm.edit;
 
-import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
 
@@ -12,15 +11,14 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SortedSet;
+import java.util.TreeSet;
 
 /**
- * 
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
 public class Statement {
     private final Constraint c;
-    private final Operation op;
+    private final Operation  op;
 
     Statement(final Operation a) {
         this(null, a);
@@ -32,22 +30,26 @@ public class Statement {
     }
 
     public int getTopTag() {
-       final SortedSet<Integer> tags = Sets.newTreeSet();
-       if (null != c) {
-           tags.addAll(c.getTags());
-       }
-       tags.add(op.getTopTag());
-       return tags.last();
+        final SortedSet<Integer> tags = new TreeSet<>();
+        if (null != c) {
+            tags.addAll(c.getTags());
+        }
+        tags.add(op.getTopTag());
+        return tags.last();
     }
-    
-    public boolean isConstrained() { return null != c; }
+
+    public boolean isConstrained() {
+        return null != c;
+    }
 
     public boolean matchesConstraint(final File f, final DicomObject o)
-    throws ScriptEvaluationException {
+            throws ScriptEvaluationException {
         return null == c || c.matches(f, o);
     }
 
-    public Operation getOperation() { return op; }
+    public Operation getOperation() {
+        return op;
+    }
 
     /*
      * (non-Javadoc)
@@ -59,7 +61,7 @@ public class Statement {
         if (c != null) {
             sb.append(c).append(" => ");
         }
-        sb.append(op);    
+        sb.append(op);
         return sb.toString();
     }
 
@@ -69,14 +71,17 @@ public class Statement {
      * In many cases (mostly, if we have no constraints) we can get by
      * without o, so o=null is valid.  If o is null, the object is loaded
      * from file if it's needed.
+     *
      * @param f the File containing the object
      * @param o the corresponding DicomObject (can be null)
+     *
      * @return List of Operations applicable to the named File
-     * @throws IOException
+     *
+     * @throws IOException When an error occurs reading or writing.
      */
     public static List<Operation> getOperations(final Iterable<Statement> statements,
-            final File f, DicomObject o)
-            throws IOException,ScriptEvaluationException {
+                                                final File f, DicomObject o)
+            throws IOException, ScriptEvaluationException {
         final List<Operation> ops = new ArrayList<>();
         for (final Statement s : statements) {
             final Operation op = s.getOperation();
@@ -93,13 +98,13 @@ public class Statement {
     }
 
     public static List<Operation> getOperations(final Iterable<Statement> s, final File f)
-    throws IOException,ScriptEvaluationException {
+            throws IOException, ScriptEvaluationException {
         return getOperations(s, f, null);
     }
 
     public static List<Action> getActions(final Iterable<Statement> statements,
-            final File f, final DicomObject o)
-            throws AttributeException,ScriptEvaluationException {
+                                          final File f, final DicomObject o)
+            throws AttributeException, ScriptEvaluationException {
         final List<Action> actions = new ArrayList<>();
         for (final Statement s : statements) {
             if (s.matchesConstraint(f, o)) {
@@ -112,6 +117,6 @@ public class Statement {
                 }
             }
         }
-        return actions;     
+        return actions;
     }
 }

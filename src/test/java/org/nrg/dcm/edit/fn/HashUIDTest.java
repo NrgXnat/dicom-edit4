@@ -3,14 +3,14 @@
  */
 package org.nrg.dcm.edit.fn;
 
-import com.google.common.base.Function;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-import junit.framework.TestCase;
+import static org.junit.Assert.assertNotEquals;
+
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.UID;
 import org.dcm4che2.util.UIDUtils;
+import org.junit.Assert;
+import org.junit.Test;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.ConstantValue;
 import org.nrg.dcm.edit.ScriptEvaluationException;
@@ -19,25 +19,23 @@ import org.nrg.dcm.edit.Value;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.Assert.assertNotEquals;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
-public class HashUIDTest extends TestCase {
+public class HashUIDTest {
+    @Test
     public void testApplyValidity() throws ScriptEvaluationException {
         final Value  v    = new ConstantValue("foo");
         final Value  uidv = new HashUID().apply(Collections.singletonList(v));
         final String uid  = uidv.on(EMPTY_MAP);
-        assertTrue(UIDUtils.isValidUID(uid));
-        assertTrue(uid.startsWith("2.25."));
+        Assert.assertTrue(UIDUtils.isValidUID(uid));
+        Assert.assertTrue(uid.startsWith("2.25."));
     }
 
+    @Test
     public void testApplyReproducibility() throws ScriptEvaluationException {
         final Value  v1    = new ConstantValue("bar");
         final Value  v2    = new ConstantValue("bar");
@@ -45,32 +43,33 @@ public class HashUIDTest extends TestCase {
         final Value  uidv2 = new HashUID().apply(Collections.singletonList(v2));
         final String uid1  = uidv1.on(EMPTY_MAP);
         final String uid2  = uidv2.on(EMPTY_MAP);
-        assertEquals(uid1, uid2);
+        Assert.assertEquals(uid1, uid2);
     }
 
+    @Test
     public void testApplyUniqueness() {
-        final List<? extends Value> vs = Arrays.asList(new ConstantValue(UID.MRImageStorage), new ConstantValue(UID.CTImageStorage), new ConstantValue(UID.ExplicitVRBigEndian), new ConstantValue(UID.JPEG2000));
-        final List<String> uids = Lists.transform(vs, new Function<Value, String>() {
-            public String apply(final Value v) {
-                try {
-                    return new HashUID().apply(Collections.singletonList(v)).on(EMPTY_MAP);
-                } catch (ScriptEvaluationException e) {
-                    throw new RuntimeException(e);
-                }
+        final List<? extends Value> values = Arrays.asList(new ConstantValue(UID.MRImageStorage), new ConstantValue(UID.CTImageStorage), new ConstantValue(UID.ExplicitVRBigEndian), new ConstantValue(UID.JPEG2000));
+        final List<String> uids = values.stream().map(value -> {
+            try {
+                return new HashUID().apply(Collections.singletonList(value)).on(EMPTY_MAP);
+            } catch (ScriptEvaluationException e) {
+                throw new RuntimeException(e);
             }
-        });
-        assertEquals(vs.size(), uids.size());
-        assertEquals(uids.size(), Sets.newLinkedHashSet(uids).size());
+        }).collect(Collectors.toList());
+        Assert.assertEquals(values.size(), uids.size());
+        Assert.assertEquals(uids.size(), new LinkedHashSet<>(uids).size());
     }
 
+    @Test
     public void testApplyToEmptyString() throws ScriptEvaluationException {
         final Value  v    = new ConstantValue("");
         final Value  uidv = new HashUID().apply(Collections.singletonList(v));
         final String uid  = uidv.on(EMPTY_MAP);
-        assertTrue(UIDUtils.isValidUID(uid));
-        assertTrue(uid.startsWith("2.25."));
+        Assert.assertTrue(UIDUtils.isValidUID(uid));
+        Assert.assertTrue(uid.startsWith("2.25."));
     }
 
+    @Test
     public void testApplyToDicomObject() throws IOException, ScriptEvaluationException {
         final DicomObject o     = DicomUtils.read(TEST_DICOM);
         final Value       v1    = new SingleTagValue(Tag.StudyInstanceUID);
@@ -82,20 +81,21 @@ public class HashUIDTest extends TestCase {
         final String      uid1  = uidv1.on(o);
         final String      uid2  = uidv2.on(o);
         final String      uid3  = uidv3.on(o);
-        assertTrue(UIDUtils.isValidUID(uid1));
-        assertTrue(UIDUtils.isValidUID(uid2));
-        assertTrue(UIDUtils.isValidUID(uid3));
+        Assert.assertTrue(UIDUtils.isValidUID(uid1));
+        Assert.assertTrue(UIDUtils.isValidUID(uid2));
+        Assert.assertTrue(UIDUtils.isValidUID(uid3));
         assertNotEquals(uid1, uid2);
         assertNotEquals(uid2, uid3);
         assertNotEquals(uid3, uid1);
     }
 
+    @Test
     public void testApplyToNullValue() throws ScriptEvaluationException {
         final Value v    = new ConstantValue(null);
         final Value uidv = new HashUID().apply(Collections.singletonList(v));
-        assertNotNull(uidv);
+        Assert.assertNotNull(uidv);
         final String uid = uidv.on(EMPTY_MAP);
-        assertNull(uid);
+        Assert.assertNull(uid);
     }
 
     private static final File                 DATA_FOLDER = new File("src/test/resources/dicom");

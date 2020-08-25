@@ -1,11 +1,10 @@
-/**
+/*
  * Copyright (c) 2009,2011 Washington University
  */
 package org.nrg.io;
 
 import java.io.File;
-
-import com.google.common.base.Function;
+import java.util.function.Function;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>

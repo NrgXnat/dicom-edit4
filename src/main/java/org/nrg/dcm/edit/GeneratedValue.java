@@ -1,34 +1,32 @@
-/**
+/*
  * Copyright (c) 2009,2011 Washington University
  */
 package org.nrg.dcm.edit;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
+import com.google.common.collect.ImmutableList;
 import org.dcm4che2.data.DicomObject;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
 public class GeneratedValue implements Value {
-    private final GeneratorScope scope;
-    private final int tag;
-    private final String label;
-    private final List<Value> params;
+    private final GeneratorScope      _scope;
+    private final int                 _tag;
+    private final String              _label;
+    private final List<Value>         _parameters;
+    private final SortedSet<Integer>  _tags;
+    private final SortedSet<Variable> _variables;
 
-    public GeneratedValue(final GeneratorScope scope, final int tag, final String label, final List<Value> params) {
-        this.scope = scope;
-        this.tag = tag;
-        this.label = label;
-        this.params = ImmutableList.copyOf(params);
+    public GeneratedValue(final GeneratorScope scope, final int tag, final String label, final List<Value> parameters) {
+        _scope = scope;
+        _tag = tag;
+        _label = label;
+        _parameters = ImmutableList.copyOf(parameters);
+        _tags = parameters.stream().map(Value::getTags).flatMap(Collection::stream).collect(Collectors.toCollection(TreeSet::new));
+        _variables = parameters.stream().map(Value::getVariables).flatMap(Collection::stream).collect(Collectors.toCollection(TreeSet::new));
     }
 
 
@@ -36,43 +34,45 @@ public class GeneratedValue implements Value {
      * @see org.nrg.dcm.edit.Value#getTags()
      */
     public SortedSet<Integer> getTags() {
-        final SortedSet<Integer> tags = Sets.newTreeSet();
-        for (final Value param : params) {
-            tags.addAll(param.getTags());
-        }
-        return tags;
+        return _tags;
     }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getVariables()
      */
     public Set<Variable> getVariables() {
-        final Set<Variable> vars = Sets.newLinkedHashSet();
-        for (final Value v : params) {
-            vars.addAll(v.getVariables());
-        }
-        return vars;
+        return _variables;
     }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
-    public String on(final DicomObject o) throws ScriptEvaluationException {
-        final List<String> values = Lists.newArrayListWithExpectedSize(params.size());
-        for (final Value v : params) {
-            values.add(v.on(o));
-        }
-        return scope.getValue(label, tag, o.getString(tag), values);
+    public String on(final DicomObject dicomObject) throws ScriptEvaluationException {
+        final List<String> values = _parameters.parallelStream().map(value -> on(value, dicomObject)).collect(Collectors.toList());
+        return _scope.getValue(_label, _tag, dicomObject.getString(_tag), values);
     }
 
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
-    public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
-        final List<String> values = Lists.newArrayListWithExpectedSize(params.size());
-        for (final Value v : params) {
-            values.add(v.on(m));
+    public String on(final Map<Integer, String> map) throws ScriptEvaluationException {
+        final List<String> values = _parameters.parallelStream().map(value -> on(value, map)).collect(Collectors.toList());
+        return _scope.getValue(_label, _tag, map.get(_tag), values);
+    }
+
+    private static String on(final Value value, final DicomObject dicomObject) {
+        try {
+            return value.on(dicomObject);
+        } catch (ScriptEvaluationException e) {
+            throw new RuntimeException(e);
         }
-        return scope.getValue(label, tag, m.get(tag), values);
+    }
+
+    private static String on(final Value value, final Map<Integer, String> map) {
+        try {
+            return value.on(map);
+        } catch (ScriptEvaluationException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

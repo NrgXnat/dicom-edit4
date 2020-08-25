@@ -1,15 +1,9 @@
-/**
+/*
  * Copyright (c) 2006-2011 Washington University
  */
 package org.nrg.dcm.edit;
 
-import java.text.MessageFormat;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.SortedSet;
-
-import org.apache.commons.lang3.ObjectUtils;
+import com.google.common.base.Objects;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.VR;
@@ -17,8 +11,11 @@ import org.dcm4che2.util.TagUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.base.Objects;
-import com.google.common.collect.Sets;
+import java.text.MessageFormat;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.SortedSet;
+import java.util.TreeSet;
 
 
 /**
@@ -69,7 +66,7 @@ public class Assignment extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
     public int getTopTag() {
-        final SortedSet<Integer> tags = Sets.newTreeSet(value.getTags());
+        final SortedSet<Integer> tags = new TreeSet<>(value.getTags());
         tags.add(pattern.getTopTag());
         return tags.last();
     }
@@ -114,7 +111,7 @@ public class Assignment extends AbstractOperation {
                 int tagofEdit=Integer.parseInt(tag.subSequence(1, tag.length()-1).toString());
                 for(Iterator<DicomElement> ei = o.fileMetaInfoIterator(); ei.hasNext();){
                     int currenttag=ei.next().tag();
-                    DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
+                    DicomObject ob = getDicomTagValues(o.get(currenttag), o, tagofEdit);
                     if (this.rowcounter >= this.maxrow) {
                         ob.copyTo(o);
                         wasEditedinFileMetaInfo = true;
@@ -124,7 +121,7 @@ public class Assignment extends AbstractOperation {
                 if(!wasEditedinFileMetaInfo) {
                     for(Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext();){
                         int currenttag=ei.next().tag();
-                        DicomObject ob = getDicomTagValues(o.get(currenttag), o, currenttag, tagofEdit);
+                        DicomObject ob = getDicomTagValues(o.get(currenttag), o, tagofEdit);
                         if (this.rowcounter >= this.maxrow) {
                             ob.copyTo(o);
                             break;
@@ -132,8 +129,7 @@ public class Assignment extends AbstractOperation {
                     }  
                 } 
             }
-            private DicomObject getDicomItemValues(DicomElement de, DicomObject ob, int ItemTag, int tagEdited)
-                    throws ScriptEvaluationException {
+            private DicomObject getDicomItemValues(DicomElement de, DicomObject ob, int tagEdited) throws ScriptEvaluationException {
                 if (de != null) {
                     if (de.hasItems()) {
                         for (int i = 1; i <= de.countItems(); i++) {
@@ -157,12 +153,12 @@ public class Assignment extends AbstractOperation {
                             }
                             DicomObject ItemOb = de.getDicomObject(i - 1);
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
-                                Integer tag = ei.next().tag();
+                                int          tag    = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
                                 if (ItemOb.get(tag).toString().contains("SQ")) {
-                                    ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
+                                    ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tagEdited);
                                 } else {
-                                    ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
+                                    ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tagEdited);
                                 }
                             }
                         }
@@ -178,8 +174,7 @@ public class Assignment extends AbstractOperation {
                                 isEdited = false;
                                 if (ob.get(tagEdited) != null&&ob.getParent().get(tagEdited)!=null) {
                                     for (final Iterator<DicomElement> ei = ob.getParent().datasetIterator(); ei.hasNext();) {
-                                        Integer tag = ei.next().tag();
-                                        DicomElement ItemDe = ob.getParent().get(tag);
+                                        DicomElement ItemDe = ob.getParent().get(ei.next().tag());
                                         if(ItemDe.equals(de)&&ei.hasNext()&&!isEdited) {
                                             ob.putString(new int[] { tagEdited }, vr, v);
                                             isEdited = true;
@@ -199,8 +194,7 @@ public class Assignment extends AbstractOperation {
                 }
                 return ob;
             }
-            private DicomObject getDicomTagValues(DicomElement de, DicomObject ob, int tagDicomOb, int tagEdited)
-                    throws ScriptEvaluationException {
+            private DicomObject getDicomTagValues(DicomElement de, DicomObject ob, int tagEdited) throws ScriptEvaluationException {
                 if (de != null) {
                     rowcounter++;
                     if (rowcounter == maxrow) {
@@ -240,13 +234,13 @@ public class Assignment extends AbstractOperation {
                                 }
                             }
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
-                                Integer tag = ei.next().tag();
+                                final int          tag    = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
                                 if (ItemOb.get(tag).toString().contains("SQ")) {
-                                    ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
+                                    ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tagEdited);
                                 } else {
-                                    ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
-                                    if (rowcounter == maxrow && isEdited == false) {
+                                    ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tagEdited);
+                                    if (rowcounter == maxrow && !isEdited) {
                                         VR vr = ob.vrOf(tagEdited);
                                         if (VR.UN.equals(vr)) {
                                             logger.debug("VR for {} is UN; writing as LO instead",
@@ -293,7 +287,7 @@ public class Assignment extends AbstractOperation {
             }
             public String toString() {
                 return MessageFormat.format("{0}: {1} := {2}",
-                        new Object[]{getName(), pattern, v});
+                                            getName(), pattern, v);
             }
             public Integer getRow() {
                 return row;
@@ -320,16 +314,6 @@ public class Assignment extends AbstractOperation {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-        final StringBuffer sb = new StringBuffer(getName());
-        sb.append(" ");
-        sb.append(pattern);
-        String v;
-        try {
-            v = value.on(new HashMap<Integer,String>());
-        } catch (ScriptEvaluationException e) {
-            v = value.toString();
-        }
-        sb.append(" := ").append(v);
-        return sb.toString();
+        return represent(pattern, value);
     }
 }

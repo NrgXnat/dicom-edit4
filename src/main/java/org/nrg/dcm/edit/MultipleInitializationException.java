@@ -9,8 +9,6 @@ package org.nrg.dcm.edit;
  *
  */
 public class MultipleInitializationException extends Exception {
-    private static final long serialVersionUID = 1L;
-    
     public MultipleInitializationException(final Variable v, final Value value) {
 	super("Attempted to reinitialize variable " + v + " -> " + value);
     }

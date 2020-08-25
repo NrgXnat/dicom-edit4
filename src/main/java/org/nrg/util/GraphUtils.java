@@ -1,16 +1,9 @@
-/**
+/*
  * Copyright 2009,2011 Washington University
  */
 package org.nrg.util;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import com.google.common.collect.Sets;
+import java.util.*;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
@@ -26,7 +19,6 @@ public final class GraphUtils {
      *
      */
     public static class CyclicGraphException extends IllegalArgumentException {
-        private static final long serialVersionUID = 1L;
         private final Object partial;
 
         CyclicGraphException(final String msg, final Object partial) {
@@ -34,6 +26,7 @@ public final class GraphUtils {
             this.partial = partial;
         }
 
+        @SuppressWarnings("unused")
         CyclicGraphException(final Object partial) {
             super();
             this.partial = partial;
@@ -55,7 +48,7 @@ public final class GraphUtils {
      */
     public static <X> List<X> topologicalSort(final Map<X,Collection<X>> graph) throws CyclicGraphException {
         // Nodes with no incoming edges are trivially resolved.
-        final Set<X> resolved = Sets.newLinkedHashSet();
+        final Set<X> resolved = new LinkedHashSet<>();
         for (final Iterator<Map.Entry<X,Collection<X>>> mei = graph.entrySet().iterator(); mei.hasNext(); ) {
             final Map.Entry<X,Collection<X>> me = mei.next();
             if (me.getValue().isEmpty()) {
@@ -64,7 +57,7 @@ public final class GraphUtils {
             }
         }
 
-        final List<X> sorted = new ArrayList<X>(graph.size());
+        final List<X> sorted = new ArrayList<>(graph.size());
         while (!resolved.isEmpty()) {
             // Move one element (x) from the resolved bin to the final sorted list.
             final Iterator<X> i = resolved.iterator();
