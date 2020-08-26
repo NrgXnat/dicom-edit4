@@ -9,12 +9,11 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.base.Objects;
+import lombok.extern.slf4j.Slf4j;
 import org.dcm4che2.data.DicomElement;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.VR;
 import org.dcm4che2.util.TagUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.text.MessageFormat;
 import java.util.Iterator;
@@ -22,19 +21,18 @@ import java.util.Map;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
-
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  */
+@Slf4j
 public class Assignment extends AbstractOperation {
-    private final Logger logger = LoggerFactory.getLogger(Assignment.class);
     private final TagPattern pattern;
     private final Value value;
     public Integer row;
     public Integer difference=0;
 
     public Assignment(final TagPattern tagpat, final Value value) {
-        super("Assign");
+        super(ASSIGN);
         this.pattern = tagpat;
         this.value = value;
         row=null;
@@ -142,8 +140,8 @@ public class Assignment extends AbstractOperation {
                             if (rowcounter == maxrow) {
                                 VR vr = ob.vrOf(tagEdited);
                                 if (VR.UN.equals(vr)) {
-                                    logger.debug("VR for {} is UN; writing as LO instead",
-                                            TagUtils.toString(tagEdited));
+                                    log.debug("VR for {} is UN; writing as LO instead",
+                                              TagUtils.toString(tagEdited));
                                     vr = VR.LO;
                                 }
                                 try {
@@ -160,7 +158,7 @@ public class Assignment extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 int          tag    = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemOb.get(tag).toString().contains(SEQUENCE)) {
                                     ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tagEdited);
@@ -172,7 +170,7 @@ public class Assignment extends AbstractOperation {
                         if (rowcounter == maxrow) {
                             VR vr = ob.vrOf(tagEdited);
                             if (VR.UN.equals(vr)) {
-                                logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
+                                log.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
                                 vr = VR.LO;
                             }
                             try {
@@ -205,7 +203,7 @@ public class Assignment extends AbstractOperation {
                     if (rowcounter == maxrow) {
                         VR vr = ob.vrOf(tagEdited);
                         if (VR.UN.equals(vr)) {
-                            logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
+                            log.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
                             vr = VR.LO;
                         }
                         try {
@@ -224,8 +222,8 @@ public class Assignment extends AbstractOperation {
                             if (rowcounter == maxrow) {
                                 VR vr = ItemOb.vrOf(tagEdited);
                                 if (VR.UN.equals(vr)) {
-                                    logger.debug("VR for {} is UN; writing as LO instead",
-                                            TagUtils.toString(tagEdited));
+                                    log.debug("VR for {} is UN; writing as LO instead",
+                                              TagUtils.toString(tagEdited));
                                     vr = VR.LO;
                                 }
                                 try {
@@ -241,15 +239,15 @@ public class Assignment extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 final int          tag    = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemOb.get(tag).toString().contains(SEQUENCE)) {
                                     ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tagEdited);
                                     if (rowcounter == maxrow && !isEdited) {
                                         VR vr = ob.vrOf(tagEdited);
                                         if (VR.UN.equals(vr)) {
-                                            logger.debug("VR for {} is UN; writing as LO instead",
-                                                    TagUtils.toString(tagEdited));
+                                            log.debug("VR for {} is UN; writing as LO instead",
+                                                      TagUtils.toString(tagEdited));
                                             vr = VR.LO;
                                         }
                                         try {
@@ -274,7 +272,7 @@ public class Assignment extends AbstractOperation {
                         if (rowcounter == maxrow) {
                             VR vr = ob.vrOf(tagEdited);
                             if (VR.UN.equals(vr)) {
-                                logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
+                                log.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tagEdited));
                                 vr = VR.LO;
                             }
                             try {

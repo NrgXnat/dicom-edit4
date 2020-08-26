@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.DicomUtils;
 import org.nrg.dcm.edit.Action;
+import org.nrg.dcm.edit.Operation;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.util.CanceledOperationException;
 import org.nrg.util.EditProgressMonitor;
@@ -128,7 +129,7 @@ public final class BatchExporter implements Runnable {
                     continue;
                 }
             } catch (Throwable e) {
-                log.debug("load failed for " + t, e);
+                log.debug("load failed for {}", t, e);
                 failures.put(t, e);
                 continue;
             }
@@ -139,7 +140,7 @@ public final class BatchExporter implements Runnable {
                 List<Object> removedOperations = new ArrayList<>();
 
                 for (final Action a : Statement.getActions(statements, f, o)) {
-                    if (a.toString().contains("Addition")) {
+                    if (a.toString().contains(Operation.ADD)) {
                         additions.add(a);
                     } else {
                         actions.add(a);
@@ -153,7 +154,7 @@ public final class BatchExporter implements Runnable {
                         continue;
                     }
                     a.apply();
-                    if (a.toString().contains("Delete")) {
+                    if (a.toString().contains(Operation.DELETE)) {
                         int difference = a.getDifference();
                         for (final Action action : actions) {
                             if (a.getRow() < action.getRow() && a != action) {
@@ -168,7 +169,7 @@ public final class BatchExporter implements Runnable {
                 }
 
             } catch (Throwable e) {
-                log.debug("script application failed for " + t, e);
+                log.debug("script application failed for {}", t, e);
                 failures.put(t, e);
             }
 
@@ -180,7 +181,7 @@ public final class BatchExporter implements Runnable {
                     pm.setProgress(progress);
                 }
             } catch (Throwable e) {
-                log.debug("export failed for " + t, e);
+                log.debug("export failed for {}", t, e);
                 failures.put(t, e);
             }
         }

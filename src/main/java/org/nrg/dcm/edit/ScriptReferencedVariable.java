@@ -8,16 +8,14 @@
  */
 package org.nrg.dcm.edit;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
+@Slf4j
 public final class ScriptReferencedVariable implements Variable {
-    private final Logger logger = LoggerFactory.getLogger(ScriptReferencedVariable.class);
     private final String name;
     private String value = null;
     private Value initValue = null;
@@ -103,7 +101,7 @@ public final class ScriptReferencedVariable implements Variable {
      * @see org.nrg.dcm.edit.Variable#setValue(java.lang.String)
      */
     public void setValue(final String value) {
-        logger.trace("set {} to {}", this, value);
+        log.trace("set {} to {}", this, value);
         this.value = value;
     }
 
@@ -127,6 +125,6 @@ public final class ScriptReferencedVariable implements Variable {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-        return new StringBuffer(super.toString()).append(" (").append(name).append(")").toString();
+        return super.toString() + " (" + name + ")";
     }
 }

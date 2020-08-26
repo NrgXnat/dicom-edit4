@@ -10,9 +10,8 @@ package org.nrg.dcm.edit;
 
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableSortedSet;
+import lombok.extern.slf4j.Slf4j;
 import org.dcm4che2.data.DicomObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.text.MessageFormat;
 import java.util.*;
@@ -23,9 +22,9 @@ import java.util.stream.StreamSupport;
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
+@Slf4j
 public final class MessageFormatValue implements Value {
-    private final Logger logger = LoggerFactory.getLogger(MessageFormatValue.class);
-    private final Value format;
+    private final Value  format;
     private final List<Value> values;
     private final SortedSet<Integer> tags;
     private final Set<Variable> variables;
@@ -66,11 +65,11 @@ public final class MessageFormatValue implements Value {
      */
     public String on(final DicomObject o) throws ScriptEvaluationException {
         final Object[] vals = new Object[values.size()];
-        logger.trace("format values: {}", values);
+        log.trace("format values: {}", values);
         for (int i = 0; i < values.size(); i++) {
             vals[i] = values.get(i).on(o);
         }
-        logger.trace("format args: {}", vals);
+        log.trace("format args: {}", vals);
         return MessageFormat.format(format.on(o), vals);
     }
 

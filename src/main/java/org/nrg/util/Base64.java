@@ -10,6 +10,8 @@
 package org.nrg.util;
 
 
+import java.nio.charset.StandardCharsets;
+
 public class Base64 {
 	/**
 	 * Base64 encoding adapted from
@@ -24,7 +26,7 @@ public class Base64 {
 		final StringBuilder encoded = new StringBuilder();
 		byte[] stringArray;
 		try {
-			stringArray = string.getBytes("UTF-8"); // use appropriate encoding
+			stringArray = string.getBytes(StandardCharsets.UTF_8); // use appropriate encoding
 													// string
 		} catch (Exception ignored) {
 			stringArray = string.getBytes(); // use locale default rather than
@@ -53,10 +55,10 @@ public class Base64 {
 
 	public static String splitLines(final String string) {
 		final StringBuilder lines = new StringBuilder();
-		lines.append(string.substring(0, Math.min(string.length(), splitLinesAt)));
+		lines.append(string, 0, Math.min(string.length(), splitLinesAt));
 		for (int i = splitLinesAt; i < string.length(); i += splitLinesAt) {
 			lines.append("\r\n");
-			lines.append(string.substring(i, Math.min(string.length(), i + splitLinesAt)));
+			lines.append(string, i, Math.min(string.length(), i + splitLinesAt));
 		}
 		return lines.toString();
 	}
