@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2009,2011 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.edit.Deletion
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
 
@@ -20,7 +25,7 @@ public class Deletion extends AbstractOperation {
     public int difference=0;
 
     public Deletion(final TagPattern pattern) {
-	super("Delete");
+	super(DELETE);
 	this.pattern = pattern;
 	row=null;
     }
@@ -96,7 +101,7 @@ public class Deletion extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemOb.get(tag).toString().contains(SEQUENCE)) {
                                     ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
@@ -176,7 +181,7 @@ public class Deletion extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemDe!=null&&ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemDe!=null&&ItemOb.get(tag).toString().contains(SEQUENCE)) {
                                     ItemOb = this.getDicomTagValues(ItemDe, ItemOb, tag, tagEdited);
                                 } else {
                                     ItemOb = this.getDicomItemValues(ItemDe, ItemOb, tag, tagEdited);
@@ -221,7 +226,7 @@ public class Deletion extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemOb.get(tag).toString().contains(SEQUENCE)) {
                                     ItemOb = this.setDifferenceTag(ItemDe, ItemOb);
                                 } else {
                                     ItemOb = this.setDifferenceItem(ItemDe, ItemOb);
@@ -245,7 +250,7 @@ public class Deletion extends AbstractOperation {
                             for (final Iterator<DicomElement> ei = ItemOb.datasetIterator(); ei.hasNext();) {
                                 Integer tag = ei.next().tag();
                                 DicomElement ItemDe = ItemOb.get(tag);
-                                if (ItemOb.get(tag).toString().contains("SQ")) {
+                                if (ItemOb.get(tag).toString().contains(SEQUENCE)) {
                                     ItemOb = this.setDifferenceTag(ItemDe, ItemOb);
                                 } else {
                                     ItemOb = this.setDifferenceItem(ItemDe, ItemOb);

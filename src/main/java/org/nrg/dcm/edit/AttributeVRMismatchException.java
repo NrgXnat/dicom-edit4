@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2006-2009 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.edit.AttributeVRMismatchException
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
 
@@ -11,8 +16,6 @@ import org.dcm4che2.util.TagUtils;
  *
  */
 public class AttributeVRMismatchException extends AttributeException {
-    private static final long serialVersionUID = 1;
-
     AttributeVRMismatchException(int tag, VR vr) {
 	super("Cannot use DICOM attribute " + TagUtils.toString(tag)
 		+ " -- uninterpretable type " + vr);

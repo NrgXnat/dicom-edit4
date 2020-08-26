@@ -1,18 +1,21 @@
-/**
- * Copyright (c) 2009,2011 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.io.DicomFileObjectToFileProcessor
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.io;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.function.Function;
 
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomFileObjectProcessor;
-
-import com.google.common.base.Function;
-
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>

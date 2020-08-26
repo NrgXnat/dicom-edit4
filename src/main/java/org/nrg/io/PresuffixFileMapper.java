@@ -1,11 +1,15 @@
-/**
- * Copyright (c) 2009,2011 Washington University
+/*
+ * DicomBrowser: org.nrg.io.PresuffixFileMapper
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.io;
 
 import java.io.File;
-
-import com.google.common.base.Function;
+import java.util.function.Function;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>

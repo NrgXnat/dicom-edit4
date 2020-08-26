@@ -1,37 +1,40 @@
-/**
- * Copyright (c) 2009-2011 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.edit.VariableValue
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
+
+import com.google.common.collect.ImmutableSortedSet;
+import lombok.extern.slf4j.Slf4j;
+import org.dcm4che2.data.DicomObject;
 
 import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 
-import org.dcm4che2.data.DicomObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import com.google.common.collect.ImmutableSortedSet;
-
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
+@Slf4j
 public final class VariableValue implements Value {
-    private final Logger logger = LoggerFactory.getLogger(VariableValue.class);
     private final SortedSet<Integer> EMPTY = ImmutableSortedSet.of();
-    private final Variable variable;
+    private final Variable           variable;
 
     public VariableValue(final Variable variable) {
         this.variable = variable;
     }
 
-
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#getTags()
      */
-    public SortedSet<Integer> getTags() { return EMPTY; }
+    public SortedSet<Integer> getTags() {
+        return EMPTY;
+    }
 
     /*
      * (non-Javadoc)
@@ -45,12 +48,12 @@ public final class VariableValue implements Value {
      * @see org.nrg.dcm.edit.Value#on(org.dcm4che2.data.DicomObject)
      */
     public String on(final DicomObject o) throws ScriptEvaluationException {
-        logger.trace("evaluating " + this);
+        log.trace("evaluating {}", this);
         final String v = variable.getValue();
-        logger.trace("primary value = " + v);
+        log.trace("primary value = {}", v);
         if (null == v) {
             final Value initial = variable.getInitialValue();
-            logger.trace("initial value = " + initial);
+            log.trace("initial value = {}", initial);
             return null == initial ? null : initial.on(o);
         } else {
             return v;
@@ -60,7 +63,7 @@ public final class VariableValue implements Value {
     /* (non-Javadoc)
      * @see org.nrg.dcm.edit.Value#on(java.util.Map)
      */
-    public String on(final Map<Integer,String> m) throws ScriptEvaluationException {
+    public String on(final Map<Integer, String> m) throws ScriptEvaluationException {
         final String v = variable.getValue();
         if (null == v) {
             final Value initial = variable.getInitialValue();
@@ -75,8 +78,6 @@ public final class VariableValue implements Value {
      * @see java.lang.Object#toString()
      */
     public String toString() {
-        final StringBuffer sb = new StringBuffer(super.toString());
-        sb.append("(").append(variable).append(")");
-        return sb.toString();
+        return super.toString() + " (" + variable + ")";
     }
 }

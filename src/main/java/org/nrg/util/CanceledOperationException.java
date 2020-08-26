@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2009,2011 Washington University
+/*
+ * DicomBrowser: org.nrg.util.CanceledOperationException
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.util;
 
@@ -10,8 +15,6 @@ import com.google.common.base.Objects;
  *
  */
 public final class CanceledOperationException extends Exception {
-    private static final long serialVersionUID = 1L;
-
     /**
      * 
      */

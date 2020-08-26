@@ -1,42 +1,41 @@
-/**
- * Copyright (c) 2009-2011 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.edit.MessageFormatValue
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
 
-import java.text.MessageFormat;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-
-import org.dcm4che2.data.DicomObject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableSortedSet;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
+import lombok.extern.slf4j.Slf4j;
+import org.dcm4che2.data.DicomObject;
+
+import java.text.MessageFormat;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
+@Slf4j
 public final class MessageFormatValue implements Value {
-    private final Logger logger = LoggerFactory.getLogger(MessageFormatValue.class);
-    private final Value format;
+    private final Value  format;
     private final List<Value> values;
     private final SortedSet<Integer> tags;
     private final Set<Variable> variables;
 
     public MessageFormatValue(final Value format, final Iterable<? extends Value> values) {
         this.format = format;
-        this.values = Lists.newArrayList(values);
+        this.values = StreamSupport.stream(values.spliterator(), false).collect(Collectors.toList());
 
         // Sort out the dependencies
-        final Set<Integer> tags = Sets.newLinkedHashSet();
-        final Set<Variable> vars = Sets.newLinkedHashSet();
+        final Set<Integer> tags = new LinkedHashSet<>();
+        final Set<Variable> vars = new LinkedHashSet<>();
         for (final Value value : values) {
             tags.addAll(value.getTags());
             vars.addAll(value.getVariables());
@@ -66,11 +65,11 @@ public final class MessageFormatValue implements Value {
      */
     public String on(final DicomObject o) throws ScriptEvaluationException {
         final Object[] vals = new Object[values.size()];
-        logger.trace("format values: {}", values);
+        log.trace("format values: {}", values);
         for (int i = 0; i < values.size(); i++) {
-            vals[i] = ((Value)values.get(i)).on(o);
+            vals[i] = values.get(i).on(o);
         }
-        logger.trace("format args: {}", vals);
+        log.trace("format args: {}", vals);
         return MessageFormat.format(format.on(o), vals);
     }
 

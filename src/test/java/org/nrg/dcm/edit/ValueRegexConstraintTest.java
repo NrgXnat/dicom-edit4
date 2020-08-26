@@ -1,5 +1,10 @@
-/**
- * Copyright (c) 2012 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.edit.ValueRegexConstraintTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
 
@@ -7,17 +12,18 @@ import org.dcm4che2.data.BasicDicomObject;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.Tag;
 import org.dcm4che2.data.VR;
-
-import junit.framework.TestCase;
+import org.junit.Assert;
+import org.junit.Test;
 
 /**
  * @author Kevin A. Archie <karchie@wustl.edu>
  *
  */
-public class ValueRegexConstraintTest extends TestCase {
+public class ValueRegexConstraintTest {
     /**
      * Test method for {@link org.nrg.dcm.edit.AbstractValueConstraint#matches(org.dcm4che2.data.DicomObject)}.
      */
+    @Test
     public void testMatchesDicomObject() throws ScriptEvaluationException {
         final DicomObject o1 = new BasicDicomObject();
         o1.putString(Tag.StudyDescription, VR.LO, "foo");
@@ -27,19 +33,19 @@ public class ValueRegexConstraintTest extends TestCase {
         
         final Value studyDesc = new SingleTagValue(Tag.StudyDescription);
         final ConstraintMatch m1 = new ValueRegexConstraint(studyDesc, new ConstantValue("f\\wo"));
-        assertTrue(m1.matches(o1));
-        assertFalse(m1.matches(o2));
+        Assert.assertTrue(m1.matches(o1));
+        Assert.assertFalse(m1.matches(o2));
         
         final ConstraintMatch m3 = new ValueRegexConstraint(studyDesc, new ConstantValue("\\w+"));
-        assertTrue(m3.matches(o1));
-        assertTrue(m3.matches(o2));
+        Assert.assertTrue(m3.matches(o1));
+        Assert.assertTrue(m3.matches(o2));
         
         final Value nullVal = new ConstantValue(null);       
         final ConstraintMatch m4 = new ValueRegexConstraint(nullVal, new ConstantValue(""));
-        assertFalse(m4.matches(o1));
+        Assert.assertFalse(m4.matches(o1));
         
         final Value patientName = new SingleTagValue(Tag.PatientName);
         final ConstraintMatch m5 = new ValueRegexConstraint(patientName, new ConstantValue("\\w+"));
-        assertFalse(m5.matches(o1));
+        Assert.assertFalse(m5.matches(o1));
     }
 }

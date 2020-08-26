@@ -1,74 +1,64 @@
-/**
- * Copyright (c) 2010,2011 Washington University
+/*
+ * DicomBrowser: org.nrg.dcm.edit.fn.ReplaceTest
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit.fn;
+
+import org.dcm4che2.data.DicomObject;
+import org.dcm4che2.data.Tag;
+import org.junit.Assert;
+import org.junit.Test;
+import org.nrg.dcm.DicomUtils;
+import org.nrg.dcm.edit.*;
 
 import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
-import org.nrg.dcm.DicomUtils;
-import org.nrg.dcm.edit.ConstantValue;
-import org.nrg.dcm.edit.ScriptEvaluationException;
-import org.nrg.dcm.edit.ScriptFunction;
-import org.nrg.dcm.edit.SingleTagValue;
-import org.nrg.dcm.edit.Value;
-
-import junit.framework.TestCase;
-
 /**
- * 
  * @author Kevin A. Archie <karchie@wustl.edu>
- *
  */
-public class ReplaceTest extends TestCase {
-    private static final File sampleDir = new File(System.getProperty("sample.data.dir"));
-    private static final File f4 = new File(sampleDir, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
-    private static final Map<Integer,String> context = Collections.emptyMap();
+public class ReplaceTest {
+    private static final File                 DATA_FOLDER  = new File("src/test/resources/dicom");
+    private static final File                 TEST_DICOM_4 = new File(DATA_FOLDER, "1.MR.head_DHead.4.1.20061214.091206.156000.1632817982.dcm.gz");
+    private static final Map<Integer, String> context      = Collections.emptyMap();
+    private static final List<Value>          empty        = Collections.emptyList();
+    private static final String               orig_str     = "fooxbarxbazxfooxfrob";
+    private static final Value                original     = new ConstantValue(orig_str);
 
-    private static final String orig_str = "fooxbarxbazxfooxfrob";
-    private static final Value original = new ConstantValue(orig_str);
-
+    @Test
     public void testApply() throws Exception {
         final ScriptFunction replace = new Replace();
-        assertEquals("_xbarxbazx_xfrob", replace.apply(Arrays.asList(new Value[] {
-                original, new ConstantValue("foo"), new ConstantValue("_")
-        })).on(context));
-        assertEquals(orig_str, replace.apply(Arrays.asList(new Value[] {
-                original, new ConstantValue("none"), new ConstantValue("_")
-        })).on(context));
+        Assert.assertEquals("_xbarxbazx_xfrob", replace.apply(Arrays.asList(original, new ConstantValue("foo"), new ConstantValue("_"))).on(context));
+        Assert.assertEquals(orig_str, replace.apply(Arrays.asList(original, new ConstantValue("none"), new ConstantValue("_"))).on(context));
 
-        final DicomObject o4 = DicomUtils.read(f4);
-        assertEquals("Sample*ID", replace.apply(Arrays.asList(new Value[] {
-                new SingleTagValue(Tag.PatientID), new ConstantValue(" "), new ConstantValue("*")
-        })).on(o4));
-        assertEquals("Sample ID", replace.apply(Arrays.asList(new Value[] {
-                new SingleTagValue(Tag.PatientID), new ConstantValue("*"), new ConstantValue("$")
-        })).on(o4));
-        assertEquals("MEDPC ID", replace.apply(Arrays.asList(new Value[] {
-                new SingleTagValue(Tag.PatientID), new ConstantValue("Sample"), new SingleTagValue(Tag.StationName)
-        })).on(o4));
+        final DicomObject o4 = DicomUtils.read(TEST_DICOM_4);
+        Assert.assertEquals("Sample*ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue(" "), new ConstantValue("*"))).on(o4));
+        Assert.assertEquals("Sample ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("*"), new ConstantValue("$"))).on(o4));
+        Assert.assertEquals("MEDPC ID", replace.apply(Arrays.asList(new SingleTagValue(Tag.PatientID), new ConstantValue("Sample"), new SingleTagValue(Tag.StationName))).on(o4));
 
         try {
-            replace.apply(Arrays.asList(new Value[] {
-                    original, new ConstantValue("x")
-            }));
-            fail("Expected ScriptEvaluationException for replace[original, pre]");
-        } catch (ScriptEvaluationException ok) {}
+            replace.apply(Arrays.asList(original, new ConstantValue("x")));
+            Assert.fail("Expected ScriptEvaluationException for replace[original, pre]");
+        } catch (ScriptEvaluationException ok) {
+        }
 
         try {
-            replace.apply(Arrays.asList(new Value[] {
-                    original
-            }));
-            fail("Expected ScriptEvaluationException for replace[original]");
-        } catch (ScriptEvaluationException ok) {}
+            replace.apply(Collections.singletonList(original));
+            Assert.fail("Expected ScriptEvaluationException for replace[original]");
+        } catch (ScriptEvaluationException ok) {
+        }
 
         try {
-            replace.apply(Arrays.asList(new Value[] {}));
-            fail("Expected ScriptEvaluationException for replace[]");
-        } catch (ScriptEvaluationException ok) {}
+            replace.apply(empty);
+            Assert.fail("Expected ScriptEvaluationException for replace[]");
+        } catch (ScriptEvaluationException ok) {
+        }
     }
 }
