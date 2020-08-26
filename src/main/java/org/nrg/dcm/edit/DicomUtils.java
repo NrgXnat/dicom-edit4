@@ -1,13 +1,16 @@
 /*
- * Copyright (c) 2009-2011 Washington University
+ * DicomBrowser: org.nrg.dcm.edit.DicomUtils
+ * XNAT http://www.xnat.org
+ * Copyright (c) 2005-2020, Washington University School of Medicine
+ * All Rights Reserved
+ *
+ * Released under the Simplified BSD.
  */
 package org.nrg.dcm.edit;
 
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Map;
-import java.util.TimeZone;
+import java.util.*;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.dcm4che2.data.DicomElement;
@@ -34,7 +37,7 @@ public final class DicomUtils {
                                 throw new AttributeVRMismatchException(e.tag(), e.vr());
                             },
                             VR.UN, (o, e) -> e.getString(o.getSpecificCharacterSet(), false),
-                            VR.AT, (o, e) -> StringUtils.join(e.getInts(false), "\\"),
+                            VR.AT, (o, e) -> Arrays.stream(e.getInts(false)).mapToObj(Integer::toString).collect(Collectors.joining("\\")),
                             VR.OB, (o, e) -> VR.OB.toString(e.getBytes(), o.bigEndian(), o.getSpecificCharacterSet()));
 
 
