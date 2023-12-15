@@ -4,6 +4,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.nrg.dcm.edit.ScriptApplicator;
 import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.exceptions.ScriptVariableMismatchException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.service.MizerContext;
 import org.nrg.dicom.mizer.service.VersionString;
@@ -117,7 +118,7 @@ public class DE4Mizer extends AbstractMizer {
                 if (variable.getInitialValue() == null) {
                     final String value = (String) context.getElement(name);
                     if (value == null) {
-                        throw new MizerException(MessageFormat.format("Missing value for script-required variable: {0}", name));
+                        throw new ScriptVariableMismatchException("Missing value for script-required variable(s)", Collections.singletonList(name));
                     }
                     variable.setValue(value);
                 }
