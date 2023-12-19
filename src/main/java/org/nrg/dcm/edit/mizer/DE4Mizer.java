@@ -5,6 +5,9 @@ import org.nrg.dcm.edit.ScriptApplicator;
 import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.exceptions.ScriptVariableMismatchException;
+import org.nrg.dicom.mizer.objects.AnonymizationResult;
+import org.nrg.dicom.mizer.objects.AnonymizationResultError;
+import org.nrg.dicom.mizer.objects.AnonymizationResultSuccess;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.service.MizerContext;
 import org.nrg.dicom.mizer.service.VersionString;
@@ -101,7 +104,8 @@ public class DE4Mizer extends AbstractMizer {
      * {@inheritDoc}
      */
     @Override
-    protected void anonymizeImpl(final DicomObjectI dicomObject, final MizerContextWithScript context) throws MizerException {
+    protected AnonymizationResult anonymizeImpl(final DicomObjectI dicomObject, final MizerContextWithScript context) throws MizerException {
+        DicomObjectI processedDicomObject = null;
         try {
             final ScriptApplicator applicator = getScriptApplicator(context);
 
@@ -123,10 +127,11 @@ public class DE4Mizer extends AbstractMizer {
                     variable.setValue(value);
                 }
             }
+            processedDicomObject = applicator.apply(null, dicomObject);
+            return new AnonymizationResultSuccess(processedDicomObject);
 
-            applicator.apply(null, dicomObject);
         } catch (ScriptEvaluationException | AttributeException e) {
-            throw new MizerException(e);
+            return new AnonymizationResultError(processedDicomObject, e.getMessage());
         }
     }
 
