@@ -18,7 +18,7 @@
 
     <groupId>org.nrg.dicom</groupId>
     <artifactId>dicom-edit4</artifactId>
-    <version>1.1.1-SNAPSHOT</version>
+    <version>1.8.10-SNAPSHOT</version>
 
     <name>DicomEdit 4</name>
     <description>
