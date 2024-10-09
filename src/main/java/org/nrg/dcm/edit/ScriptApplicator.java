@@ -122,7 +122,7 @@ public final class ScriptApplicator {
 
     public int getTopTag() {
         final SortedSet<Long> tags = getScriptTags();
-        return tags.last().intValue();
+        return tags.getLast().intValue();
     }
 
     public SortedSet<Long> getScriptTags() {
