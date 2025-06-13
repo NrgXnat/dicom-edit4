@@ -33,10 +33,10 @@ public class ValueRegexConstraintTest {
     @Test
     public void testMatchesDicomObject() throws ScriptEvaluationException {
         final DicomObjectI o1 = DicomObjectFactory.newInstance(new BasicDicomObject());
-        o1.getDcm4che2Object().putString(Tag.StudyDescription, VR.LO, "foo");
+        o1.putString(Tag.StudyDescription, VR.LO.toString(), "foo");
 
         final DicomObjectI o2 = DicomObjectFactory.newInstance(new BasicDicomObject());
-        o2.getDcm4che2Object().putString(Tag.StudyDescription, VR.LO, "bar");
+        o2.putString(Tag.StudyDescription, VR.LO.toString(), "bar");
         
         final Value           studyDesc = new SingleTagValue(Tag.StudyDescription);
         final ConstraintMatch m1        = new ValueRegexConstraint(studyDesc, new ConstantValue("f\\wo"));

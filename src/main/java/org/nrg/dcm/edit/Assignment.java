@@ -115,7 +115,7 @@ public class Assignment extends AbstractOperation {
                             vr = VR.LO;
                         }
                         try {
-                            dcm4che2Object.putString(new int[]{tag}, vr, value);
+                            dicomObject.putString(tag, vr.toString(), value);
                         } catch (UnsupportedOperationException e) {
                             throw new ScriptEvaluationException("Unable to set attribute "
                                                                 + TagUtils.toString(tag) + " (VR " + vr + ") to \"" + value + "\"", e);
