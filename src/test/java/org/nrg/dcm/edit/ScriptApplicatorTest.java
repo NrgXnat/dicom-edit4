@@ -50,15 +50,21 @@ public class ScriptApplicatorTest {
     private static final String S_ASSIGN = "(0008,0080) := \"" + NEW_INSTITUTION + "\"\n";
     private static final String S_DELETE = "- (0010,0020)\n";
 
-    private static final String S_COND_EQ = "(0020,0011) = \"5\" : (0008,103E) := \"Series Five\"\n"
-                                            + "lowercase[(0020,0011)] = \"6\" : (0008,103E) := \"Series Six\"\n"
-                                            + "(0020,0011) = \"4\" : - (0008,103E)\n";
+    private static final String S_COND_EQ = """
+                                            (0020,0011) = "5" : (0008,103E) := "Series Five"
+                                            lowercase[(0020,0011)] = "6" : (0008,103E) := "Series Six"
+                                            (0020,0011) = "4" : - (0008,103E)
+                                            """;
 
-    private static final String S_COND_RE = "(0020,0011) ~ \"[45]\" : (0008,103e) := \"Four or five: {0}\" (0020,0011)\n"
-                                            + "(0020,0011) ~ \"[6-9]\" : (0008,103e) := \"Six through nine: {0}\" (0020,0011)\n";
+    private static final String S_COND_RE = """
+                                            (0020,0011) ~ "[45]" : (0008,103e) := "Four or five: {0}" (0020,0011)
+                                            (0020,0011) ~ "[6-9]" : (0008,103e) := "Six through nine: {0}" (0020,0011)
+                                            """;
 
-    private static final String S_PRECEDENCE = "(0020,0011) = \"4\" : (0008,103e) := \"Series Four\"\n"
-                                               + "(0008,103e) := \"Some other series\"\n";
+    private static final String S_PRECEDENCE = """
+                                               (0020,0011) = "4" : (0008,103e) := "Series Four"
+                                               (0008,103e) := "Some other series"
+                                               """;
 
     private static final String S_MULTILINE = "(0008,103e) :=\\\n\"foo\"\n";
 
@@ -232,7 +238,7 @@ public class ScriptApplicatorTest {
         assertEquals("b", applicator.getSortedVariables().get(2).getName());
         assertEquals(2, applicator.getSortedVariables(new String[]{"b"}).size());
         assertEquals(1, applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).size());
-        assertEquals("c", applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).get(0).getName());
+        assertEquals("c", applicator.getSortedVariables(Arrays.asList(new String[]{"a", "b"})).getFirst().getName());
     }
 
     @Test
