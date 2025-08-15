@@ -10,7 +10,7 @@ package org.nrg.dcm.io;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import org.dcm4che2.data.DicomObject;
+import org.dcm4che3.data.Attributes;
 import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
@@ -107,10 +107,11 @@ public final class BatchExporter implements Runnable {
             final File         file;
             final DicomObjectI dicomObject;
             try {
-                if (object instanceof File file1) {
-                    file = file1;
+                if (object instanceof File) {
+                    file = (File) object;
                     dicomObject = DicomObjectFactory.newInstance(file);
-                } else if (object instanceof URI uri) {
+                } else if (object instanceof URI) {
+                    URI uri = (URI) object;
                     if ("file".equals(uri.getScheme())) {
                         file = new File(uri);
                         dicomObject = DicomObjectFactory.newInstance(file);
@@ -120,9 +121,10 @@ public final class BatchExporter implements Runnable {
                             dicomObject = DicomObjectFactory.newInstance(input);
                         }
                     }
-                } else if (object instanceof DicomObject dicomObject1) {
+                } else if (object instanceof Attributes) {
                     file = null;
-                    dicomObject = DicomObjectFactory.newInstance(dicomObject1);
+                    // TODO: Fix DicomObjectFactory.newInstance(Attributes) issue
+                    throw new UnsupportedOperationException("Creating DicomObjectI from Attributes not currently supported");
                 } else {
                     failures.put(object, new IllegalArgumentException("cannot export class " + object.getClass().getName()));
                     continue EXPORT_LOOP;
@@ -144,7 +146,7 @@ public final class BatchExporter implements Runnable {
 
             try {
                 logger.trace("exporting {}", object);
-                objectExporter.export(dicomObject.getDcm4che2Object(), file);
+                objectExporter.export((Attributes) dicomObject.getDcm4che2Object(), file);
                 progress++;
                 if (null != pm) {
                     pm.setProgress(progress);

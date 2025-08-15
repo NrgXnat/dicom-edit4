@@ -14,9 +14,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
-import org.dcm4che2.net.TransferCapability;
+import org.dcm4che3.data.Attributes;
+import org.dcm4che3.data.Tag;
+import org.dcm4che3.net.TransferCapability;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
@@ -38,8 +38,9 @@ public final class TransferCapabilityExtractor {
         while (files.hasNext()) {
             final File f = files.next();
             try {
-                final DicomObject o = DicomUtils.read(f, Tag.SOPClassUID);
-                tcElements.put(o.getString(Tag.SOPClassUID), DicomUtils.getTransferSyntaxUID(o));
+                final Object dicomObj = DicomUtils.read(f, Tag.SOPClassUID);
+                final Attributes o = (Attributes) dicomObj;
+                tcElements.put(o.getString(Tag.SOPClassUID), DicomUtils.getTransferSyntaxUID((org.dcm4che2.data.DicomObject) dicomObj));
             } catch (IOException ignored) {}
         }
 
@@ -65,7 +66,8 @@ public final class TransferCapabilityExtractor {
         for (final String sop : sopToTS.keySet()) {
             final Set<String> tsuids = Sets.filter(sopToTS.get(sop), notNull);
             if (!tsuids.isEmpty()) {
-                tcs.add(new TransferCapability(sop, tsuids.toArray(EMPTY_STRING_ARRAY), role));
+                String[] tsuidArray = tsuids.toArray(new String[tsuids.size()]);
+                tcs.add(new TransferCapability(sop, tsuidArray, TransferCapability.Role.valueOf(role)));
             }
         }
         return tcs.toArray(EMPTY_TC_ARRAY);

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.google.common.collect.Sets;
-import org.dcm4che2.data.DicomObject;
+import org.dcm4che3.data.Attributes;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
 import org.nrg.dicomtools.exceptions.AttributeException;
@@ -45,11 +45,11 @@ public class Deletion extends AbstractOperation {
         return new Action() {
             public void apply() {
 
-                final DicomObject    dcm4che2Object = dicomObject.getDcm4che2Object();
-                final Iterable<Long> iterable       = pattern.apply(dcm4che2Object);
+                final Attributes    dcm4che3Object = (Attributes) dicomObject.getDcm4che2Object();
+                final Iterable<Long> iterable       = pattern.apply(dcm4che3Object);
                 if (iterable != null) {
                     for (final long tag : iterable) {
-                        dcm4che2Object.remove((int)tag);
+                        dcm4che3Object.remove((int)tag);
                     }
                 }
             }

@@ -12,7 +12,7 @@ package org.nrg.dcm.edit;
 import java.io.File;
 import java.io.IOException;
 
-import org.dcm4che2.data.DicomObject;
+import org.dcm4che3.data.Attributes;
 import org.junit.Test;
 
 import com.google.common.collect.Lists;
@@ -69,8 +69,8 @@ public class TagPatternTest {
     }
 
     @Test
-    public void testApplyDicomObject() throws ScriptEvaluationException, IOException {
-        final DicomObject o   = DicomUtils.read(_sample);
+    public void testApplyAttributes() throws ScriptEvaluationException, IOException {
+        final Attributes o   = DicomUtils.read(_sample);
         final TagPattern  tp1 = new TagPattern("0010,0020");    // extant tag
         assertEquals(Lists.newArrayList(0x00100020L), tp1.apply(o));
 

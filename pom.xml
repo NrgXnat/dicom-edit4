@@ -49,6 +49,11 @@
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-proc:none</arg>
+                    </compilerArgs>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.antlr</groupId>
@@ -101,8 +106,14 @@
             <artifactId>metainf-services</artifactId>
         </dependency>
         <dependency>
-            <groupId>dcm4che</groupId>
+            <groupId>org.dcm4che</groupId>
             <artifactId>dcm4che-core</artifactId>
+            <version>${dcm4che5.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.dcm4che</groupId>
+            <artifactId>dcm4che-net</artifactId>
+            <version>${dcm4che5.version}</version>
         </dependency>
         <dependency>
             <groupId>org.json</groupId>
@@ -172,6 +183,19 @@
     </dependencies>
 
     <repositories>
+        <repository>
+            <id>dcm4che</id>
+            <name>dcm4che Repository</name>
+            <url>https://www.dcm4che.org/maven2</url>
+            <releases>
+                <enabled>true</enabled>
+                <updatePolicy>daily</updatePolicy>
+                <checksumPolicy>warn</checksumPolicy>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
         <repository>
             <id>org.nrg.maven.artifacts.release</id>
             <name>XNAT Release Maven Repo</name>

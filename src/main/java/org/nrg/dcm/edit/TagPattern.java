@@ -11,8 +11,7 @@ package org.nrg.dcm.edit;
 import java.util.Iterator;
 import java.util.List;
 
-import org.dcm4che2.data.DicomElement;
-import org.dcm4che2.data.DicomObject;
+import org.dcm4che3.data.Attributes;
 
 import com.google.common.base.Function;
 import com.google.common.collect.ImmutableSet;
@@ -23,7 +22,7 @@ import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
  * @author Kevin A. Archie &lt;karchie@wustl.edu&gt;
  *
  */
-public class TagPattern implements Function<DicomObject,Iterable<Long>> {
+public class TagPattern implements Function<Attributes,Iterable<Long>> {
     public static final Character ANY_DIGIT = 'X';
     public static final Character EVEN_DIGIT = '@';
     public static final Character ODD_DIGIT = '#';
@@ -118,10 +117,9 @@ public class TagPattern implements Function<DicomObject,Iterable<Long>> {
      * (non-Javadoc)
      * @see com.google.common.base.Function#apply(java.lang.Object)
      */
-    public Iterable<Long> apply(final DicomObject o) {
+    public Iterable<Long> apply(final Attributes o) {
         final List<Long> tags = Lists.newArrayList();
-        for (final Iterator<DicomElement> ei = o.datasetIterator(); ei.hasNext(); ) {
-            final Integer tag = ei.next().tag();
+        for (int tag : o.tags()) {
             if (apply(tag)) {
                 tags.add(0xffffffffL & tag);
             }

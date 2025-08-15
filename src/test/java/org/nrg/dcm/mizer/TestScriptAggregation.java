@@ -9,8 +9,8 @@
 
 package org.nrg.dcm.mizer;
 
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
+import org.dcm4che3.data.Attributes;
+import org.dcm4che3.data.Tag;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.nrg.dicom.mizer.exceptions.MizerException;
@@ -41,7 +41,7 @@ public class TestScriptAggregation {
     @Test
     public void testMultiscriptResolution() throws MizerException {
         final DicomObjectI dicom          = DicomObjectFactory.newInstance(DICOM_TEST);
-        final DicomObject  dcm4che2Object = dicom.getDcm4che2Object();
+        final Attributes  dcm4che2Object = dicom.getDcm4che2Object();
 
         assertEquals("head^DHead", dcm4che2Object.getString(Tag.StudyDescription));
         assertEquals("Sample Patient", dcm4che2Object.getString(Tag.PatientName));

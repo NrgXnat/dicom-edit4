@@ -12,8 +12,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.io.DicomOutputStream;
+import org.dcm4che3.data.Attributes;
+import org.dcm4che3.io.DicomOutputStream;
 import org.nrg.dcm.edit.DicomFileObjectProcessor;
 
 import com.google.common.base.Function;
@@ -37,12 +37,11 @@ public final class DicomFileObjectToFileProcessor implements DicomFileObjectProc
         this.fn = fn;
     }
 
-    public Object process(final File f, final DicomObject o) throws IOException {
+    public Object process(final File f, final Attributes o) throws IOException {
         final File out = fn.apply(f);
         if (out != null) {
-            try (final FileOutputStream fos = new FileOutputStream(out);
-                 final DicomOutputStream dos = new DicomOutputStream(fos)) {
-                    dos.writeDicomFile(o);
+            try (final DicomOutputStream dos = new DicomOutputStream(out)) {
+                    dos.writeDataset(null, o);
                     return out;
             }
         }

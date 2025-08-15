@@ -24,6 +24,8 @@ import java.io.InputStream;
 import java.text.MessageFormat;
 import java.util.*;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Handle anonymization with DicomEdit v4 scripts.
@@ -31,6 +33,8 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 public class DE4Mizer extends AbstractMizer {
+    private static final Logger log = LoggerFactory.getLogger(DE4Mizer.class);
+    
     public DE4Mizer() {
         super(Collections.singletonList(new VersionString("4.0")));
         _contextMap = new HashMap<>();
@@ -61,7 +65,8 @@ public class DE4Mizer extends AbstractMizer {
      */
     @Override
     public Set<TagPath> getScriptTags(final MizerContext context) {
-        if (context instanceof MizerContextWithScript scriptContext) {
+        if (context instanceof MizerContextWithScript) {
+            MizerContextWithScript scriptContext = (MizerContextWithScript) context;
             try (final InputStream is = scriptContext.getScriptInputStream()) {
                 final ScriptApplicator sa = new ScriptApplicator(is, context.getElements());
                 return sa.getScriptTags().stream().mapToInt(Math::toIntExact).mapToObj(TagPublic::new).map(TagPath::new).collect(Collectors.toSet());
