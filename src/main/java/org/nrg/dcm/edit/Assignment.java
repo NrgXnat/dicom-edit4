@@ -12,7 +12,7 @@ import com.google.common.base.Objects;
 import com.google.common.collect.Sets;
 import org.dcm4che2.data.DicomObject;
 import org.dcm4che2.data.VR;
-import org.dcm4che2.util.TagUtils;
+import org.dcm4che3.util.TagUtils;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.values.ConstantValue;

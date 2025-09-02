@@ -10,8 +10,8 @@ package org.nrg.dcm.edit;
 
 import com.google.common.base.Function;
 import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.Tag;
-import org.dcm4che2.util.UIDUtils;
+import org.dcm4che3.data.Tag;
+import org.dcm4che3.util.UIDUtils;
 import org.junit.Test;
 import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
@@ -202,7 +202,7 @@ public class ScriptApplicatorTest {
 
         final ScriptApplicator s_use_hashUID   = new ScriptApplicator(bytes(S_USE_HASHUID));
         final DicomObjectI     do4_use_hashUID = s_use_hashUID.apply(f4);
-        assertTrue(UIDUtils.isValidUID(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
+        assertTrue(UIDUtils.isValid(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
         assertFalse(do4.getString(Tag.StudyInstanceUID).equals(do4_use_hashUID.getString(Tag.StudyInstanceUID)));
     }
 
