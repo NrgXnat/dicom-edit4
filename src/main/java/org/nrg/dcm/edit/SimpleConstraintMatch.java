@@ -9,8 +9,7 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.collect.ImmutableSortedSet;
-import org.dcm4che2.data.DicomObject;
-import org.dcm4che2.data.VR;
+import org.dcm4che3.data.VR;
 import org.dcm4che3.util.StringUtils;
 import org.dcm4che3.util.TagUtils;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
@@ -46,15 +45,14 @@ class SimpleConstraintMatch implements ConstraintMatch {
 
     public boolean matches(final DicomObjectI dicomObject) {
         if (dicomObject.contains(tag)) {
-            final DicomObject dcm4che2Object = dicomObject.getDcm4che2Object();
-            final VR vr = dcm4che2Object.vrOf(tag);
+            final VR vr = VR.valueOf(dicomObject.getVR(tag));
             final String value;
             if (VR.SQ == vr) { 
                 throw new RuntimeException("can't use SQ type attribute for constraint");
             } else if (VR.UN == vr) {
                 value = dicomObject.getString(tag);
             } else {
-                value = StringUtils.concat(dcm4che2Object.getStrings(tag), '\\');
+                value = StringUtils.concat(dicomObject.getStrings(tag), '\\');
             }
             return matches(value);
         } else

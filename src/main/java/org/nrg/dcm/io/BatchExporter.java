@@ -10,7 +10,6 @@ package org.nrg.dcm.io;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import org.dcm4che2.data.DicomObject;
 import org.nrg.dcm.edit.Action;
 import org.nrg.dcm.edit.Statement;
 import org.nrg.dicom.mizer.objects.DicomObjectFactory;
@@ -121,9 +120,10 @@ public final class BatchExporter implements Runnable {
                             dicomObject = DicomObjectFactory.newInstance(input);
                         }
                     }
-                } else if (object instanceof DicomObject) {
+                } else if (object instanceof DicomObjectI) {
                     file = null;
-                    dicomObject = DicomObjectFactory.newInstance((DicomObject) object);
+                    dicomObject = (DicomObjectI)object;
+//                    dicomObject = DicomObjectFactory.newInstance((DicomObject) object);
                 } else {
                     failures.put(object, new IllegalArgumentException("cannot export class " + object.getClass().getName()));
                     continue EXPORT_LOOP;
@@ -145,7 +145,7 @@ public final class BatchExporter implements Runnable {
 
             try {
                 logger.trace("exporting {}", object);
-                objectExporter.export(dicomObject.getDcm4che2Object(), file);
+                objectExporter.export(dicomObject, file);
                 progress++;
                 if (null != pm) {
                     pm.setProgress(progress);
