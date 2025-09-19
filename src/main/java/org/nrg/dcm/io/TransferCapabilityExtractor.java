@@ -14,9 +14,9 @@ import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.SetMultimap;
 import com.google.common.collect.Sets;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.net.TransferCapability;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicomtools.utilities.DicomUtils;
 
 import java.io.File;
@@ -37,7 +37,7 @@ public final class TransferCapabilityExtractor {
         while (files.hasNext()) {
             final File f = files.next();
             try {
-                final DicomObject o = DicomUtils.read(f, Tag.SOPClassUID);
+                final DicomObjectI o = DicomUtils.read(f, Tag.SOPClassUID);
                 tcElements.put(o.getString(Tag.SOPClassUID), DicomUtils.getTransferSyntaxUID(o));
             } catch (IOException ignored) {}
         }

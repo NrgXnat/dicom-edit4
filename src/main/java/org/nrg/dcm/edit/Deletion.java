@@ -9,7 +9,6 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.collect.Sets;
-import org.dcm4che2.data.DicomObject;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
 import org.nrg.dicomtools.exceptions.AttributeException;
@@ -45,8 +44,8 @@ public class Deletion extends AbstractOperation {
         return new Action() {
             public void apply() {
 
-                final DicomObject    dcm4che2Object = dicomObject.getDcm4che2Object();
-                final Iterable<Long> iterable       = pattern.apply(dcm4che2Object);
+//                final DicomObject    dcm4che2Object = dicomObject.getDcm4che2Object();
+                final Iterable<Long> iterable       = pattern.apply(dicomObject);
                 if (iterable != null) {
                     for (final long tag : iterable) {
                         dicomObject.delete((int)tag);

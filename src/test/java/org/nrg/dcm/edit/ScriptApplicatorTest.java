@@ -9,7 +9,6 @@
 package org.nrg.dcm.edit;
 
 import com.google.common.base.Function;
-import org.dcm4che2.data.DicomObject;
 import org.dcm4che3.data.Tag;
 import org.dcm4che3.util.UIDUtils;
 import org.junit.Test;
@@ -27,7 +26,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotSame;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 /**
  * The test scripts here are based on the script language documentation at:
@@ -90,13 +95,11 @@ public class ScriptApplicatorTest {
 
     private static final String S_REMOVE_PRIVATE = "-(XXX#,XXXX)\n";
 
-    private static final Function<File, DicomObject> loader = new Function<File, DicomObject>() {
-        public DicomObject apply(final File f) {
-            try {
-                return DicomUtils.read(f);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
+    private static final Function<File, DicomObjectI> loader = f -> {
+        try {
+            return DicomUtils.read(f);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
         }
     };
 
@@ -117,9 +120,9 @@ public class ScriptApplicatorTest {
      */
     @Test
     public void testApplyFile() throws Exception {
-        final DicomObject do4 = loader.apply(f4);
+        final DicomObjectI do4 = loader.apply(f4);
         //	final DicomObject do5 = (DicomObject)loader.apply(f5);
-        final DicomObject do6 = loader.apply(f6);
+        final DicomObjectI do6 = loader.apply(f6);
 
         assertNotNull(do4);
         assertNotNull(do6);
@@ -208,7 +211,7 @@ public class ScriptApplicatorTest {
 
     @Test
     public void testScriptsWithTerminatingComments() throws AttributeException, MizerException, IOException {
-        final DicomObject do7 = loader.apply(f4);
+        final DicomObjectI do7 = loader.apply(f4);
 
         assertNotNull(do7);
 
@@ -287,7 +290,7 @@ public class ScriptApplicatorTest {
         final ScriptApplicator a1 = new ScriptApplicator(bytes(S_INIT_VAR_FROM_TAG));
         final ScriptApplicator a2 = new ScriptApplicator(bytes(S_USE_FORMAT_FROM_VAR));
 
-        final DicomObject do4 = loader.apply(f4);
+        final DicomObjectI do4 = loader.apply(f4);
         assertNotNull(do4);
         assertEquals("head^DHead", do4.getString(Tag.StudyDescription));
         assertEquals("head^DHead_null", a2.apply(f4).getString(Tag.StudyDescription));
@@ -301,7 +304,7 @@ public class ScriptApplicatorTest {
     @Test
     public void testRemovePrivate() throws Exception {
         final ScriptApplicator a1 = new ScriptApplicator(bytes(S_REMOVE_PRIVATE));
-        final DicomObject do4 = loader.apply(f4);
+        final DicomObjectI do4 = loader.apply(f4);
         assertNotNull(do4);
         assertTrue(do4.contains(0x00185100));
         assertTrue(do4.contains(0x00190010));

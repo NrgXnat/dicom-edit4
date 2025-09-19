@@ -18,6 +18,7 @@ import org.junit.Test;
 import com.google.common.collect.Lists;
 
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicomtools.utilities.DicomUtils;
 import org.nrg.test.workers.resources.ResourceManager;
 
@@ -70,7 +71,7 @@ public class TagPatternTest {
 
     @Test
     public void testApplyDicomObject() throws ScriptEvaluationException, IOException {
-        final DicomObject o   = DicomUtils.read(_sample);
+        final DicomObjectI o   = DicomUtils.read(_sample);
         final TagPattern  tp1 = new TagPattern("0010,0020");    // extant tag
         assertEquals(Lists.newArrayList(0x00100020L), tp1.apply(o));
 
