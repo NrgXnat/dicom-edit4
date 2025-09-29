@@ -14,6 +14,7 @@ import org.dcm4che3.util.UIDUtils;
 import org.junit.Test;
 import org.nrg.dicom.mizer.exceptions.MizerException;
 import org.nrg.dicom.mizer.exceptions.ScriptEvaluationException;
+import org.nrg.dicom.mizer.objects.DicomObjectFactory;
 import org.nrg.dicom.mizer.objects.DicomObjectI;
 import org.nrg.dicom.mizer.variables.Variable;
 import org.nrg.dicomtools.exceptions.AttributeException;
@@ -97,7 +98,7 @@ public class ScriptApplicatorTest {
 
     private static final Function<File, DicomObjectI> loader = f -> {
         try {
-            return DicomUtils.read(f);
+            return new DicomObjectFactory.MizerDicomObject(DicomUtils.read(f));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
