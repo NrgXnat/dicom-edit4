@@ -109,7 +109,7 @@ public class Assignment extends AbstractOperation {
                     for (final long longTag : iterable) {
                         final int tag = (int) longTag;
                         VR vr = dicomObject.getAttributes().getVR(tag);
-                        if (VR.UN.equals(vr)) {
+                        if (vr ==null || VR.UN.equals(vr)) {
                             logger.debug("VR for {} is UN; writing as LO instead", TagUtils.toString(tag));
                             vr = VR.LO;
                         }
