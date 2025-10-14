@@ -13,12 +13,11 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.9.3-SNAPSHOT</version>
+        <version>1.10.0-RC-SNAPSHOT</version>
     </parent>
 
     <groupId>org.nrg.dicom</groupId>
     <artifactId>dicom-edit4</artifactId>
-    <version>1.9.3-SNAPSHOT</version>
 
     <name>DicomEdit 4</name>
     <description>
@@ -42,6 +41,9 @@
         <connection>scm:git:git://bitbucket.org/xnatdcm/dicom-edit4.git</connection>
         <developerConnection>scm:git:git@bitbucket.org:xnatdcm/dicom-edit4.git</developerConnection>
     </scm>
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+    </properties>
 
     <build>
         <plugins>
@@ -155,11 +157,6 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-log4j12</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>log4j</groupId>
-            <artifactId>log4j</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

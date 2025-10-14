@@ -54,7 +54,7 @@ public class TagPattern implements Function<DicomObjectI,Iterable<Long>> {
         exactMask = MASK_ALL;
         anyMask = evenMask = oddMask = 0L;
         exactPart = exact;
-        this.pattern = String.format("0x%08x", exact);
+        this.pattern = "0x%08x".formatted(exact);
     }
 
     /**

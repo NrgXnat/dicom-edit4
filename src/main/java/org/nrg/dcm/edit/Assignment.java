@@ -64,7 +64,7 @@ public class Assignment extends AbstractOperation {
      * @see org.nrg.dcm.edit.Operation#getTopTag()
      */
     public long getTopTag() {
-        return getScriptTags().last();
+        return getScriptTags().getLast();
     }
 
     @Override
@@ -79,8 +79,7 @@ public class Assignment extends AbstractOperation {
      * @see java.lang.Object#equals(java.lang.Object)
      */
     public boolean equals(Object o) {
-        if (o instanceof Assignment) {
-            final Assignment oa = (Assignment) o;
+        if (o instanceof Assignment oa) {
             return pattern.equals(oa.pattern) && value.equals(oa.value);
         } else {
             return false;

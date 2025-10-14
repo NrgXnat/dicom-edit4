@@ -106,11 +106,10 @@ public final class BatchExporter implements Runnable {
             final File         file;
             final DicomObjectI dicomObject;
             try {
-                if (object instanceof File) {
-                    file = (File)object;
+                if (object instanceof File file1) {
+                    file = file1;
                     dicomObject = DicomObjectFactory.newInstance(file);
-                } else if (object instanceof URI) {
-                    final URI uri = (URI)object;
+                } else if (object instanceof URI uri) {
                     if ("file".equals(uri.getScheme())) {
                         file = new File(uri);
                         dicomObject = DicomObjectFactory.newInstance(file);
